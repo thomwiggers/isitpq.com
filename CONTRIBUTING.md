@@ -59,6 +59,9 @@ sources:
     url: https://api.example.com
 ```
 
+Source URLs must be `https`. For an SSH measurement, use the host's HTTPS URL and name the
+port in the title: `title: "Measured 2026-12-03: SSH on example.com port 22"`.
+
 Put the command and its output in the pull request description. Check the certificate
 issuer in the output: a proxy that intercepts TLS shows its own certificate and key
 exchange, and the measurement is then worthless.
