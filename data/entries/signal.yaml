@@ -8,8 +8,8 @@ summary: >-
   Messages are protected against a future quantum computer: Signal sets up chats with PQXDH
   and mixes ML-KEM into the ongoing ratchet. Some parts still rely on classical key
   exchange: the TLS connection from the apps to Signal's servers, sealed sender and linking
-  a new device. All authentication is classical: identity keys, key verification and the
-  certificates Signal signs.
+  a new device. Public-key authentication is classical: identity keys, key verification and
+  the certificates Signal signs. Backups use symmetric encryption and HMAC.
 last_verified: "2026-12-03"
 components:
   - id: session-setup
@@ -53,12 +53,12 @@ components:
         default: true
         since_date: "2025-10-02"
         algorithms: [X25519, ML-KEM-768]
-        conditions: A session falls back to the Double Ratchet alone when the other side's app does not support SPQR yet.
+        conditions: A chat started before 2026-04 with an app that lacked SPQR can still run on the Double Ratchet alone.
         history:
           - date: "2025-10-02"
             note: Signal announces SPQR and starts a gradual rollout. libsignal v0.83.0 turns SPQR on everywhere.
           - date: "2026-04-08"
-            note: libsignal v0.92.0 uses SPQR for all newly started sessions.
+            note: libsignal v0.92.0 requires SPQR for all newly started sessions.
         sources:
           - title: "Signal blog: Signal Protocol and Post-Quantum Ratchets (2025-10-02)"
             url: https://signal.org/blog/spqr/
@@ -79,7 +79,7 @@ components:
         default: true
         notes: |
           Sender keys travel inside one-to-one sessions, so they get the same protection as
-          one-to-one chats. The messages themselves use AES-256-CBC.
+          one-to-one chats.
         sources:
           - title: "libsignal v0.108.8 source: group_cipher.rs"
             url: https://github.com/signalapp/libsignal/blob/v0.108.8/rust/protocol/src/group_cipher.rs
@@ -89,7 +89,7 @@ components:
             url: https://github.com/signalapp/Signal-Android/blob/a9e65a59fbe7780966d2d3cf15623e9d2a0c2541/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/crypto/EnvelopeContent.java
       - type: authentication
         status: none
-        notes: Each member signs their group messages with a Curve25519 key.
+        notes: Each member signs their group messages with a `Curve25519` key.
         sources:
           - title: "libsignal v0.108.8 source: group_cipher.rs"
             url: https://github.com/signalapp/libsignal/blob/v0.108.8/rust/protocol/src/group_cipher.rs
@@ -102,14 +102,15 @@ components:
       - type: confidentiality
         status: none
         notes: |
-          The outer envelope uses X25519 only. Breaking it reveals the sender, not the message:
-          the message inside stays protected by the one-to-one session.
+          The outer envelope uses `X25519` only, also for group messages. Breaking it reveals the
+          sender, not the message: the message inside stays protected by the one-to-one session or
+          the sender key.
         sources:
           - title: "libsignal v0.108.8 source: sealed_sender.rs"
             url: https://github.com/signalapp/libsignal/blob/v0.108.8/rust/protocol/src/sealed_sender.rs
       - type: authentication
         status: none
-        notes: Signal signs the sender certificates with XEd25519 keys.
+        notes: Signal signs the sender certificates with `XEd25519` keys.
         sources:
           - title: "libsignal v0.108.8 source: sealed_sender.rs"
             url: https://github.com/signalapp/libsignal/blob/v0.108.8/rust/protocol/src/sealed_sender.rs
@@ -127,7 +128,7 @@ components:
       - type: confidentiality
         status: none
         notes: |
-          The existing device sends the account's keys to the new device, encrypted with X25519
+          The existing device sends the account's keys to the new device, encrypted with `X25519`
           only. These include the identity private keys and the account entropy pool, from which
           the backup key comes.
         sources:
@@ -188,8 +189,8 @@ components:
       - type: authentication
         status: none
         notes: |
-          Signal and the log auditors sign the log with Ed25519. The identity keys being verified
-          are Curve25519 keys.
+          Signal and the log auditors sign the log with `Ed25519`. The identity keys being verified
+          are `Curve25519` keys.
         sources:
           - title: "Signal blog: Introducing Automatic Key Verification (2026-08-11)"
             url: https://signal.org/blog/automatic-key-verification/
@@ -197,6 +198,8 @@ components:
             url: https://github.com/signalapp/libsignal/blob/v0.108.8/rust/keytrans/src/lib.rs
           - title: "The PQXDH Key Agreement Protocol, revision 3"
             url: https://signal.org/docs/specifications/pqxdh/
+          - title: "libsignal v0.108.8 source: curve.rs"
+            url: https://github.com/signalapp/libsignal/blob/v0.108.8/rust/core/src/curve.rs
   - id: server-connection
     name: Connection to Signal's servers
     description: The TLS connection the apps use to reach `chat.signal.org`.
@@ -204,7 +207,7 @@ components:
       - type: confidentiality
         status: none
         notes: |
-          The server accepts `X25519MLKEM768`, but the apps offer only X25519, P-256 and P-384.
+          The server accepts `X25519MLKEM768`, but the apps offer only `X25519`, `P-256` and `P-384`.
         sources:
           - title: "libsignal v0.108.8 source: net/infra/src/tcp_ssl.rs"
             url: https://github.com/signalapp/libsignal/blob/v0.108.8/rust/net/infra/src/tcp_ssl.rs
