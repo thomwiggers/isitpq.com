@@ -19,7 +19,8 @@ No source means `unknown`.
 3. Write `data/entries/<slug>.yaml`. Copy the closest existing entry as a starting point:
    `openssh.yaml` (versioned tool), `github.com.yaml` (service), `curl.yaml` (inherits
    from a TLS library).
-4. `npm run validate && npm test && npm run build`, then read the built page in `dist/<slug>/`.
+4. `npm run validate && npm test && npm run lint && npm run build`, then read the built page
+   in `dist/<slug>/`.
 5. Write the PR description as in `CONTRIBUTING.md`, "Pull request description": a
    claims-and-evidence table with the supporting sentence for each claim, measurements
    with command and output, and what is not confirmed. Show it to the user.
@@ -31,7 +32,7 @@ No source means `unknown`.
 | Large platform with many services (AWS, Google Cloud, Azure) | One entry per service with `part_of: aws`; the parent entry can stay a stub |
 | Product inside another entry's platform (GitHub Container Registry) | A component of the parent, or its own entry with `part_of` if it has many components |
 | Operating system or distribution | One entry per supported release (`ubuntu-26.04`, `part_of: ubuntu`); the parent has no components and shows the releases side by side. Components per subsystem (TLS library, SSH, VPN, update signing), with `via: {entry: openssh, version: "10.2p1"}` for the shipped package |
-| Protocol (WireGuard, IKEv2, Noise) | `kind: protocol`; `standards: [RFC …]` instead of versions; PQ extensions are `supported` with `default: false` |
+| Protocol (WireGuard, IKEv2, Noise) | `kind: protocol`; `standards: [RFC …]` instead of versions; PQ extensions with a published specification are `supported` with `default: false`. Put the extension's status (draft, unofficial) in `notes`. An academic paper alone is not a specification |
 | App that differs per platform | Components with `platforms: [...]` |
 | Product with a caveat readers must see first (not end-to-end encrypted by default) | `warning` on the entry, backed by a source on the relevant aspect |
 | Wanted but not researched | Stub: `name` and `kind` only |
@@ -81,9 +82,13 @@ Go through the spec layer by layer. Each layer that uses public keys is a compon
 | Multi-device and account linking | How devices are added and signed |
 | Backups | How backup keys are protected (HSM, password, RSA wrap) |
 | Key verification and key transparency | Signature algorithms in the log or safety numbers |
+| Metadata protection (sealed sender, anonymous credentials) | Key agreement and the signatures on sender certificates |
+| Server-side enclaves (contact discovery, PIN or key recovery) | Key agreement into the enclave, attestation signatures |
 
 Record the spec version or date. Find the client version or rollout date where each change
-shipped (release notes, engineering blog); the spec alone often does not say. If the spec
+shipped (release notes, engineering blog); the spec alone often does not say. If the vendor
+publishes no client versions, use `since_date` from the announcement and put the versions
+of the open-source library that implements it (for example libsignal) in `history`. If the spec
 predates a PQ announcement, the spec is outdated for that layer: use the announcement and
 mark what is unconfirmed.
 
@@ -97,7 +102,11 @@ archive; the archive wins.
    - Ubuntu: Launchpad API, e.g.
      `curl -s "https://api.launchpad.net/devel/ubuntu/+archive/primary?ws.op=getPublishedSources&source_name=openssl&exact_match=true&status=Published&distro_series=https://api.launchpad.net/devel/ubuntu/<series>"`
      (take the Updates or Security pocket; series names from `https://api.launchpad.net/devel/ubuntu/series`).
-   - Debian: `https://sources.debian.org/api/src/<package>/`; Fedora: `https://src.fedoraproject.org`.
+   - Debian: `https://tracker.debian.org/pkg/<package>` lists the version in each suite,
+     security and backports included, on one page: cite it. `qa.debian.org/madison.php`
+     gives the same in one request. `https://sources.debian.org/api/src/<package>/` has the
+     source but not -security versions: link code at a version it lists.
+   - Fedora: `https://src.fedoraproject.org`.
 2. **Distro patches and build options** that change upstream defaults. Read the packaging at
    the shipped version: `debian/patches/series`, `debian/rules` (configure flags),
    `debian/control` (build dependencies, e.g. GnuTLS has ML-KEM only with leancrypto), the
@@ -129,6 +138,11 @@ archive; the archive wins.
 | Platform differences (desktop vs Android, crypto backends) | Release notes, platform status pages → `conditions` |
 | Support comes from another library | `depends_on: [openssl]`, don't repeat its claims |
 
+Manuals often lag the code. When the documentation and the source at the release tag
+disagree on a default, the source wins: cite the file at the tag. A mirror (GitHub, GitLab)
+of the project's repository is fine when the project's own git web refuses bots. Cite only
+files you opened.
+
 ## Running pqprobe
 
 ```sh
@@ -142,6 +156,8 @@ cd tools/pqprobe && go run . https://example.com https://api.example.com ssh://g
   `supported` with `default: false`.
 - Measurement as the only evidence: source `title: Measured YYYY-MM-DD`, `url:` the
   measured endpoint. Don't mention the tool in `notes`.
+- Source URLs must be `http(s)`. For SSH, use the host's HTTPS URL and name the port in the
+  title: `title: "Measured 2026-12-03: SSH on gitlab.com port 22"`, `url: https://gitlab.com`.
 
 ## Filling in the fields
 
@@ -156,6 +172,8 @@ cd tools/pqprobe && go run . https://example.com https://api.example.com ssh://g
 
 - Symmetric crypto (AES-128 and up, ChaCha20, SHA-2/3, HMAC) counts as quantum-safe.
   RSA, DH, ECDH, ECDSA, EdDSA do not. Hybrid PQ counts as PQ.
+- For a feature users must turn on (backups, an optional mode), `default` says whether the
+  feature uses PQ once it is on. Say in `conditions` that the feature itself is opt-in.
 - `since`: first version where the status holds (for `default: true`, where it became
   the default). Quote it: `"3.5.0"`. Services use `since_date`.
 - `history`: earlier steps, oldest first. "Will ship on" is a scheduled date, not a release.
