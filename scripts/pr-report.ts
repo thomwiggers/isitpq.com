@@ -81,7 +81,7 @@ function loadAt(rev: "base" | "head", file: string): EntryData | undefined {
 
 const changes: EntryChange[] = files
   .filter((f) => isDataFile(f.path))
-  .map((f) => {
+  .map((f): EntryChange => {
     const slug = path.basename(f.path, ".yaml");
     if (f.status === "A") return { slug, kind: "added", after: loadAt("head", f.path) };
     if (f.status === "D") return { slug, kind: "removed", before: loadAt("base", f.path) };

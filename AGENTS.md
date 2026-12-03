@@ -23,11 +23,12 @@ Enter the dev shell first: `nix-shell` (or direnv). It provides Node 22 and Go.
 npm run validate   # check data/entries/ only; fast
 npm test           # vitest
 npm run lint       # prettier --check; fix with npm run format
+npm run check      # astro check: type-checks .ts and .astro files
 npm run build      # Astro build into dist/
 cd tools/pqprobe && go vet ./... && go test ./...
 ```
 
-Run validate, test, lint and build before every commit that touches `src/`, `schemas/`
+Run validate, test, lint, check and build before every commit that touches `src/`, `schemas/`
 or `data/`. Run the Go checks for changes in `tools/pqprobe/`.
 
 ## Data rules
