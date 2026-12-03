@@ -55,8 +55,10 @@ One-time setup:
 2. Create a Cloudflare API token with the template "Edit Cloudflare Workers".
 3. In GitHub, add the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 
-Custom domains (`isitpq.com`, and `preview.isitpq.com` for previews only) are set in
-`wrangler.jsonc`.
+Set the custom domains in the Worker's settings in the Cloudflare dashboard: `isitpq.com`
+for production, and `preview.isitpq.com` for previews only. They are not in
+`wrangler.jsonc`, because with routes in that file `wrangler deploy` needs account-level
+permissions. The API token only needs Individual Workers Editor for `isitpq-com`.
 
 The build writes `dist/_redirects` (301s for entry aliases such as `/chrome`).
 `public/_headers` sets CORS on `/api/*` and `/schemas/*`. Test locally with

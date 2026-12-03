@@ -1,5 +1,9 @@
 // The site is a Cloudflare Worker that serves the static build in dist/.
 // .github/workflows/deploy.yml builds the site and deploys it with this file.
+//
+// Custom domains (isitpq.com, and preview.isitpq.com for previews) are set in the
+// Cloudflare dashboard, not here: with routes in this file, wrangler deploy reads route
+// and custom-domain metadata, which per-Worker API tokens cannot access.
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "isitpq-com",
@@ -12,14 +16,4 @@
   },
   // Required for Worker Previews; the static site needs no preview-specific settings.
   "previews": {},
-  "routes": [
-    { "pattern": "isitpq.com", "custom_domain": true },
-    // Previews only: each pull request gets pr-<number>.preview.isitpq.com.
-    {
-      "pattern": "preview.isitpq.com",
-      "custom_domain": true,
-      "previews_enabled": true,
-      "enabled": false,
-    },
-  ],
 }
