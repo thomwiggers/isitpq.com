@@ -29,7 +29,7 @@
     "@types/markdown-it": "^14.2.0",
     "prettier": "^3.10.2",
     "prettier-plugin-astro": "^1.1.2",
-    "typescript": "^6.0.3",
+    "typescript": "^7.0.2",
     "vitest": "^5.1.2",
     "wrangler": "^4.170.0"
   }
