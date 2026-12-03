@@ -1,0 +1,38 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Noise Protocol Framework
+kind: protocol
+homepage: https://noiseprotocol.org/
+summary: >-
+  The Noise specification uses only classical Diffie-Hellman (Curve25519 and Curve448). The
+  unofficial Hybrid Forward Secrecy extension adds a post-quantum KEM to the key exchange.
+  Authentication stays classical.
+last_verified: "2026-12-03"
+components:
+  - id: handshake
+    name: Noise handshake
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        standards: [Noise revision 34, Noise HFS revision 1]
+        conditions: Only with the `hfs` modifier from the Hybrid Forward Secrecy extension.
+        notes: |
+          The Hybrid Forward Secrecy extension is marked unofficial and unstable. It names no KEM.
+          Each implementation picks its own.
+
+          Handshakes with a pre-shared key (`psk` modifiers) mix a 32-byte symmetric key into the
+          session keys. Both parties must share that key in advance.
+        sources:
+          - title: "Noise Extension: Hybrid Forward Secrecy, revision 1"
+            url: https://github.com/noiseprotocol/noise_hfs_spec/blob/master/noise_hfs.md
+          - title: The Noise Protocol Framework, revision 34, sections 9 and 12
+            url: https://noiseprotocol.org/noise.html
+      - type: authentication
+        status: none
+        notes: |
+          Static keys authenticate with Curve25519 or Curve448 Diffie-Hellman. The specification
+          defines no signatures or KEM-based authentication.
+        sources:
+          - title: The Noise Protocol Framework, revision 34, sections 7 and 12
+            url: https://noiseprotocol.org/noise.html
