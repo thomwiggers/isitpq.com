@@ -8,9 +8,9 @@ part_of: debian
 depends_on: [openssl, openssh, golang]
 summary: >-
   Debian 13 ("trixie") uses hybrid ML-KEM key exchange by default for TLS through OpenSSL,
-  for SSH, and in Go programs. NSS supports it but sends no ML-KEM key share by default. GnuTLS, libssh
-  and strongSwan have no post-quantum key exchange. The package archive is signed with RSA
-  and EdDSA. Versions are those you get today with all updates installed.
+  for SSH, and in Go programs. NSS supports it but sends no ML-KEM key share by default.
+  GnuTLS, libssh and strongSwan have no post-quantum key exchange. The package archive is
+  signed with RSA and EdDSA. Versions are those you get today with all updates installed.
 last_verified: "2026-12-03"
 end_of_life:
   date: "2030-06-30"
