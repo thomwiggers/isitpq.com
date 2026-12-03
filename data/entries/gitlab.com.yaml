@@ -1,0 +1,198 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: GitLab.com
+kind: service
+vendor: GitLab Inc.
+homepage: https://gitlab.com/
+aliases: [gitlab]
+summary: >-
+  The website, the API, Git over HTTPS and Git over SSH use hybrid post-quantum key
+  exchange by default. The container registry (registry.gitlab.com) and GitLab Pages sites
+  (`*.gitlab.io`) do not. Everything GitLab.com authenticates with public keys is
+  classical: TLS certificates, SSH keys and CI/CD ID tokens. Webhook signing tokens use
+  symmetric HMAC.
+last_verified: "2026-12-03"
+components:
+  - id: website
+    name: Website (gitlab.com, www.gitlab.com, about.gitlab.com)
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        sources:
+          - title: Measured 2026-12-03
+            url: https://gitlab.com
+          - title: Measured 2026-12-03
+            url: https://www.gitlab.com
+          - title: Measured 2026-12-03
+            url: https://about.gitlab.com
+      - type: authentication
+        status: none
+        sources:
+          - title: Measured 2026-12-03
+            url: https://gitlab.com
+          - title: Measured 2026-12-03
+            url: https://about.gitlab.com
+  - id: api
+    name: REST and GraphQL API (gitlab.com/api)
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        sources:
+          - title: Measured 2026-12-03
+            url: https://gitlab.com/api/v4/version
+      - type: authentication
+        status: none
+        notes: |
+          The server authenticates with a classical Web PKI certificate. Clients authenticate
+          with OAuth 2.0 tokens, personal, project and group access tokens, session cookies or
+          CI/CD job tokens. Tokens are symmetric secrets: they do not depend on public-key
+          cryptography, but an attacker who breaks the TLS key exchange of a recorded session
+          learns them.
+        sources:
+          - title: Measured 2026-12-03
+            url: https://gitlab.com/api/v4/version
+          - title: "GitLab Docs: REST API authentication"
+            url: https://docs.gitlab.com/api/rest/authentication/
+  - id: git-https
+    name: Git over HTTPS
+    description: Served by gitlab.com.
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        sources:
+          - title: Measured 2026-12-03
+            url: https://gitlab.com
+      - type: authentication
+        status: none
+        sources:
+          - title: Measured 2026-12-03
+            url: https://gitlab.com
+  - id: git-ssh
+    name: Git over SSH
+    description: >-
+      gitlab.com on port 22 and altssh.gitlab.com on port 443. Includes SSH host keys and the
+      SSH keys users upload to authenticate.
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [mlkem768x25519-sha256]
+        sources:
+          - title: "Measured 2026-12-03: SSH on gitlab.com port 22"
+            url: https://gitlab.com
+          - title: "Measured 2026-12-03: SSH on altssh.gitlab.com port 443"
+            url: https://gitlab.com
+      - type: authentication
+        status: none
+        notes: |
+          GitLab.com's host keys are Ed25519, ECDSA, RSA and DSA. Users authenticate with
+          Ed25519, ECDSA, RSA or hardware security keys (`ED25519_SK`, `ECDSA_SK`). GitLab
+          lists no post-quantum key type.
+        sources:
+          - title: "Measured 2026-12-03: SSH on gitlab.com port 22"
+            url: https://gitlab.com
+          - title: "GitLab Docs: Use SSH keys to communicate with GitLab"
+            url: https://docs.gitlab.com/user/ssh/
+  - id: container-registry
+    name: Container registry (registry.gitlab.com)
+    aspects:
+      - type: confidentiality
+        status: none
+        sources:
+          - title: Measured 2026-12-03
+            url: https://registry.gitlab.com
+      - type: authentication
+        status: none
+        sources:
+          - title: Measured 2026-12-03
+            url: https://registry.gitlab.com
+  - id: pages
+    name: GitLab Pages (*.gitlab.io)
+    aspects:
+      - type: confidentiality
+        status: none
+        sources:
+          - title: Measured 2026-12-03
+            url: https://gitlab-org.gitlab.io
+          - title: Measured 2026-12-03
+            url: https://fdroid.gitlab.io
+      - type: authentication
+        status: none
+        sources:
+          - title: Measured 2026-12-03
+            url: https://gitlab-org.gitlab.io
+  - id: kas
+    name: Agent for Kubernetes (kas.gitlab.com)
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        sources:
+          - title: Measured 2026-12-03
+            url: https://kas.gitlab.com
+      - type: authentication
+        status: none
+        sources:
+          - title: Measured 2026-12-03
+            url: https://kas.gitlab.com
+  - id: ci-oidc
+    name: CI/CD ID tokens (OIDC)
+    description: >-
+      Pipelines authenticate to cloud providers and secret managers with ID tokens issued by
+      `https://gitlab.com`.
+    aspects:
+      - type: authentication
+        status: none
+        algorithms: [RS256]
+        notes: |
+          The issuer's discovery document lists only `RS256`, and every key in its JWKS is an
+          RSA key. A relying party that accepts these tokens trusts RSA signatures.
+        sources:
+          - title: "GitLab Docs: OpenID Connect (OIDC) Authentication Using ID Tokens"
+            url: https://docs.gitlab.com/ci/secrets/id_token_authentication/
+          - title: OIDC discovery document
+            url: https://gitlab.com/.well-known/openid-configuration
+          - title: OIDC signing keys (JWKS)
+            url: https://gitlab.com/oauth/discovery/keys
+  - id: webhooks
+    name: Webhooks
+    aspects:
+      - type: authentication
+        status: supported
+        default: false
+        algorithms: [HMAC-SHA256]
+        notes: |
+          GitLab signs deliveries only if you configure a signing token on the webhook. The
+          signature (`webhook-signature`) is an HMAC-SHA256 with a secret shared between GitLab
+          and the receiver. Symmetric MACs are not broken by quantum computers. The older
+          secret token is a plain-text header (`X-Gitlab-Token`). GitLab advises against it for
+          new webhooks.
+        sources:
+          - title: "GitLab Docs: Webhooks"
+            url: https://docs.gitlab.com/user/project/integrations/webhooks/
+  - id: commit-signatures
+    name: Commit signature verification
+    aspects:
+      - type: authentication
+        status: unknown
+        notes: |
+          GitLab verifies commits signed with SSH keys, GPG keys or X.509 certificates. SSH
+          signing accepts only classical key types. GitLab does not document which GPG or
+          X.509 key algorithms it accepts.
+        sources:
+          - title: "GitLab Docs: Signed commits"
+            url: https://docs.gitlab.com/user/project/repository/signed_commits/
+          - title: "GitLab Docs: Sign commits with SSH keys"
+            url: https://docs.gitlab.com/user/project/repository/signed_commits/ssh/
+  - id: passkeys
+    name: Passkeys and security keys (sign-in)
+    aspects:
+      - type: authentication
+        status: unknown
