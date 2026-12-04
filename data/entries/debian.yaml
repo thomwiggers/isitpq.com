@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Debian
+kind: operating-system
+vendor: Debian Project
+homepage: https://www.debian.org/
+summary: >-
+  Each Debian release ships its own versions of OpenSSL, OpenSSH and other cryptographic
+  libraries, so the answer depends on the release. Debian 12 (bookworm) has post-quantum
+  key exchange on by default only for SSH. Debian 13 (trixie) also has it for TLS through
+  OpenSSL and in Go programs.

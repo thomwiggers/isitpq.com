@@ -1,0 +1,72 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: IPsec / IKEv2
+kind: protocol
+homepage: https://datatracker.ietf.org/wg/ipsecme/about/
+aliases: [ipsec]
+summary: >-
+  IKEv2 sets up the keys for IPsec VPNs. It can add an ML-KEM key exchange next to the
+  classical one, or mix in a pre-shared post-quantum key. Post-quantum authentication
+  with ML-DSA or SLH-DSA is approved and waiting for publication as an RFC. Both peers
+  must configure these options. The base protocol uses only classical public-key
+  algorithms.
+last_verified: "2026-12-04"
+components:
+  - id: ike
+    name: IKEv2 key exchange and authentication
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        algorithms: [ml-kem-512, ml-kem-768, ml-kem-1024]
+        standards: [RFC 9370, draft-ietf-ipsecme-ikev2-mlkem, RFC 8784, RFC 9867]
+        conditions: >-
+          Only when both peers offer ML-KEM, or both configure the same post-quantum
+          pre-shared key.
+        notes: |
+          The ML-KEM specification for IKEv2 is approved and waiting for publication as an
+          RFC. It uses ML-KEM mainly as a second key exchange after the classical one.
+          ML-KEM-768 and ML-KEM-1024 keys can be too large for the first IKEv2 message over
+          UDP.
+
+          If a peer still accepts proposals without ML-KEM, an attacker with a quantum
+          computer can force a classical key exchange. Require ML-KEM where both sides
+          support it.
+
+          A post-quantum pre-shared key (RFC 8784) protects the IPsec traffic, but not the
+          first IKE session. RFC 9867 mixes the key in earlier and protects that session
+          too.
+        sources:
+          - title: "RFC 9370: Multiple Key Exchanges in the Internet Key Exchange Protocol Version 2 (IKEv2)"
+            url: https://www.rfc-editor.org/rfc/rfc9370.html
+          - title: "draft-ietf-ipsecme-ikev2-mlkem: Post-quantum Key Exchange with ML-KEM in IKEv2"
+            url: https://datatracker.ietf.org/doc/draft-ietf-ipsecme-ikev2-mlkem/
+          - title: "IANA: Transform Type 4, Key Exchange Method Transform IDs"
+            url: https://www.iana.org/assignments/ikev2-parameters/ikev2-parameters.xhtml#ikev2-parameters-8
+          - title: "RFC 8784: Mixing Preshared Keys in IKEv2 for Post-quantum Security"
+            url: https://www.rfc-editor.org/rfc/rfc8784.html
+          - title: "RFC 9867: Mixing Preshared Keys in the IKE_INTERMEDIATE and CREATE_CHILD_SA Exchanges of IKEv2"
+            url: https://www.rfc-editor.org/rfc/rfc9867.html
+      - type: authentication
+        status: supported
+        default: false
+        algorithms: [ML-DSA-44, ML-DSA-65, ML-DSA-87]
+        standards: [draft-ietf-ipsecme-ikev2-pqc-auth, RFC 7427]
+        conditions: Only with an ML-DSA or SLH-DSA certificate and a peer that accepts it.
+        notes: |
+          The specification is approved and waiting for publication as an RFC. It also
+          covers SLH-DSA. Peers must support IKEv2 message fragmentation.
+
+          If a peer still accepts classical signatures, an attacker with a quantum computer
+          can force their use. Require post-quantum signatures and turn off the fallback.
+
+          RFC 8784 also allows authentication with only a post-quantum pre-shared key. Give
+          each pair of peers its own key: with a shared group key, any member can pose as
+          any other.
+        sources:
+          - title: "draft-ietf-ipsecme-ikev2-pqc-auth: Signature Authentication in IKEv2 using PQC"
+            url: https://datatracker.ietf.org/doc/draft-ietf-ipsecme-ikev2-pqc-auth/
+          - title: "RFC 7427: Signature Authentication in IKEv2"
+            url: https://www.rfc-editor.org/rfc/rfc7427.html
+          - title: "RFC 8784, section 5.2.3: PPK-Only Authentication"
+            url: https://www.rfc-editor.org/rfc/rfc8784.html#section-5.2.3
