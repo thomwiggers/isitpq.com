@@ -120,8 +120,10 @@ components:
         sources:
           - title: Firefox 146.0 release notes
             url: https://www.mozilla.org/en-US/firefox/146.0/releasenotes/
-          - title: "Bugzilla 2047968: Don't send the ML-KEM key share for WebRTC DTLS by default"
+          - title: "Bugzilla 2047968: WebRTC DTLS handshake stalls on TURN relay-only paths"
             url: https://bugzilla.mozilla.org/show_bug.cgi?id=2047968
+          - title: "Firefox commit: Don't send the ML-KEM key share for WebRTC DTLS by default"
+            url: https://github.com/mozilla-firefox/firefox/commit/6ac277500440a6c7bf7ae6e8f1d592717f134262
           - title: "Firefox 158 source: media.webrtc.send_mlkem_keyshare, StaticPrefList.yaml"
             url: https://github.com/mozilla-firefox/firefox/blob/FIREFOX_158_0_RELEASE/modules/libpref/init/StaticPrefList.yaml#L13372-L13375
           - title: "Firefox 161 source: WebRTC group list, transportlayerdtls.cpp"
@@ -180,14 +182,22 @@ components:
     name: Firefox Sync
     aspects:
       - type: confidentiality
-        status: supported
+        status: partial
         default: true
         conditions: Sync is opt-in and needs a Mozilla account.
         notes: |
           Firefox encrypts synced data on the device with AES-256 and HMAC, using a key derived
-          from the account password.
+          from the account password. At sign-in, Firefox receives the sync key wrapped with
+          classical P-256 ECDH. Send Tab encrypts tabs to the receiving device with Web Push
+          encryption, which also uses P-256 ECDH.
         sources:
           - title: "Mozilla Hacks: Private by Design: How we built Firefox Sync (2018)"
             url: https://hacks.mozilla.org/2018/11/firefox-sync-privacy/
+          - title: "Firefox 161 source: sign-in key delivery, FxAccountsOAuth.sys.mjs"
+            url: https://github.com/mozilla-firefox/firefox/blob/FIREFOX_161_0_RELEASE/services/fxaccounts/FxAccountsOAuth.sys.mjs#L145-L157
+          - title: "Firefox 161 source: Send Tab encryption, FxAccountsCommands.sys.mjs"
+            url: https://github.com/mozilla-firefox/firefox/blob/FIREFOX_161_0_RELEASE/services/fxaccounts/FxAccountsCommands.sys.mjs#L316-L343
+          - title: "Firefox 161 source: Web Push encryption, PushCrypto.sys.mjs"
+            url: https://github.com/mozilla-firefox/firefox/blob/FIREFOX_161_0_RELEASE/dom/push/PushCrypto.sys.mjs#L14
       - type: authentication
         status: unknown
