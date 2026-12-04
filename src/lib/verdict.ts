@@ -1,11 +1,23 @@
 /** Turn aspect statuses into the short answers shown on the site. */
 
-import type { Aspect, AspectType, EntryData } from "./model.ts";
+import type { Aspect, AspectType, EntryData, Mechanism } from "./model.ts";
 
 export const ASPECT_LABELS: Record<AspectType, string> = {
   confidentiality: "Confidentiality",
   authentication: "Authentication",
 };
+export const MECHANISMS: Record<Mechanism, { label: string; caveat: string }> = {
+  "pre-shared-key": {
+    label: "Pre-shared key",
+    caveat:
+      "The post-quantum protection comes from a symmetric key that both sides set up in advance. " +
+      "An attacker who later steals that key can decrypt recorded traffic once they can break " +
+      "the classical key exchange, unless the key is replaced often and old keys are erased. " +
+      "Everyone who holds the key can pose as any other holder. " +
+      "Someone must hand out and replace the keys, by hand or with a separate tool.",
+  },
+};
+
 export const ASPECT_ORDER = Object.keys(ASPECT_LABELS) as AspectType[];
 
 export interface Answer {

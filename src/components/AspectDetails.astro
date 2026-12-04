@@ -2,7 +2,7 @@
 import Badge from "./Badge.astro";
 import { markdown, markdownInline } from "../lib/markdown.ts";
 import type { Aspect } from "../lib/model.ts";
-import { ASPECT_LABELS, aspectAnswer } from "../lib/verdict.ts";
+import { ASPECT_LABELS, MECHANISMS, aspectAnswer } from "../lib/verdict.ts";
 
 interface Props {
   aspect: Aspect;
@@ -13,12 +13,14 @@ interface Props {
 }
 const { aspect: a, componentId, editUrl, viaName } = Astro.props;
 const since = a.since ? (a.since_date ? `${a.since} (${a.since_date})` : a.since) : a.since_date;
+const mechanism = a.mechanism ? MECHANISMS[a.mechanism] : undefined;
 const showDefault = a.default !== undefined && (a.status === "supported" || a.status === "partial");
 ---
 
 <div class="aspect" id={`${componentId}-${a.type}`}>
   <h3>
-    {ASPECT_LABELS[a.type]} <Badge answer={aspectAnswer(a)} />
+    {ASPECT_LABELS[a.type]}{" "}
+    <Badge answer={aspectAnswer(a)} detail={mechanism?.label.toLowerCase()} />
   </h3>
   <dl>
     {since && (
@@ -49,6 +51,12 @@ const showDefault = a.default !== undefined && (a.status === "supported" || a.st
         </dd>
       </>
     )}
+    {mechanism && (
+      <>
+        <dt>Mechanism</dt>
+        <dd>{mechanism.label}</dd>
+      </>
+    )}
     {a.standards && (
       <>
         <dt>Standards</dt>
@@ -68,6 +76,7 @@ const showDefault = a.default !== undefined && (a.status === "supported" || a.st
       </>
     )}
   </dl>
+  {mechanism && <p class="mechanism-caveat">{mechanism.caveat}</p>}
   {a.notes && <div class="notes" set:html={markdown(a.notes)} />}
   {a.status === "unknown" && (
     <p class="help-wanted">

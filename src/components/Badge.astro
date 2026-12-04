@@ -3,10 +3,13 @@ import type { Answer } from "../lib/verdict.ts";
 
 interface Props {
   answer: Answer;
+  /** Extra words after the label, e.g. "pre-shared key". */
+  detail?: string;
 }
-const { answer } = Astro.props;
+const { answer, detail } = Astro.props;
 ---
 
 <span class={`badge badge-${answer.key}`}>
   <span aria-hidden="true">{answer.icon}</span> {answer.label}
+  {detail && <span class="badge-detail">{` · ${detail}`}</span>}
 </span>
