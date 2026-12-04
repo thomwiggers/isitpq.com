@@ -7,7 +7,8 @@ summary: >-
   TLS 1.3 offers post-quantum key exchange with hybrid ML-KEM groups such as
   `X25519MLKEM768`. Post-quantum certificates with ML-DSA are approved for TLS 1.3 and
   waiting for publication as an RFC. TLS 1.2 is frozen and will not get post-quantum
-  algorithms. Move to TLS 1.3 to get them.
+  algorithms. TLS 1.0 and 1.1 are deprecated. Move to TLS 1.3 to get post-quantum
+  protection.
 last_verified: "2026-12-04"
 components:
   - id: tls13
@@ -81,3 +82,24 @@ components:
         sources:
           - title: "RFC 9851: TLS 1.2 is in Feature Freeze"
             url: https://www.rfc-editor.org/rfc/rfc9851.html
+  - id: tls10-11
+    name: TLS 1.0 and TLS 1.1
+    aspects:
+      - type: confidentiality
+        status: none
+        conditions: Move to TLS 1.3 to get post-quantum key exchange.
+        notes: |
+          The IETF deprecated TLS 1.0 and 1.1 in 2021. Clients and servers must not use them.
+          They will not get post-quantum algorithms.
+        sources:
+          - title: "RFC 8996: Deprecating TLS 1.0 and TLS 1.1"
+            url: https://www.rfc-editor.org/rfc/rfc8996.html
+      - type: authentication
+        status: none
+        conditions: Move to TLS 1.3 to get post-quantum certificates.
+        notes: |
+          The IETF deprecated TLS 1.0 and 1.1 in 2021. They will not get post-quantum
+          signatures.
+        sources:
+          - title: "RFC 8996: Deprecating TLS 1.0 and TLS 1.1"
+            url: https://www.rfc-editor.org/rfc/rfc8996.html
