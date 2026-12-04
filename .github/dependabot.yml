@@ -7,6 +7,11 @@ updates:
     groups:
       npm-minor-patch:
         update-types: [minor, patch]
+    ignore:
+      # @astrojs/check 0.9.12 requires TypeScript ^5 or ^6. TypeScript 7 drops the
+      # JavaScript compiler API that the Astro language server uses.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: gomod
     directory: /tools/pqprobe
