@@ -184,7 +184,6 @@ components:
       - type: confidentiality
         status: supported
         default: false
-        mechanism: pre-shared-key
         notes: |
           Post-quantum only with a pre-shared key configured on both peers. WireGuard has no
           post-quantum key exchange.
