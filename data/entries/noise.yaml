@@ -5,9 +5,10 @@ kind: protocol
 homepage: https://noiseprotocol.org/
 summary: >-
   The Noise specification uses only classical Diffie-Hellman (Curve25519 and Curve448). The
-  unofficial Hybrid Forward Secrecy extension adds a post-quantum KEM to the key exchange.
-  Authentication stays classical.
-last_verified: "2026-12-03"
+  Hybrid Forward Secrecy extension adds a post-quantum KEM to the key exchange, but it is an
+  unofficial, unstable draft. Only a pre-shared key protects authentication against a quantum
+  computer.
+last_verified: "2026-12-04"
 components:
   - id: handshake
     name: Noise handshake
@@ -18,21 +19,39 @@ components:
         standards: [Noise revision 34, Noise HFS revision 1]
         conditions: Only with the `hfs` modifier from the Hybrid Forward Secrecy extension.
         notes: |
-          The Hybrid Forward Secrecy extension is marked unofficial and unstable. It names no KEM.
-          Each implementation picks its own.
+          The Hybrid Forward Secrecy extension is an unofficial, unstable draft from 2018. It
+          names no KEM. Each implementation picks its own.
+
+          The extension mixes only the KEM shared secret into the session keys. It hashes the KEM
+          public key and ciphertext into the transcript, but not into the keys. Later research
+          shows that KEM-based Noise handshakes must also mix these into the keys. Otherwise two
+          sessions can end up with the same keys while disagreeing on who the peers are.
+
+          A post-quantum Noise specification that uses KEMs throughout is in progress. Its own
+          draft says not to implement it yet.
 
           Handshakes with a pre-shared key (`psk` modifiers) mix a 32-byte symmetric key into the
           session keys. Both parties must share that key in advance.
         sources:
           - title: "Noise Extension: Hybrid Forward Secrecy, revision 1"
-            url: https://github.com/noiseprotocol/noise_hfs_spec/blob/master/noise_hfs.md
+            url: https://github.com/noiseprotocol/noise_hfs_spec/blob/025f0f60cb3b94ad75b68e3a4158b9aac234f8cb/noise_hfs.md
           - title: The Noise Protocol Framework, revision 34, sections 9 and 12
             url: https://noiseprotocol.org/noise.html
+          - title: "Revisiting PQ WireGuard, Appendix F.1: Noise Patterns for KEM Key Exchange"
+            url: https://thomwiggers.nl/publications/pq-wireguard/pq-wireguard.pdf
+          - title: "PQNoise specification, revision 1, unofficial and unstable (2026-09-13)"
+            url: https://github.com/danderson/pqnoise_spec/blob/60ed98fce1f48d3d16d89f5e26efe6f2a9891ff2/pqnoise.md
       - type: authentication
-        status: none
+        status: supported
+        default: false
+        standards: [Noise revision 34]
+        conditions: Only in handshakes with a pre-shared key (`psk` modifiers) that only the two parties hold.
         notes: |
-          Static keys authenticate with Curve25519 or Curve448 Diffie-Hellman. The specification
-          defines no signatures or KEM-based authentication.
+          Without a pre-shared key, static keys authenticate only with Curve25519 or Curve448
+          Diffie-Hellman. The specification defines no signatures or KEM-based authentication.
+
+          A party that lacks the pre-shared key cannot complete the handshake. A key that more than
+          two parties share does not tell those parties apart.
         sources:
-          - title: The Noise Protocol Framework, revision 34, sections 7 and 12
+          - title: The Noise Protocol Framework, revision 34, sections 7, 9, 12 and 14
             url: https://noiseprotocol.org/noise.html
