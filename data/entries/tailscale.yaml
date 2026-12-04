@@ -1,0 +1,254 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Tailscale
+kind: service
+vendor: Tailscale Inc.
+homepage: https://tailscale.com/
+summary: >-
+  Traffic between two devices that both run Tailscale v1.106 or later uses a hybrid
+  post-quantum WireGuard handshake with ML-KEM-768. Devices on older versions fall back to
+  classical WireGuard. The connection from each device to Tailscale's coordination server
+  still uses classical X25519. The website, admin console, API and DERP relays use
+  post-quantum TLS. Node keys, Tailnet Lock signatures and certificates are classical.
+  Webhook signatures use symmetric HMAC.
+depends_on: [golang]
+last_verified: "2026-12-04"
+components:
+  - id: data-plane
+    name: Device-to-device traffic (WireGuard)
+    description: >-
+      Tailscale's own WireGuard implementation encrypts all traffic between devices, both
+      on direct connections and through DERP relays.
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        since: "1.106.3"
+        since_date: "2026-12-02"
+        algorithms: [Noise_IKhfs+psk2_25519+MLKEM768_ChaChaPoly_BLAKE2s]
+        conditions: Only when both devices run v1.106 or later. Otherwise they use the classical WireGuard handshake.
+        notes: |
+          The handshake adds an ephemeral ML-KEM-768 key exchange to WireGuard's X25519 key
+          exchange. Tailscale does not set a WireGuard pre-shared key. Update every device to
+          protect all connections. The coordination server tells each device which peers
+          support the hybrid handshake. It can also turn the hybrid handshake off per device:
+          Tailscale added this switch for the rollout and plans to remove it.
+        sources:
+          - title: Tailscale changelog, v1.106.3 (2026-12-02)
+            url: https://tailscale.com/changelog#2026-12-02
+          - title: "Tailscale blog: Post-quantum key exchange in Tailscale v1.106"
+            url: https://tailscale.com/blog/pqc-key-exchange
+          - title: "Tailscale Docs: Post-quantum cryptography"
+            url: https://tailscale.com/docs/concepts/post-quantum-cryptography
+          - title: tailscale/wireguard-go device/noise-protocol.go at the commit pinned by v1.106.3
+            url: https://github.com/tailscale/wireguard-go/blob/a8c4fbf26d6c5a18b4275dac8e8a967af8a075d6/device/noise-protocol.go
+          - title: tailscale/tailscale ipn/ipnlocal/node_backend.go at v1.106.3
+            url: https://github.com/tailscale/tailscale/blob/v1.106.3/ipn/ipnlocal/node_backend.go
+          - title: tailscale/tailscale tailcfg/nodecap/nodecap.go at v1.106.3
+            url: https://github.com/tailscale/tailscale/blob/v1.106.3/tailcfg/nodecap/nodecap.go
+      - type: authentication
+        status: none
+        notes: Devices authenticate each other with static X25519 node keys. The hybrid handshake keeps them.
+        sources:
+          - title: tailscale/wireguard-go device/noise-protocol.go at the commit pinned by v1.106.3
+            url: https://github.com/tailscale/wireguard-go/blob/a8c4fbf26d6c5a18b4275dac8e8a967af8a075d6/device/noise-protocol.go
+          - title: "WireGuard whitepaper, revision e2da747"
+            url: https://www.wireguard.com/papers/wireguard.pdf
+  - id: control-plane
+    name: Coordination server connection (controlplane.tailscale.com)
+    description: Devices fetch keys, peer lists and access policies from the coordination server.
+    aspects:
+      - type: confidentiality
+        status: none
+        notes: |
+          The connection uses a Noise IK protocol with X25519. Clients use plain HTTP on port 80
+          when they can and fall back to TLS on port 443, so the post-quantum TLS on port 443
+          does not protect every connection. Tailscale says it is working on post-quantum key
+          exchange for this connection.
+        sources:
+          - title: "Tailscale Docs: Post-quantum cryptography"
+            url: https://tailscale.com/docs/concepts/post-quantum-cryptography
+          - title: "Tailscale Docs: Tailscale encryption"
+            url: https://tailscale.com/docs/concepts/tailscale-encryption
+          - title: tailscale/tailscale control/controlhttp/client.go at v1.106.3
+            url: https://github.com/tailscale/tailscale/blob/v1.106.3/control/controlhttp/client.go
+          - title: Measured 2026-12-04
+            url: https://controlplane.tailscale.com
+      - type: authentication
+        status: none
+        notes: The server and devices authenticate with X25519 keys in the Noise handshake.
+        sources:
+          - title: "Tailscale Docs: Tailscale encryption"
+            url: https://tailscale.com/docs/concepts/tailscale-encryption
+  - id: derp
+    name: DERP relay servers
+    description: >-
+      Tailscale-run relays forward traffic when devices cannot connect directly. Relayed
+      traffic keeps the protection of the device-to-device WireGuard connection.
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        conditions: Tailscale-run relays only. Custom DERP servers depend on how they are built.
+        sources:
+          - title: Measured 2026-12-04
+            url: https://derp1.tailscale.com
+          - title: Measured 2026-12-04
+            url: https://derp2.tailscale.com
+          - title: Measured 2026-12-04
+            url: https://derp10.tailscale.com
+          - title: tailscale/tailscale net/tlsdial/tlsdial.go at v1.106.3
+            url: https://github.com/tailscale/tailscale/blob/v1.106.3/net/tlsdial/tlsdial.go
+      - type: authentication
+        status: none
+        notes: Relays use classical Let's Encrypt certificates. Devices prove they own their keys with NaCl box (X25519).
+        sources:
+          - title: Measured 2026-12-04
+            url: https://derp1.tailscale.com
+          - title: "Tailscale Docs: Tailscale encryption"
+            url: https://tailscale.com/docs/concepts/tailscale-encryption
+  - id: nat-traversal
+    name: NAT traversal (disco)
+    description: Devices exchange path discovery messages to set up direct connections. These carry addresses, not traffic.
+    aspects:
+      - type: confidentiality
+        status: none
+        sources:
+          - title: "Tailscale Docs: Tailscale encryption"
+            url: https://tailscale.com/docs/concepts/tailscale-encryption
+      - type: authentication
+        status: none
+        sources:
+          - title: "Tailscale Docs: Tailscale encryption"
+            url: https://tailscale.com/docs/concepts/tailscale-encryption
+  - id: ssh
+    name: Tailscale SSH
+    description: An SSH server built into Tailscale that relies on Tailscale identities instead of SSH keys.
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        since: "1.106.3"
+        since_date: "2026-12-02"
+        conditions: Only when both devices run v1.106 or later.
+        notes: Tailscale SSH runs inside the WireGuard connection between the devices and has its protection.
+        sources:
+          - title: "Tailscale Docs: Tailscale SSH"
+            url: https://tailscale.com/docs/features/tailscale-ssh
+          - title: "Tailscale Docs: Post-quantum cryptography"
+            url: https://tailscale.com/docs/concepts/post-quantum-cryptography
+      - type: authentication
+        status: none
+        notes: Tailscale authenticates the connection with the devices' WireGuard node keys.
+        sources:
+          - title: "Tailscale Docs: Tailscale SSH"
+            url: https://tailscale.com/docs/features/tailscale-ssh
+  - id: website
+    name: Website and admin console
+    description: tailscale.com, login.tailscale.com and console.tailscale.com.
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        sources:
+          - title: Measured 2026-12-04
+            url: https://tailscale.com
+          - title: Measured 2026-12-04
+            url: https://login.tailscale.com
+          - title: Measured 2026-12-04
+            url: https://console.tailscale.com
+      - type: authentication
+        status: none
+        sources:
+          - title: Measured 2026-12-04
+            url: https://tailscale.com
+          - title: Measured 2026-12-04
+            url: https://login.tailscale.com
+          - title: Measured 2026-12-04
+            url: https://console.tailscale.com
+  - id: api
+    name: API (api.tailscale.com)
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        sources:
+          - title: Measured 2026-12-04
+            url: https://api.tailscale.com
+      - type: authentication
+        status: none
+        notes: |
+          The server authenticates with a classical Web PKI certificate. Clients authenticate
+          with access tokens or OAuth client tokens. Tokens are symmetric secrets, but an
+          attacker who breaks the TLS key exchange of a recorded session learns them.
+        sources:
+          - title: Measured 2026-12-04
+            url: https://api.tailscale.com
+          - title: "Tailscale Docs: Tailscale API"
+            url: https://tailscale.com/docs/reference/tailscale-api
+  - id: oidc
+    name: OIDC issuer (login.tailscale.com)
+    aspects:
+      - type: authentication
+        status: none
+        algorithms: [RS256]
+        notes: The issuer's discovery document lists only `RS256`, and its keys are RSA keys.
+        sources:
+          - title: OIDC discovery document
+            url: https://login.tailscale.com/.well-known/openid-configuration
+          - title: OIDC signing keys (JWKS)
+            url: https://login.tailscale.com/.well-known/jwks.json
+  - id: logs
+    name: Client log upload (log.tailscale.com)
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        notes: Clients send logs over TLS only, without another layer of encryption.
+        sources:
+          - title: Measured 2026-12-04
+            url: https://log.tailscale.com
+          - title: "Tailscale Docs: Tailscale encryption"
+            url: https://tailscale.com/docs/concepts/tailscale-encryption
+      - type: authentication
+        status: none
+        sources:
+          - title: Measured 2026-12-04
+            url: https://log.tailscale.com
+  - id: tailnet-lock
+    name: Tailnet Lock
+    description: Trusted devices sign the node keys of new devices, so the coordination server cannot add devices on its own.
+    aspects:
+      - type: authentication
+        status: none
+        algorithms: [Ed25519]
+        sources:
+          - title: "Tailscale Docs: Post-quantum cryptography"
+            url: https://tailscale.com/docs/concepts/post-quantum-cryptography
+          - title: "Tailscale Docs: Tailscale encryption"
+            url: https://tailscale.com/docs/concepts/tailscale-encryption
+  - id: https-certificates
+    name: HTTPS certificates for devices (tailscale cert)
+    aspects:
+      - type: authentication
+        status: none
+        notes: Let's Encrypt issues the certificates for an ECDSA P-256 key that the device generates.
+        sources:
+          - title: "Tailscale Docs: Post-quantum cryptography"
+            url: https://tailscale.com/docs/concepts/post-quantum-cryptography
+  - id: webhooks
+    name: Webhooks
+    description: Tailscale signs webhook events so receivers can check them.
+    aspects:
+      - type: authentication
+        status: supported
+        default: true
+        algorithms: [HMAC-SHA256]
+        notes: Events carry an HMAC-SHA256 with a secret shared between Tailscale and the receiver. Symmetric MACs are not broken by quantum computers.
+        sources:
+          - title: "Tailscale Docs: Webhooks"
+            url: https://tailscale.com/docs/features/webhooks
