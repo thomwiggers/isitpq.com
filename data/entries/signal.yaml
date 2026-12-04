@@ -208,9 +208,20 @@ components:
         status: none
         notes: |
           The server accepts `X25519MLKEM768`, but the apps offer only `X25519`, `P-256` and `P-384`.
+
+          libsignal 0.109.0, released 2026-12-03, offers `X25519MLKEM768` first. The Android, iOS
+          and desktop apps still build with libsignal 0.108.8.
         sources:
           - title: "libsignal v0.108.8 source: net/infra/src/tcp_ssl.rs"
             url: https://github.com/signalapp/libsignal/blob/v0.108.8/rust/net/infra/src/tcp_ssl.rs
+          - title: "libsignal v0.109.0 source: net/infra/src/tcp_ssl.rs"
+            url: https://github.com/signalapp/libsignal/blob/v0.109.0/rust/net/infra/src/tcp_ssl.rs#L239
+          - title: "Signal Android source: libsignal version, libs.versions.toml"
+            url: https://github.com/signalapp/Signal-Android/blob/a9e65a59fbe7780966d2d3cf15623e9d2a0c2541/gradle/libs.versions.toml#L31
+          - title: "Signal iOS source: libsignal version, BinaryDependencies/Package.swift"
+            url: https://github.com/signalapp/Signal-iOS/blob/bfac545b7c9c0797bed7ef56a6ead8c44fdf6e2d/BinaryDependencies/Package.swift#L30
+          - title: "Signal Desktop source: libsignal version, package.json"
+            url: https://github.com/signalapp/Signal-Desktop/blob/c1bd1e308ca5339577d55b7380f183ab3040bdcc/package.json#L134
           - title: Measured 2026-12-03
             url: https://chat.signal.org
       - type: authentication
