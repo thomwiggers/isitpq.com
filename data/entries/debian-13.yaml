@@ -1,0 +1,241 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Debian 13 (trixie)
+kind: operating-system
+vendor: Debian Project
+homepage: https://www.debian.org/releases/trixie/
+part_of: debian
+depends_on: [openssl, openssh, golang]
+summary: >-
+  Debian 13 ("trixie") uses hybrid ML-KEM key exchange by default for TLS through OpenSSL,
+  for SSH, and in Go programs. NSS supports it but sends no ML-KEM key share by default.
+  GnuTLS, libssh and strongSwan have no post-quantum key exchange. The package archive is
+  signed with RSA and EdDSA. Versions are those you get today with all updates installed.
+last_verified: "2026-12-03"
+end_of_life:
+  date: "2030-06-30"
+  note: |
+    The Debian security team supports trixie until 2028-08-09. Debian LTS then provides
+    security updates until 2030-06-30.
+  source:
+    title: "Debian wiki: LTS schedule"
+    url: https://wiki.debian.org/LTS
+components:
+  - id: tls-openssl
+    name: TLS with OpenSSL (libssl)
+    description: The system TLS library for most programs, including curl.
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        via: { entry: openssl, version: "3.5.9" }
+        notes: |
+          Debian keeps OpenSSL's default key shares. Programs that set their own TLS groups
+          only get ML-KEM if they list it.
+        sources:
+          - title: "Debian tracker: openssl"
+            url: https://tracker.debian.org/pkg/openssl
+          - title: OpenSSL 3.5 release notes
+            url: https://openssl-library.org/news/openssl-3.5-notes/
+          - title: Default TLS groups in OpenSSL 3.5.9 as shipped by Debian (ssl/t1_lib.c)
+            url: https://sources.debian.org/src/openssl/3.5.9-1~deb13u1/ssl/t1_lib.c/#L204
+      - type: authentication
+        status: supported
+        default: false
+        algorithms: [ML-DSA-44, ML-DSA-65, ML-DSA-87]
+        via: { entry: openssl, version: "3.5.9" }
+        notes: Post-quantum only with ML-DSA certificates.
+        sources:
+          - title: OpenSSL 3.5 release notes
+            url: https://openssl-library.org/news/openssl-3.5-notes/
+          - title: "Debian tracker: openssl"
+            url: https://tracker.debian.org/pkg/openssl
+  - id: ssh
+    name: OpenSSH
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [mlkem768x25519-sha256, sntrup761x25519-sha512]
+        via: { entry: openssh, version: "10.0p1" }
+        sources:
+          - title: OpenSSH release notes
+            url: https://www.openssh.org/releasenotes.html
+          - title: "Debian tracker: openssh"
+            url: https://tracker.debian.org/pkg/openssh
+      - type: authentication
+        status: none
+        notes: OpenSSH 10.0 has no post-quantum signature algorithm.
+        sources:
+          - title: OpenSSH release notes
+            url: https://www.openssh.org/releasenotes.html
+  - id: tls-gnutls
+    name: TLS with GnuTLS
+    aspects:
+      - type: confidentiality
+        status: none
+        notes: |
+          GnuTLS 3.8.9 offers ML-KEM only when built with liboqs or leancrypto. Debian builds
+          it with neither.
+        sources:
+          - title: GnuTLS 3.8.9 NEWS
+            url: https://sources.debian.org/src/gnutls28/3.8.9-3+deb13u4/NEWS/
+          - title: "Debian gnutls28 packaging: build dependencies (trixie)"
+            url: https://sources.debian.org/src/gnutls28/3.8.9-3+deb13u4/debian/control/
+          - title: "Debian gnutls28 packaging: configure options (trixie)"
+            url: https://sources.debian.org/src/gnutls28/3.8.9-3+deb13u4/debian/rules/
+      - type: authentication
+        status: none
+        sources:
+          - title: GnuTLS 3.8.9 NEWS
+            url: https://sources.debian.org/src/gnutls28/3.8.9-3+deb13u4/NEWS/
+          - title: "Debian gnutls28 packaging: build dependencies (trixie)"
+            url: https://sources.debian.org/src/gnutls28/3.8.9-3+deb13u4/debian/control/
+  - id: nss
+    name: TLS with NSS
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        algorithms: [mlkem768x25519]
+        notes: |
+          NSS 3.110 enables `mlkem768x25519` but by default sends a key share only for X25519.
+          A connection uses post-quantum key exchange only if the program adds key shares or
+          the server asks for it.
+        sources:
+          - title: NSS 3.110 named groups, all enabled for new sockets (lib/ssl/sslsock.c)
+            url: https://sources.debian.org/src/nss/2:3.110-1+deb13u5/nss/lib/ssl/sslsock.c/#L161
+          - title: NSS 3.110 client key shares (lib/ssl/tls13con.c)
+            url: https://sources.debian.org/src/nss/2:3.110-1+deb13u5/nss/lib/ssl/tls13con.c/#L598
+          - title: "Debian tracker: nss"
+            url: https://tracker.debian.org/pkg/nss
+  - id: go
+    name: Go toolchain
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        via: { entry: golang, version: "1.24" }
+        sources:
+          - title: Go 1.24 release notes
+            url: https://go.dev/doc/go1.24
+          - title: "Debian tracker: golang-defaults"
+            url: https://tracker.debian.org/pkg/golang-defaults
+      - type: authentication
+        status: none
+        notes: Go 1.24 has no ML-DSA.
+        sources:
+          - title: Go 1.27 release notes
+            url: https://go.dev/doc/go1.27
+          - title: "Debian tracker: golang-defaults"
+            url: https://tracker.debian.org/pkg/golang-defaults
+  - id: libssh
+    name: libssh
+    description: SSH library used by programs other than OpenSSH.
+    aspects:
+      - type: confidentiality
+        status: none
+        notes: libssh 0.11.5 supports no post-quantum key exchange.
+        sources:
+          - title: libssh 0.11.5 key exchange lists (src/kex.c)
+            url: https://sources.debian.org/src/libssh/0.11.5-0+deb13u1/src/kex.c/#L160
+          - title: "Debian tracker: libssh"
+            url: https://tracker.debian.org/pkg/libssh
+  - id: openvpn
+    name: OpenVPN
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        via: { entry: openssl, version: "3.5.9" }
+        conditions: Only when the configuration sets no `tls-groups` and both peers use OpenSSL 3.5 or later.
+        sources:
+          - title: OpenVPN 2.6.14 sets TLS groups only when `tls-groups` is configured (src/openvpn/ssl.c)
+            url: https://sources.debian.org/src/openvpn/2.6.14-1+deb13u3/src/openvpn/ssl.c/#L710
+          - title: "Debian tracker: openvpn"
+            url: https://tracker.debian.org/pkg/openvpn
+          - title: OpenSSL 3.5 release notes
+            url: https://openssl-library.org/news/openssl-3.5-notes/
+      - type: authentication
+        status: unknown
+  - id: ipsec
+    name: IPsec (strongSwan)
+    aspects:
+      - type: confidentiality
+        status: none
+        notes: |
+          strongSwan 6.0 supports ML-KEM, but Debian builds it without the plugins that
+          provide it.
+        sources:
+          - title: strongSwan 6.0.1 NEWS
+            url: https://sources.debian.org/src/strongswan/6.0.1-6+deb13u7/NEWS/
+          - title: "Debian strongswan packaging: configure options (trixie)"
+            url: https://sources.debian.org/src/strongswan/6.0.1-6+deb13u7/debian/rules/
+          - title: strongSwan 6.0.1 openssl plugin offers ML-KEM only with AWS-LC (openssl_plugin.c)
+            url: https://sources.debian.org/src/strongswan/6.0.1-6+deb13u7/src/libstrongswan/plugins/openssl/openssl_plugin.c/#L556
+      - type: authentication
+        status: unknown
+  - id: wireguard
+    name: WireGuard
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        notes: |
+          Post-quantum only with a pre-shared key configured on both peers. WireGuard has no
+          post-quantum key exchange.
+        sources:
+          - title: WireGuard protocol and cryptography
+            url: https://www.wireguard.com/protocol/
+      - type: authentication
+        status: none
+        sources:
+          - title: WireGuard protocol and cryptography
+            url: https://www.wireguard.com/protocol/
+  - id: gnupg
+    name: OpenPGP with GnuPG
+    aspects:
+      - type: confidentiality
+        status: none
+        notes: Debian ships GnuPG 2.4.7. Post-quantum encryption (Kyber) is in the GnuPG 2.5 and later series.
+        sources:
+          - title: GnuPG news
+            url: https://gnupg.org/news.html
+          - title: "Debian tracker: gnupg2"
+            url: https://tracker.debian.org/pkg/gnupg2
+      - type: authentication
+        status: none
+        sources:
+          - title: GnuPG news
+            url: https://gnupg.org/news.html
+  - id: archive
+    name: Package archive signatures (APT)
+    aspects:
+      - type: authentication
+        status: none
+        algorithms: [RSA, EdDSA]
+        notes: |
+          The main archive's release file carries two RSA signatures and one EdDSA signature.
+          The security archive's release file carries two RSA signatures.
+        sources:
+          - title: Measured 2026-12-03
+            url: http://deb.debian.org/debian/dists/trixie/InRelease
+          - title: Measured 2026-12-03
+            url: http://security.debian.org/debian-security/dists/trixie-security/InRelease
+  - id: secure-boot
+    name: Secure Boot and kernel signing
+    aspects:
+      - type: authentication
+        status: none
+        algorithms: [RSA]
+        notes: The shim boot loader trusts the Debian Secure Boot CA, an RSA-2048 key, to sign GRUB and the kernel.
+        sources:
+          - title: Debian Secure Boot CA embedded in shim (debian/debian-uefi-ca.der)
+            url: https://sources.debian.org/src/shim/16.1-2~deb13u1/debian/debian-uefi-ca.der/
+          - title: "Debian shim packaging: vendor certificate (debian/rules)"
+            url: https://sources.debian.org/src/shim/16.1-2~deb13u1/debian/rules/
+          - title: "Debian wiki: SecureBoot"
+            url: https://wiki.debian.org/SecureBoot

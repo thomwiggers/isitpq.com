@@ -170,6 +170,7 @@ checked goes in the pull request.
 | `platforms`             | component | When desktop, mobile and web differ: `[web, windows, macos, linux, ios, android, server, cli]`.                                   |
 | `via: {entry, version}` | aspect    | Support that comes from another entry: an OS that ships OpenSSH 10.0, Kubernetes built with Go 1.24. `version` is optional.       |
 | `standards`             | aspect    | Specifications that define the mechanism: `[RFC 9370]`. Protocol entries (`kind: protocol`) use this instead of product versions. |
+| `mechanism`             | aspect    | `pre-shared-key`: the protection comes only from a symmetric key set up in advance. The page explains its weaker properties.      |
 
 `depends_on` links whole entries (curl → OpenSSL). `via` says which version of the other
 entry a specific answer rests on.
