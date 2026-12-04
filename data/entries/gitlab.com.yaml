@@ -166,14 +166,13 @@ components:
     aspects:
       - type: authentication
         status: supported
-        default: false
+        default: true
         algorithms: [HMAC-SHA256]
         notes: |
-          GitLab signs deliveries only if you configure a signing token on the webhook. The
-          signature (`webhook-signature`) is an HMAC-SHA256 with a secret shared between GitLab
-          and the receiver. Symmetric MACs are not broken by quantum computers. The older
-          secret token is a plain-text header (`X-Gitlab-Token`). GitLab advises against it for
-          new webhooks.
+          GitLab offers no public-key signatures for webhooks. With a signing token, it signs each
+          delivery with HMAC-SHA256 (`webhook-signature`). The older secret token sends a shared
+          secret in plain text (`X-Gitlab-Token`), which GitLab advises against for new webhooks.
+          Without either token, receivers cannot tell GitLab's deliveries from anyone else's.
         sources:
           - title: "GitLab Docs: Webhooks"
             url: https://docs.gitlab.com/user/project/integrations/webhooks/
