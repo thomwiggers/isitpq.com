@@ -172,18 +172,6 @@ describe("verdicts", () => {
     expect(v.headline(e.data)).toBe("Yes, for confidentiality");
     expect(v.summarySince(e.data, "confidentiality")).toBe("124");
   });
-
-  it("uses only primary components for the headline", () => {
-    const all = loadAll();
-    const wa = all.get("whatsapp")!.data;
-    expect(v.headline(wa)).toBe("No");
-    expect(v.otherComponents(wa).map((c) => c.id)).toContain("website");
-    const tls = all.get("tls")!.data;
-    expect(v.headlineComponents(tls).map((c) => c.id)).toEqual(["tls13"]);
-    expect(v.headline(tls)).toBe("Only if enabled");
-    const openssh = all.get("openssh")!.data;
-    expect(v.otherComponents(openssh)).toEqual([]);
-  });
 });
 
 describe("versions", () => {
@@ -222,6 +210,32 @@ describe("format extensions", () => {
     expect(v.isStub(e.data)).toBe(true);
     expect(v.headline(e.data)).toBe("Not researched yet");
     expect(v.overall(e.data)).toBe(v.UNKNOWN);
+  });
+
+  it("uses only primary components for the headline", () => {
+    const dir = tmp();
+    const comp = (id: string, status: string, primary = "") =>
+      `  - id: ${id}\n    name: ${id}\n${primary}    aspects:\n` +
+      `      - type: confidentiality\n        status: ${status}\n` +
+      "        sources:\n          - url: https://example.com/\n" +
+      (status === "supported" ? "        default: true\n" : "");
+    const extra = 'homepage: https://example.com/\nlast_verified: "2026-01-01"\ncomponents:\n';
+    writeFileSync(
+      path.join(dir, "msg.yaml"),
+      stub("Msg", extra + comp("e2e", "none", "    primary: true\n") + comp("web", "supported")),
+    );
+    writeFileSync(
+      path.join(dir, "all.yaml"),
+      stub("All", extra + comp("e2e", "none") + comp("web", "supported")),
+    );
+    const all = loadAll(dir);
+    const msg = all.get("msg")!.data;
+    expect(v.headlineComponents(msg).map((c) => c.id)).toEqual(["e2e"]);
+    expect(v.otherComponents(msg).map((c) => c.id)).toEqual(["web"]);
+    expect(v.headline(msg)).toBe("No");
+    const mixed = all.get("all")!.data;
+    expect(v.otherComponents(mixed)).toEqual([]);
+    expect(v.headline(mixed)).toBe("Partially");
   });
 
   it("requires homepage and last_verified once components exist", () => {

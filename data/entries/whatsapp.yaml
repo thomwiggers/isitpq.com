@@ -14,7 +14,6 @@ last_verified: "2026-12-04"
 components:
   - id: session-setup
     name: Starting a chat
-    primary: true
     description: How two devices agree on the first keys of a one-to-one session.
     aspects:
       - type: confidentiality
@@ -35,7 +34,6 @@ components:
             url: https://www.whatsapp.com/security/WhatsApp-Security-Whitepaper.pdf
   - id: ratchet
     name: Ongoing messages
-    primary: true
     description: The Double Ratchet that gives each message a new key.
     aspects:
       - type: confidentiality
@@ -46,7 +44,6 @@ components:
             url: https://www.whatsapp.com/security/WhatsApp-Security-Whitepaper.pdf
   - id: groups
     name: Group messages and status updates
-    primary: true
     description: >-
       Each member encrypts group messages with their own sender key. Members send their sender
       key to each other over the one-to-one sessions. Status updates work the same way.
@@ -65,7 +62,6 @@ components:
             url: https://www.whatsapp.com/security/WhatsApp-Security-Whitepaper.pdf
   - id: calls
     name: Voice and video calls
-    primary: true
     description: One-to-one and group calls, encrypted with SRTP.
     aspects:
       - type: confidentiality
@@ -76,7 +72,6 @@ components:
             url: https://www.whatsapp.com/security/WhatsApp-Security-Whitepaper.pdf
   - id: media
     name: Photos, videos and files
-    primary: true
     description: >-
       The sender encrypts each attachment with a new key, uploads it, and sends the key in a
       message.
@@ -94,7 +89,6 @@ components:
             url: https://mmg.whatsapp.net
   - id: linked-devices
     name: Linking a device
-    primary: true
     description: >-
       Adding a computer, tablet or WhatsApp Web to an account with a QR code or an 8-character
       code. The phone then sends recent message history to the new device.
@@ -142,7 +136,6 @@ components:
         status: unknown
   - id: key-verification
     name: Key verification (security codes and key transparency)
-    primary: true
     description: >-
       Security codes let people compare identity keys. Key transparency checks them
       automatically against a public log that Cloudflare audits.
@@ -163,7 +156,6 @@ components:
             url: https://plexi.key-transparency.cloudflare.com/namespaces
   - id: server-connection
     name: Connection to WhatsApp's chat servers
-    primary: true
     description: The Noise Pipes connection that apps use to reach WhatsApp's chat servers.
     aspects:
       - type: confidentiality
