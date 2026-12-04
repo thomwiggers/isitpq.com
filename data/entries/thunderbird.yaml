@@ -5,10 +5,12 @@ kind: application
 vendor: MZLA Technologies (Mozilla)
 homepage: https://www.thunderbird.net/
 aliases: [mozilla-thunderbird]
+depends_on: [firefox, nss]
 summary: >-
   Thunderbird uses hybrid post-quantum key exchange by default for TLS 1.3 connections to mail,
-  calendar and web servers since Thunderbird 132. OpenPGP and S/MIME encryption and signatures are
-  still classical. Mail server certificates are classical.
+  calendar and web servers since Thunderbird 132. It shares its TLS code and defaults with
+  Firefox and NSS. OpenPGP and S/MIME encryption and signatures are still classical. Mail server
+  certificates are classical.
 last_verified: "2026-12-04"
 components:
   - id: tls
@@ -21,6 +23,7 @@ components:
         since: "132"
         since_date: "2024-10-29"
         algorithms: [mlkem768x25519]
+        via: { entry: firefox, version: "161" }
         conditions: Only with servers that support TLS 1.3.
         notes: |
           Covers IMAP, POP3 and SMTP, with TLS from the start or with STARTTLS.
@@ -38,6 +41,8 @@ components:
             url: https://hg.mozilla.org/releases/comm-release/file/THUNDERBIRD_161_0_RELEASE/.gecko_rev.yml
           - title: "Firefox 161 platform source: security.tls.enable_kyber, StaticPrefList.yaml"
             url: https://hg.mozilla.org/releases/mozilla-release/file/FIREFOX_161_0_RELEASE/modules/libpref/init/StaticPrefList.yaml#l19721
+          - title: "Firefox 161 platform source: NSS version, security/nss/TAG-INFO"
+            url: https://hg.mozilla.org/releases/mozilla-release/file/FIREFOX_161_0_RELEASE/security/nss/TAG-INFO
           - title: "Firefox 161 platform source: TLS and STARTTLS group list, nsNSSIOLayer.cpp"
             url: https://hg.mozilla.org/releases/mozilla-release/file/FIREFOX_161_0_RELEASE/security/manager/ssl/nsNSSIOLayer.cpp#l1586
           - title: "Firefox 161 platform source: TCPSocket TLS and STARTTLS socket types, TCPSocket.cpp"
