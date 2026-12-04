@@ -16,6 +16,7 @@ components:
       - type: confidentiality
         status: supported
         default: false
+        mechanism: pre-shared-key
         standards: [WireGuard whitepaper revision e2da747]
         conditions: Only when both peers configure the same pre-shared key (`PresharedKey`).
         notes: |
@@ -32,6 +33,7 @@ components:
       - type: authentication
         status: supported
         default: false
+        mechanism: pre-shared-key
         standards: [WireGuard whitepaper revision e2da747, Noise revision 34]
         conditions: Only when each pair of peers has its own pre-shared key (`PresharedKey`).
         notes: |
@@ -39,8 +41,7 @@ components:
           keys. WireGuard uses no signatures.
 
           The handshake mixes the pre-shared key into the keys that confirm it. A peer that
-          lacks the key cannot complete a handshake. A key that more than two peers share does
-          not tell those peers apart.
+          lacks the key cannot complete a handshake.
         sources:
           - title: "WireGuard whitepaper, revision e2da747, sections 5.2 and 5.4"
             url: https://www.wireguard.com/papers/wireguard.pdf
