@@ -1,6 +1,7 @@
 version: 2
 updates:
   - package-ecosystem: npm
+    labels: [dependencies, javascript]
     directory: /
     schedule:
       interval: weekly
@@ -9,11 +10,12 @@ updates:
         update-types: [minor, patch]
     ignore:
       # @astrojs/check 0.9.12 requires TypeScript ^5 or ^6. TypeScript 7 drops the
-      # JavaScript compiler API that the Astro language server uses.
+      # JavaScript compiler API that the Astro language server uses. See #100.
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]
 
   - package-ecosystem: gomod
+    labels: [dependencies]
     directory: /tools/pqprobe
     schedule:
       interval: weekly
@@ -22,6 +24,7 @@ updates:
         update-types: [minor, patch]
 
   - package-ecosystem: github-actions
+    labels: [dependencies]
     directory: /
     schedule:
       interval: weekly
