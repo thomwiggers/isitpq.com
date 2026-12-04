@@ -172,6 +172,18 @@ describe("verdicts", () => {
     expect(v.headline(e.data)).toBe("Yes, for confidentiality");
     expect(v.summarySince(e.data, "confidentiality")).toBe("124");
   });
+
+  it("uses only primary components for the headline", () => {
+    const all = loadAll();
+    const wa = all.get("whatsapp")!.data;
+    expect(v.headline(wa)).toBe("No");
+    expect(v.otherComponents(wa).map((c) => c.id)).toContain("website");
+    const tls = all.get("tls")!.data;
+    expect(v.headlineComponents(tls).map((c) => c.id)).toEqual(["tls13"]);
+    expect(v.headline(tls)).toBe("Only if enabled");
+    const openssh = all.get("openssh")!.data;
+    expect(v.otherComponents(openssh)).toEqual([]);
+  });
 });
 
 describe("versions", () => {

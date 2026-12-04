@@ -168,6 +168,7 @@ checked goes in the pull request.
 | `warning`               | entry     | A caveat readers must see first, e.g. that chats are not end-to-end encrypted by default. Back it with a source on an aspect.     |
 | `part_of: <slug>`       | entry     | Splitting a large product into entries: `aws-kms` with `part_of: aws`. The parent page lists its parts.                           |
 | `platforms`             | component | When desktop, mobile and web differ: `[web, windows, macos, linux, ios, android, server, cli]`.                                   |
+| `primary: true`         | component | The components the headline uses. See the end of this section.                                                                    |
 | `via: {entry, version}` | aspect    | Support that comes from another entry: an OS that ships OpenSSH 10.0, Kubernetes built with Go 1.24. `version` is optional.       |
 | `standards`             | aspect    | Specifications that define the mechanism: `[RFC 9370]`. Protocol entries (`kind: protocol`) use this instead of product versions. |
 | `mechanism`             | aspect    | `pre-shared-key`: the protection comes only from a symmetric key set up in advance. The page explains its weaker properties.      |
@@ -191,6 +192,11 @@ kind: application
 
 The page headline and the badges combine all components: an aspect is "Yes" only if
 every component says "Yes".
+
+When some components decide whether readers are protected and others do not, mark the
+deciding ones `primary: true`. The headline and badges then use only those, and the page
+lists the others below them. A messenger's end-to-end encryption is primary, its websites
+are not. TLS 1.3 is primary, the frozen TLS 1.2 is not.
 
 ## Pull request description
 

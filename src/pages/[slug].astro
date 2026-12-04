@@ -12,8 +12,10 @@ import {
   aspectSummary,
   combine,
   headline,
+  headlineComponents,
   isEndOfLife,
   isStub,
+  otherComponents,
   overall,
 } from "../lib/verdict.ts";
 import ContributeBox from "../components/ContributeBox.astro";
@@ -50,6 +52,7 @@ const d = entry.data;
 const overview = isStub(d) && parts.length > 0;
 const stub = isStub(d) && !overview;
 const summary = aspectSummary(d);
+const others = otherComponents(d);
 const verdict = overview ? combine(parts.map((p) => overall(p.data))) : overall(d);
 const eol = d.end_of_life;
 const ended = isEndOfLife(d);
@@ -86,6 +89,18 @@ const description = overview
       <span aria-hidden="true">{verdict.icon}</span>{" "}
       {overview ? "Depends on which one you use" : headline(d)}
     </p>
+    {others.length > 0 && (
+      <p class="verdict-scope">
+        Not counted in this answer:{" "}
+        {others.map((c, i) => (
+          <>
+            {i > 0 && "; "}
+            <a href={`#${c.id}`}>{c.name}</a>
+          </>
+        ))}
+        .
+      </p>
+    )}
     {eol && ended && (
       <div class="warning" role="note">
         <strong>
@@ -195,30 +210,37 @@ const description = overview
       </section>
     )}
 
-    {d.components.map((c) => (
-      <section class="component" id={c.id}>
-        <h2>
-          <a class="anchor" href={`#${c.id}`}>
-            {c.name}
-          </a>
-        </h2>
-        {c.platforms && (
-          <p class="platforms" aria-label="Platforms">
-            {c.platforms.map((p) => (
-              <span class="platform">{p}</span>
-            ))}
-          </p>
+    {[...headlineComponents(d), ...others].map((c) => (
+      <>
+        {others[0] === c && (
+          <h2 class="other-parts" id="other-parts">
+            Other parts of {d.name}
+          </h2>
         )}
-        {c.description && <div class="component-desc" set:html={markdown(c.description)} />}
-        {c.aspects.map((a) => (
-          <AspectDetails
-            aspect={a}
-            componentId={c.id}
-            editUrl={editUrl(entry.file)}
-            viaName={a.via ? names[a.via.entry] : undefined}
-          />
-        ))}
-      </section>
+        <section class="component" id={c.id}>
+          <h2>
+            <a class="anchor" href={`#${c.id}`}>
+              {c.name}
+            </a>
+          </h2>
+          {c.platforms && (
+            <p class="platforms" aria-label="Platforms">
+              {c.platforms.map((p) => (
+                <span class="platform">{p}</span>
+              ))}
+            </p>
+          )}
+          {c.description && <div class="component-desc" set:html={markdown(c.description)} />}
+          {c.aspects.map((a) => (
+            <AspectDetails
+              aspect={a}
+              componentId={c.id}
+              editUrl={editUrl(entry.file)}
+              viaName={a.via ? names[a.via.entry] : undefined}
+            />
+          ))}
+        </section>
+      </>
     ))}
 
     {usedBy.length > 0 && (

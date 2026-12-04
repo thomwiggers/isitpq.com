@@ -1,6 +1,6 @@
 /** Turn aspect statuses into the short answers shown on the site. */
 
-import type { Aspect, AspectType, EntryData, Mechanism } from "./model.ts";
+import type { Aspect, AspectType, Component, EntryData, Mechanism } from "./model.ts";
 
 export const ASPECT_LABELS: Record<AspectType, string> = {
   confidentiality: "Confidentiality",
@@ -73,10 +73,22 @@ export function combine(answers: Answer[]): Answer {
   return known.reduce((best, a) => (a.rank > best.rank ? a : best));
 }
 
-/** Per aspect type, the combined answer over all components, in display order. */
+/** The components the headline and badges use: those marked `primary`, or else all. */
+export function headlineComponents(entry: EntryData): Component[] {
+  const primary = entry.components.filter((c) => c.primary);
+  return primary.length ? primary : entry.components;
+}
+
+/** Components shown on the page but left out of the headline. */
+export function otherComponents(entry: EntryData): Component[] {
+  const used = headlineComponents(entry);
+  return entry.components.filter((c) => !used.includes(c));
+}
+
+/** Per aspect type, the combined answer over the headline components, in display order. */
 export function aspectSummary(entry: EntryData): Map<AspectType, Answer> {
   const byType = new Map<AspectType, Answer[]>();
-  for (const c of entry.components) {
+  for (const c of headlineComponents(entry)) {
     for (const a of c.aspects) {
       byType.set(a.type, [...(byType.get(a.type) ?? []), aspectAnswer(a)]);
     }
@@ -120,9 +132,11 @@ export function headline(entry: EntryData): string {
   return text[answer.key];
 }
 
-/** The version from which an aspect holds, if exactly one component defines it. */
+/** The version from which an aspect holds, if exactly one headline component defines it. */
 export function summarySince(entry: EntryData, type: AspectType): string | undefined {
-  const found = entry.components.flatMap((c) => c.aspects).filter((a) => a.type === type);
+  const found = headlineComponents(entry)
+    .flatMap((c) => c.aspects)
+    .filter((a) => a.type === type);
   return found.length === 1 ? (found[0].since ?? found[0].since_date) : undefined;
 }
 
@@ -137,11 +151,12 @@ export interface VersionMilestone {
   date?: string;
 }
 
-/** Every aspect that records when its current status started, in display order. */
+/** Every headline aspect that records when its current status started, in display order. */
 export function milestones(entry: EntryData): VersionMilestone[] {
-  const multi = entry.components.length > 1;
+  const components = headlineComponents(entry);
+  const multi = components.length > 1;
   return ASPECT_ORDER.flatMap((type) =>
-    entry.components.flatMap((c) =>
+    components.flatMap((c) =>
       c.aspects
         .filter((a) => a.type === type && (a.since || a.since_date))
         .map((a) => ({

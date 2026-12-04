@@ -236,6 +236,13 @@ main {
   border-radius: 0.6rem;
   margin: 0 0 1rem;
 }
+.verdict-scope {
+  margin: -0.5rem 0 1rem;
+  color: var(--muted);
+}
+.other-parts {
+  margin: 2.5rem 0 0;
+}
 .aspect-summary {
   list-style: none;
   padding: 0;
