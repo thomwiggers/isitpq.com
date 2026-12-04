@@ -153,6 +153,7 @@ cd tools/pqprobe && go run . https://example.com https://api.example.com ssh://g
 | Dated announcement, not shipped | `planned` | – |
 | Documented or measured classical | `none` | – |
 | No evidence either way | `unknown` | – |
+| Post-quantum only through a symmetric key set up in advance | `supported`, `mechanism: pre-shared-key` | `false` |
 
 - Symmetric crypto (AES-128 and up, ChaCha20, SHA-2/3, HMAC) counts as quantum-safe.
   RSA, DH, ECDH, ECDSA, EdDSA do not. Hybrid PQ counts as PQ.
@@ -161,6 +162,10 @@ cd tools/pqprobe && go run . https://example.com https://api.example.com ssh://g
 - `history`: earlier steps, oldest first. "Will ship on" is a scheduled date, not a release.
 - `algorithms`: as the product spells them (`X25519MLKEM768`, `mlkem768x25519-sha256`).
 - `notes`: caveats, limits, deprecations, what users must change. Nothing else.
+- `mechanism: pre-shared-key`: the page already says that a leaked key breaks forward
+  secrecy, that the key authenticates only among its holders, and that someone must hand
+  out keys. Note only what is specific, such as a tool that replaces the key every few
+  minutes, or one key shared by many clients.
 - `sources`: required for every status except `unknown` and `not-applicable`. Link the
   most specific page (one version's release notes, not the index).
 - `last_verified`: today.

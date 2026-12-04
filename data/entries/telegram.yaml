@@ -1,0 +1,289 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Telegram
+kind: application
+vendor: Telegram Messenger Inc.
+homepage: https://telegram.org/
+warning: >-
+  **Most Telegram chats are not end-to-end encrypted.** Normal chats and groups are cloud
+  chats: Telegram stores them on its servers and holds the keys to decrypt them. Only secret
+  chats are end-to-end encrypted. You must start them yourself. They work only between two
+  people and only on the device where you started them. Groups and channels are never
+  end-to-end encrypted.
+summary: >-
+  Chats and calls are not protected against a future quantum computer. The apps connect to
+  Telegram's servers with MTProto, which uses 2048-bit Diffie-Hellman and RSA. Secret chats
+  and one-to-one calls also use 2048-bit Diffie-Hellman. Group calls use `X25519` and
+  `Ed25519`. Telegram's websites and the Bot API use post-quantum TLS, but that does not
+  protect your chats.
+last_verified: "2026-12-04"
+components:
+  - id: cloud-chats
+    name: Cloud chats (normal one-to-one chats)
+    description: >-
+      The default chat type. MTProto encrypts messages between the app and Telegram's servers,
+      which store them and sync them to all your devices.
+    aspects:
+      - type: confidentiality
+        status: none
+        notes: |
+          Telegram's servers can decrypt cloud chats. The app and the server agree on keys with
+          2048-bit Diffie-Hellman. The temporary keys that give forward secrecy use the same
+          exchange.
+        sources:
+          - title: "Telegram FAQ: How do you encrypt data?"
+            url: https://telegram.org/faq#q-so-how-do-you-encrypt-data
+          - title: "Telegram FAQ: Why not just make all chats 'secret'?"
+            url: https://telegram.org/faq#q-why-not-just-make-all-chats-39secret-39
+          - title: "Telegram FAQ: Do you process data requests?"
+            url: https://telegram.org/faq#q-do-you-process-data-requests
+          - title: "MTProto: Creating an Authorization Key"
+            url: https://core.telegram.org/mtproto/auth_key
+          - title: "MTProto: Perfect Forward Secrecy"
+            url: https://core.telegram.org/api/pfs
+      - type: authentication
+        status: none
+        notes: The app checks the server with a 2048-bit RSA key built into the app.
+        sources:
+          - title: "FAQ for the Technically Inclined: How is the server authenticated during DH key exchange?"
+            url: https://core.telegram.org/techfaq#q-how-is-the-server-authenticated-during-dh-key-exchange
+          - title: "MTProto: Creating an Authorization Key"
+            url: https://core.telegram.org/mtproto/auth_key
+  - id: groups-channels
+    name: Groups and channels
+    description: Group chats and broadcast channels, stored in the Telegram cloud.
+    aspects:
+      - type: confidentiality
+        status: none
+        notes: |
+          Groups and channels have no end-to-end encryption. They use the same classical
+          encryption between app and server as cloud chats, and Telegram's servers can decrypt
+          them.
+        sources:
+          - title: "Telegram FAQ: How do you encrypt data?"
+            url: https://telegram.org/faq#q-so-how-do-you-encrypt-data
+          - title: "End-to-End Encryption, Secret Chats"
+            url: https://core.telegram.org/api/end-to-end
+  - id: secret-chats
+    name: Secret chats
+    description: >-
+      Optional end-to-end encrypted one-to-one chats. You start them from a contact's profile.
+      They stay on the device where you started them.
+    aspects:
+      - type: confidentiality
+        status: none
+        notes: |
+          The two devices agree on a key with 2048-bit Diffie-Hellman. They replace the key
+          with a new Diffie-Hellman exchange after 100 messages or one week.
+        sources:
+          - title: "End-to-End Encryption, Secret Chats"
+            url: https://core.telegram.org/api/end-to-end
+          - title: "Perfect Forward Secrecy in Secret Chats"
+            url: https://core.telegram.org/api/end-to-end/pfs
+      - type: authentication
+        status: none
+        notes: |
+          Secret chats have no long-term identity keys. You check for a man-in-the-middle by
+          comparing a key picture, which comes from the Diffie-Hellman key.
+        sources:
+          - title: "FAQ for the Technically Inclined: How are Secret Chats authenticated?"
+            url: https://core.telegram.org/techfaq#q-how-are-secret-chats-authenticated
+          - title: "Telegram FAQ: What is this 'Encryption Key' thing?"
+            url: https://telegram.org/faq#q-what-is-this-39encryption-key-39-thing
+  - id: calls
+    name: One-to-one voice and video calls
+    aspects:
+      - type: confidentiality
+        status: none
+        notes: The two devices agree on a key for each call with 2048-bit Diffie-Hellman.
+        sources:
+          - title: End-to-End Encrypted Voice and Video Calls
+            url: https://core.telegram.org/api/end-to-end/video-calls
+      - type: authentication
+        status: none
+        notes: |
+          You check for a man-in-the-middle by comparing four emoji, which come from the
+          Diffie-Hellman key.
+        sources:
+          - title: "FAQ for the Technically Inclined: How are Voice and Video Calls authenticated?"
+            url: https://core.telegram.org/techfaq#q-how-are-voice-and-video-calls-authenticated
+  - id: group-calls
+    name: Group calls (conference calls)
+    description: >-
+      End-to-end encrypted calls with several people, started from a call or a link. A
+      blockchain that all participants share holds the participant list and the call key.
+    aspects:
+      - type: confidentiality
+        status: none
+        notes: Each new call key travels to every participant under an `X25519` key agreement.
+        sources:
+          - title: E2E Group Calls
+            url: https://core.telegram.org/api/end-to-end/group-calls
+          - title: "TDLib source: tde2e/td/e2e/Keys.cpp"
+            url: https://github.com/tdlib/td/blob/d18edaa2992e9caf2968d44b5fb8bec52ebd1e66/tde2e/td/e2e/Keys.cpp
+      - type: authentication
+        status: none
+        notes: Participants sign blocks and media packets with `Ed25519` keys.
+        sources:
+          - title: E2E Group Calls
+            url: https://core.telegram.org/api/end-to-end/group-calls
+          - title: "TDLib source: tde2e/td/e2e/Keys.cpp"
+            url: https://github.com/tdlib/td/blob/d18edaa2992e9caf2968d44b5fb8bec52ebd1e66/tde2e/td/e2e/Keys.cpp
+  - id: video-chats
+    name: Video chats and live streams in groups and channels
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
+  - id: web-connection
+    name: Connection from the web apps
+    description: >-
+      Browsers carry MTProto over a WebSocket over TLS to `<name>.web.telegram.org`.
+    platforms: [web]
+    aspects:
+      - type: confidentiality
+        status: none
+        notes: |
+          These servers accept no post-quantum TLS group. The MTProto inside is classical too.
+        sources:
+          - title: "MTProto: Transports"
+            url: https://core.telegram.org/mtproto/transports
+          - title: Measured 2026-12-04
+            url: https://pluto.web.telegram.org
+          - title: Measured 2026-12-04
+            url: https://venus.web.telegram.org
+          - title: Measured 2026-12-04
+            url: https://aurora.web.telegram.org
+      - type: authentication
+        status: none
+        notes: The servers use `RSA-2048` certificates from GoDaddy.
+        sources:
+          - title: Measured 2026-12-04
+            url: https://venus.web.telegram.org
+  - id: website
+    name: Websites (telegram.org, web.telegram.org, core.telegram.org, t.me)
+    platforms: [web]
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        notes: |
+          This protects loading the sites, not your chats in Telegram Web. Those go through the
+          classical connection above.
+        sources:
+          - title: Measured 2026-12-04
+            url: https://telegram.org
+          - title: Measured 2026-12-04
+            url: https://web.telegram.org
+          - title: Measured 2026-12-04
+            url: https://core.telegram.org
+          - title: Measured 2026-12-04
+            url: https://t.me
+          - title: Measured 2026-12-04
+            url: https://my.telegram.org
+      - type: authentication
+        status: none
+        notes: The sites use `RSA-2048` certificates from GoDaddy.
+        sources:
+          - title: Measured 2026-12-04
+            url: https://telegram.org
+  - id: bot-api
+    name: Bot API (api.telegram.org)
+    platforms: [server]
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        notes: Your bot gets it only if its HTTP library offers `X25519MLKEM768`.
+        sources:
+          - title: Measured 2026-12-04
+            url: https://api.telegram.org
+      - type: authentication
+        status: none
+        notes: |
+          The server uses an `RSA-2048` certificate from GoDaddy. Bots authenticate with a bot
+          token in the URL. The token is a shared secret, not a signature.
+        sources:
+          - title: Measured 2026-12-04
+            url: https://api.telegram.org
+          - title: "Telegram Bot API: Making requests"
+            url: https://core.telegram.org/bots/api#making-requests
+  - id: webhooks
+    name: Bot API webhooks
+    description: Telegram sends updates to your bot's HTTPS server.
+    platforms: [server]
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: supported
+        default: false
+        conditions: Only when you set `secret_token`.
+        notes: |
+          Telegram sends your `secret_token` in the `X-Telegram-Bot-Api-Secret-Token` header. It
+          is a shared secret, not a signature.
+        sources:
+          - title: "Telegram Bot API: setWebhook"
+            url: https://core.telegram.org/bots/api#setwebhook
+  - id: mini-apps
+    name: Mini App launch data
+    description: The `initData` that Telegram passes to a Mini App, which the app checks.
+    aspects:
+      - type: authentication
+        status: partial
+        default: true
+        algorithms: [HMAC-SHA256, Ed25519]
+        conditions: The bot's own server checks an `HMAC-SHA256` hash. Third parties check an `Ed25519` signature.
+        sources:
+          - title: "Telegram Mini Apps: Validating data received via the Mini App"
+            url: https://core.telegram.org/bots/webapps#validating-data-received-via-the-mini-app
+          - title: "Telegram Mini Apps: Validating data for third-party use"
+            url: https://core.telegram.org/bots/webapps#validating-data-for-third-party-use
+  - id: oidc
+    name: Log in with Telegram (OpenID Connect)
+    description: Tokens that `oauth.telegram.org` signs when websites let you log in with Telegram.
+    aspects:
+      - type: authentication
+        status: none
+        algorithms: [RS256, ES256, EdDSA, ES256K]
+        sources:
+          - title: Telegram OpenID Connect discovery document
+            url: https://oauth.telegram.org/.well-known/openid-configuration
+          - title: Telegram JWKS
+            url: https://oauth.telegram.org/.well-known/jwks.json
+          - title: Telegram Login
+            url: https://core.telegram.org/widgets/login
+  - id: passkeys
+    name: Passkey login
+    aspects:
+      - type: authentication
+        status: unknown
+  - id: two-step-verification
+    name: Two-step verification password
+    description: An optional password you enter when you log in on a new device.
+    aspects:
+      - type: authentication
+        status: none
+        notes: The app proves that you know the password with SRP over a 2048-bit group.
+        sources:
+          - title: Two-factor authentication (SRP)
+            url: https://core.telegram.org/api/srp
+  - id: passport
+    name: Telegram Passport
+    description: >-
+      Identity documents that you store in Telegram and share with services that ask for them.
+    aspects:
+      - type: confidentiality
+        status: none
+        notes: |
+          Your app encrypts the stored documents with a key from your two-step verification
+          password. When you share them, the app encrypts the keys with the service's RSA public
+          key.
+        sources:
+          - title: Telegram Passport Manual
+            url: https://core.telegram.org/passport
+          - title: Telegram Passport Encryption Details
+            url: https://core.telegram.org/passport/encryption

@@ -182,6 +182,9 @@ main {
   white-space: nowrap;
   vertical-align: middle;
 }
+.badge-detail {
+  font-weight: 400;
+}
 .badge-yes,
 .verdict-yes {
   background: var(--yes-bg);
@@ -365,6 +368,13 @@ main {
 .edit-bar-stale {
   border-style: solid;
   border-color: var(--partial-fg);
+  background: var(--partial-bg);
+  color: var(--partial-fg);
+}
+.mechanism-caveat {
+  margin: 0.5rem 0;
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid var(--partial-fg);
   background: var(--partial-bg);
   color: var(--partial-fg);
 }
