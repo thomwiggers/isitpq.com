@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: TLS
+kind: protocol
+homepage: https://datatracker.ietf.org/wg/tls/about/
+summary: >-
+  TLS 1.3 offers post-quantum key exchange with hybrid ML-KEM groups such as
+  `X25519MLKEM768`. Post-quantum certificates with ML-DSA are approved for TLS 1.3 and
+  waiting for publication as an RFC. TLS 1.2 is frozen and will not get post-quantum
+  algorithms. Move to TLS 1.3 to get them.
+last_verified: "2026-12-04"
+components:
+  - id: tls13
+    name: TLS 1.3
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        algorithms: [X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024, MLKEM512, MLKEM768, MLKEM1024]
+        standards: [RFC 9846, RFC 9954, RFC 10024, draft-ietf-tls-mlkem]
+        conditions: Only when client and server both offer a post-quantum group.
+        notes: |
+          The TLS 1.3 standard requires only classical key exchange. The IETF registry marks
+          `X25519MLKEM768` as recommended. The ML-KEM-only groups are approved and waiting
+          for publication as an RFC.
+
+          QUIC uses the TLS 1.3 handshake, so it gets the same groups. DTLS 1.3 can use
+          them as well.
+        sources:
+          - title: "RFC 9846: The Transport Layer Security (TLS) Protocol Version 1.3, section 9.1"
+            url: https://www.rfc-editor.org/rfc/rfc9846.html#section-9.1
+          - title: "RFC 9954: Hybrid Key Exchange in TLS 1.3"
+            url: https://www.rfc-editor.org/rfc/rfc9954.html
+          - title: "RFC 10024: Post-Quantum Traditional (PQ/T) Hybrid Key Agreement Mechanisms for TLS 1.3"
+            url: https://www.rfc-editor.org/rfc/rfc10024.html
+          - title: "draft-ietf-tls-mlkem: ML-KEM Post-Quantum Key Agreement for TLS 1.3"
+            url: https://datatracker.ietf.org/doc/draft-ietf-tls-mlkem/
+          - title: "IANA: TLS Supported Groups registry"
+            url: https://www.iana.org/assignments/tls-parameters/tls-parameters.xhtml#tls-parameters-8
+          - title: "RFC 9001: Using TLS to Secure QUIC, section 4.2"
+            url: https://www.rfc-editor.org/rfc/rfc9001.html#section-4.2
+      - type: authentication
+        status: supported
+        default: false
+        algorithms: [mldsa44, mldsa65, mldsa87]
+        standards: [draft-ietf-tls-mldsa, RFC 9881]
+        conditions: Only with an ML-DSA certificate and a peer that accepts it.
+        notes: |
+          The ML-DSA specification for TLS 1.3 is approved and waiting for publication as an
+          RFC. Hybrid certificates that combine ML-DSA with a classical signature are still a
+          working group draft (`draft-ietf-tls-composite-mldsa`) without TLS code points.
+          SLH-DSA has TLS code points, but its specification is an expired individual draft.
+        sources:
+          - title: "draft-ietf-tls-mldsa: Use of ML-DSA in TLS 1.3"
+            url: https://datatracker.ietf.org/doc/draft-ietf-tls-mldsa/
+          - title: "RFC 9881: Algorithm Identifiers for ML-DSA in X.509 certificates"
+            url: https://www.rfc-editor.org/rfc/rfc9881.html
+          - title: "IANA: TLS SignatureScheme registry"
+            url: https://www.iana.org/assignments/tls-parameters/tls-parameters.xhtml#tls-signaturescheme
+          - title: "draft-ietf-tls-composite-mldsa: Use of Composite ML-DSA in TLS 1.3"
+            url: https://datatracker.ietf.org/doc/draft-ietf-tls-composite-mldsa/
+          - title: "draft-reddy-tls-slhdsa"
+            url: https://datatracker.ietf.org/doc/draft-reddy-tls-slhdsa/
+  - id: tls12
+    name: TLS 1.2
+    aspects:
+      - type: confidentiality
+        status: none
+        conditions: Move to TLS 1.3 to get post-quantum key exchange.
+        notes: |
+          TLS 1.2 is in feature freeze. The IETF will not add post-quantum algorithms to it.
+          The freeze does not apply to DTLS 1.2.
+        sources:
+          - title: "RFC 9851: TLS 1.2 is in Feature Freeze"
+            url: https://www.rfc-editor.org/rfc/rfc9851.html
+      - type: authentication
+        status: none
+        conditions: Move to TLS 1.3 to get post-quantum certificates.
+        notes: |
+          TLS 1.2 is in feature freeze. The IETF will not add post-quantum signatures to it.
+        sources:
+          - title: "RFC 9851: TLS 1.2 is in Feature Freeze"
+            url: https://www.rfc-editor.org/rfc/rfc9851.html
