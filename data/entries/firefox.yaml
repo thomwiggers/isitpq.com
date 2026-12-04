@@ -1,0 +1,193 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Firefox
+kind: browser
+vendor: Mozilla
+homepage: https://www.mozilla.org/firefox/
+aliases: [mozilla-firefox]
+depends_on: [nss]
+summary: >-
+  Firefox uses hybrid post-quantum key exchange by default on desktop for TLS 1.3 since Firefox 132
+  and for HTTP/3 since Firefox 135, and on Android since Firefox 145. Website certificates are still
+  classical. Firefox ESR 115 has no post-quantum support.
+last_verified: "2026-12-04"
+components:
+  - id: tls
+    name: Web browsing over TLS 1.3 (desktop)
+    platforms: [windows, macos, linux]
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        since: "132"
+        since_date: "2024-10-29"
+        algorithms: [mlkem768x25519]
+        notes: |
+          Firefox sends key shares for `mlkem768x25519`, X25519 and P-256. Firefox ESR 153 has
+          the same default. The setting is `security.tls.enable_kyber`.
+        sources:
+          - title: Firefox 132.0 release notes
+            url: https://www.mozilla.org/en-US/firefox/132.0/releasenotes/
+          - title: "Firefox 132 source: security.tls.enable_kyber, StaticPrefList.yaml"
+            url: https://github.com/mozilla-firefox/firefox/blob/FIREFOX_132_0_RELEASE/modules/libpref/init/StaticPrefList.yaml#L15661-L15665
+          - title: "Firefox 132 source: TLS group list, nsNSSIOLayer.cpp"
+            url: https://github.com/mozilla-firefox/firefox/blob/FIREFOX_132_0_RELEASE/security/manager/ssl/nsNSSIOLayer.cpp#L1566-L1597
+          - title: "Mozilla blog: Accelerating our post-quantum transition (2026-12-03)"
+            url: https://blog.mozilla.org/en/mozilla/post-quantum-transition/
+          - title: "Firefox ESR 153.8 source: StaticPrefList.yaml"
+            url: https://github.com/mozilla-firefox/firefox/blob/FIREFOX_153_8_0esr_RELEASE/modules/libpref/init/StaticPrefList.yaml#L18826-L18830
+      - type: authentication
+        status: none
+        notes: |
+          No publicly trusted certificate authority issues post-quantum certificates yet.
+          Mozilla favors Merkle Tree Certificates for post-quantum authentication on the web.
+        sources:
+          - title: "Mozilla blog: Accelerating our post-quantum transition (2026-12-03)"
+            url: https://blog.mozilla.org/en/mozilla/post-quantum-transition/
+  - id: http3
+    name: Web browsing over HTTP/3 (desktop)
+    platforms: [windows, macos, linux]
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        since: "135"
+        since_date: "2025-02-04"
+        algorithms: [mlkem768x25519]
+        notes: The setting is `network.http.http3.enable_kyber`.
+        sources:
+          - title: Firefox 135.0 release notes
+            url: https://www.mozilla.org/en-US/firefox/135.0/releasenotes/
+          - title: "Firefox 135 source: network.http.http3.enable_kyber, StaticPrefList.yaml"
+            url: https://github.com/mozilla-firefox/firefox/blob/FIREFOX_135_0_RELEASE/modules/libpref/init/StaticPrefList.yaml#L14386-L14391
+      - type: authentication
+        status: none
+        notes: Uses the same classical website certificates as TLS.
+        sources:
+          - title: "Mozilla blog: Accelerating our post-quantum transition (2026-12-03)"
+            url: https://blog.mozilla.org/en/mozilla/post-quantum-transition/
+  - id: android
+    name: Firefox for Android (TLS 1.3 and HTTP/3)
+    platforms: [android]
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        since: "145"
+        since_date: "2025-11-11"
+        algorithms: [mlkem768x25519]
+        sources:
+          - title: Firefox for Android 145.0 release notes
+            url: https://www.mozilla.org/en-US/firefox/android/145.0/releasenotes/
+          - title: "Firefox 144 source: off on Android release builds, StaticPrefList.yaml"
+            url: https://github.com/mozilla-firefox/firefox/blob/FIREFOX_144_0_RELEASE/modules/libpref/init/StaticPrefList.yaml#L17272-L17279
+          - title: "Firefox 145 source: StaticPrefList.yaml"
+            url: https://github.com/mozilla-firefox/firefox/blob/FIREFOX_145_0_RELEASE/modules/libpref/init/StaticPrefList.yaml#L17409-L17413
+      - type: authentication
+        status: none
+        notes: Uses the same classical website certificates as desktop.
+        sources:
+          - title: "Mozilla blog: Accelerating our post-quantum transition (2026-12-03)"
+            url: https://blog.mozilla.org/en/mozilla/post-quantum-transition/
+  - id: ios
+    name: Firefox for iOS
+    platforms: [ios]
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
+  - id: webrtc
+    name: Calls and video (WebRTC)
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        since: "146"
+        since_date: "2025-12-09"
+        algorithms: [mlkem768x25519]
+        conditions: Firefox ESR 153 still sends the post-quantum key share by default.
+        notes: |
+          Since Firefox 158, Firefox offers `mlkem768x25519` in WebRTC but sends only an X25519
+          key share. A call uses post-quantum key exchange only if the other side asks for it.
+          Mozilla changed this because the larger handshake stalled calls over TURN relays.
+          The setting `media.webrtc.send_mlkem_keyshare` turns the key share back on.
+        history:
+          - version: "146"
+            note: Sends an `mlkem768x25519` key share by default in DTLS 1.3.
+          - version: "158"
+            note: Stops sending the post-quantum key share by default.
+        sources:
+          - title: Firefox 146.0 release notes
+            url: https://www.mozilla.org/en-US/firefox/146.0/releasenotes/
+          - title: "Bugzilla 2047968: Don't send the ML-KEM key share for WebRTC DTLS by default"
+            url: https://bugzilla.mozilla.org/show_bug.cgi?id=2047968
+          - title: "Firefox 158 source: media.webrtc.send_mlkem_keyshare, StaticPrefList.yaml"
+            url: https://github.com/mozilla-firefox/firefox/blob/FIREFOX_158_0_RELEASE/modules/libpref/init/StaticPrefList.yaml#L13372-L13375
+          - title: "Firefox 161 source: WebRTC group list, transportlayerdtls.cpp"
+            url: https://github.com/mozilla-firefox/firefox/blob/FIREFOX_161_0_RELEASE/dom/media/webrtc/transport/transportlayerdtls.cpp#L595-L639
+          - title: "Firefox ESR 153.8 source: StaticPrefList.yaml"
+            url: https://github.com/mozilla-firefox/firefox/blob/FIREFOX_153_8_0esr_RELEASE/modules/libpref/init/StaticPrefList.yaml#L13009-L13012
+      - type: authentication
+        status: unknown
+  - id: esr115
+    name: Firefox ESR 115
+    aspects:
+      - type: confidentiality
+        status: none
+        notes: Firefox ESR 115 ships NSS 3.90 and offers only classical key exchange.
+        sources:
+          - title: "Firefox ESR 115.46 source: TLS group list, nsNSSIOLayer.cpp"
+            url: https://github.com/mozilla-firefox/firefox/blob/FIREFOX_115_46_0esr_RELEASE/security/manager/ssl/nsNSSIOLayer.cpp#L1431-L1442
+          - title: "Firefox ESR 115.46 source: security/nss/TAG-INFO"
+            url: https://github.com/mozilla-firefox/firefox/blob/FIREFOX_115_46_0esr_RELEASE/security/nss/TAG-INFO
+      - type: authentication
+        status: none
+        notes: Uses the same classical website certificates as current Firefox.
+        sources:
+          - title: "Mozilla blog: Accelerating our post-quantum transition (2026-12-03)"
+            url: https://blog.mozilla.org/en/mozilla/post-quantum-transition/
+  - id: updates
+    name: Updates and add-on signatures
+    aspects:
+      - type: confidentiality
+        status: not-applicable
+      - type: authentication
+        status: none
+        notes: Mozilla signs updates and add-ons mostly with P-384 and RSA-4096.
+        sources:
+          - title: "Mozilla blog: Accelerating our post-quantum transition (2026-12-03)"
+            url: https://blog.mozilla.org/en/mozilla/post-quantum-transition/
+  - id: account
+    name: Mozilla account sign-in (accounts.firefox.com)
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        sources:
+          - title: Measured 2026-12-04
+            url: https://accounts.firefox.com
+          - title: Measured 2026-12-04
+            url: https://api.accounts.firefox.com
+      - type: authentication
+        status: none
+        notes: The servers use RSA certificates. OIDC tokens are signed with `RS256`.
+        sources:
+          - title: Measured 2026-12-04
+            url: https://accounts.firefox.com
+  - id: sync
+    name: Firefox Sync
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        conditions: Sync is opt-in and needs a Mozilla account.
+        notes: |
+          Firefox encrypts synced data on the device with AES-256 and HMAC, using a key derived
+          from the account password.
+        sources:
+          - title: "Mozilla Hacks: Private by Design: How we built Firefox Sync (2018)"
+            url: https://hacks.mozilla.org/2018/11/firefox-sync-privacy/
+      - type: authentication
+        status: unknown
