@@ -7,7 +7,7 @@ homepage: https://www.whatsapp.com/
 summary: >-
   Messages and calls are not protected against a future quantum computer. WhatsApp sets up
   chats, groups, calls and linked devices with `Curve25519` only, and its connection to the
-  chat servers is classical too. Only the websites and the media servers use post-quantum
+  chat servers is classical too. Only the websites, including WhatsApp Web, use post-quantum
   TLS. Public-key authentication is classical throughout. Backups protected with the 64-digit
   encryption key use symmetric cryptography only. Backups protected with a password do not.
 last_verified: "2026-12-04"
@@ -80,8 +80,8 @@ components:
         status: none
         notes: |
           The keys travel inside the one-to-one sessions or group messages, which are classical.
-          The upload and download server `mmg.whatsapp.net` uses post-quantum TLS
-          (`X25519MLKEM768`), but that protects only the transfer, not the keys.
+          The upload and download server `mmg.whatsapp.net` accepts `X25519MLKEM768`, but TLS
+          protects only the transfer, not the keys.
         sources:
           - title: WhatsApp Encryption Overview, version 10 (2026-10-30), "Transmitting Media and Other Attachments"
             url: https://www.whatsapp.com/security/WhatsApp-Security-Whitepaper.pdf
