@@ -1,0 +1,78 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: GnuPG
+kind: tool
+vendor: The GnuPG Project
+homepage: https://gnupg.org/
+aliases: [gpg, gpg2, gnupg2]
+summary: >-
+  GnuPG 2.5 and later can encrypt with post-quantum Kyber (ML-KEM) keys, but only if the recipient has created one.
+  New keys are still classical by default, and GnuPG has no post-quantum signatures.
+last_verified: "2026-12-03"
+components:
+  - id: gpg
+    name: OpenPGP encryption and signing (gpg)
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        since: "2.5.1"
+        since_date: "2024-09-12"
+        algorithms: [ky768_cv25519, ky1024_cv448, ky768_bp256, ky1024_bp384]
+        notes: |
+          New keys get a classical Ed25519 and X25519 key by default. To receive post-quantum encrypted
+          messages, create a key with `gpg --quick-gen-key <user-id> pqc default` or add a Kyber subkey
+          to your key. Senders then use the Kyber subkey automatically. Kyber is always combined with a
+          classical elliptic-curve key.
+          `--require-pqc-encryption` makes encryption fail if a recipient has no Kyber key.
+          GnuPG 2.4 has no post-quantum encryption and reached end of life on 2026-06-30.
+          GnuPG's Kyber keys use the LibrePGP format. The RFC 9980 format for post-quantum OpenPGP is
+          off by default and needs `--allow-9980` (2.5.23).
+        history:
+          - version: "2.5.0"
+            date: "2024-07-05"
+            note: Experimental Kyber with elliptic-curve keys. GnuPG 2.5.1 no longer supports these keys.
+          - version: "2.5.16"
+            date: "2025-12-30"
+            note: The 2.5 series becomes the stable version of GnuPG.
+          - version: "2.5.23"
+            date: "2026-09-22"
+            note: "`--allow-9980` adds ML-KEM keys in the RFC 9980 format."
+        sources:
+          - title: GnuPG 2.5.0 announcement
+            url: https://lists.gnupg.org/pipermail/gnupg-announce/2024q3/000484.html
+          - title: GnuPG 2.5.1 announcement
+            url: https://lists.gnupg.org/pipermail/gnupg-announce/2024q3/000485.html
+          - title: GnuPG 2.5.16 announcement
+            url: https://lists.gnupg.org/pipermail/gnupg-announce/2025q4/000500.html
+          - title: GnuPG 2.5.24 announcement (with the 2.5.23 changes)
+            url: https://lists.gnupg.org/pipermail/gnupg-announce/2026q3/000516.html
+          - title: "GnuPG manual: Compliance options"
+            url: https://www.gnupg.org/documentation/manuals/gnupg/Compliance-Options.html
+          - title: "GnuPG manual: Esoteric options"
+            url: https://www.gnupg.org/documentation/manuals/gnupg/GPG-Esoteric-Options.html
+          - title: "GnuPG manual: OpenPGP key management"
+            url: https://www.gnupg.org/documentation/manuals/gnupg/OpenPGP-Key-Management.html
+          - title: GnuPG 2.5.24 source, default key algorithms and Kyber variants (g10/keygen.c)
+            url: https://github.com/gpg/gnupg/blob/gnupg-2.5.24/g10/keygen.c
+          - title: GnuPG download page, end-of-life dates
+            url: https://gnupg.org/download/index.html
+      - type: authentication
+        status: none
+        notes: |
+          Signatures and key certifications use classical algorithms only (Ed25519 by default, also ECDSA
+          and RSA). Keys created with `pqc` also have a classical Brainpool signing key.
+        sources:
+          - title: "GnuPG manual: Compliance options"
+            url: https://www.gnupg.org/documentation/manuals/gnupg/Compliance-Options.html
+          - title: GnuPG 2.5.24 source, default key algorithms (g10/keygen.c)
+            url: https://github.com/gpg/gnupg/blob/gnupg-2.5.24/g10/keygen.c
+          - title: GnuPG 2.5.24 source, supported public-key algorithms (g10/misc.c)
+            url: https://github.com/gpg/gnupg/blob/gnupg-2.5.24/g10/misc.c
+  - id: gpgsm
+    name: S/MIME and X.509 (gpgsm)
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown

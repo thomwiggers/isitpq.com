@@ -1,7 +1,13 @@
 ---
 import Badge from "./Badge.astro";
 import type { AspectType, EntryData } from "../lib/model.ts";
-import { ASPECT_LABELS, aspectAnswer, aspectSummary, milestones } from "../lib/verdict.ts";
+import {
+  ASPECT_LABELS,
+  aspectAnswer,
+  aspectSummary,
+  headlineComponents,
+  milestones,
+} from "../lib/verdict.ts";
 
 interface Props {
   data: EntryData;
@@ -21,7 +27,7 @@ const emptyText: Record<string, string> = {
 };
 // Per component answers, for cards without a version to show (e.g. one OS release).
 const perComponent = (type: AspectType) =>
-  d.components.flatMap((c) =>
+  headlineComponents(d).flatMap((c) =>
     c.aspects
       .filter((a) => a.type === type)
       .map((a) => ({ name: c.name, answer: aspectAnswer(a), via: a.via })),

@@ -212,6 +212,32 @@ describe("format extensions", () => {
     expect(v.overall(e.data)).toBe(v.UNKNOWN);
   });
 
+  it("uses only primary components for the headline", () => {
+    const dir = tmp();
+    const comp = (id: string, status: string, primary = "") =>
+      `  - id: ${id}\n    name: ${id}\n${primary}    aspects:\n` +
+      `      - type: confidentiality\n        status: ${status}\n` +
+      "        sources:\n          - url: https://example.com/\n" +
+      (status === "supported" ? "        default: true\n" : "");
+    const extra = 'homepage: https://example.com/\nlast_verified: "2026-01-01"\ncomponents:\n';
+    writeFileSync(
+      path.join(dir, "msg.yaml"),
+      stub("Msg", extra + comp("e2e", "none", "    primary: true\n") + comp("web", "supported")),
+    );
+    writeFileSync(
+      path.join(dir, "all.yaml"),
+      stub("All", extra + comp("e2e", "none") + comp("web", "supported")),
+    );
+    const all = loadAll(dir);
+    const msg = all.get("msg")!.data;
+    expect(v.headlineComponents(msg).map((c) => c.id)).toEqual(["e2e"]);
+    expect(v.otherComponents(msg).map((c) => c.id)).toEqual(["web"]);
+    expect(v.headline(msg)).toBe("No");
+    const mixed = all.get("all")!.data;
+    expect(v.otherComponents(mixed)).toEqual([]);
+    expect(v.headline(mixed)).toBe("Partially");
+  });
+
   it("requires homepage and last_verified once components exist", () => {
     const dir = tmp();
     writeFileSync(
@@ -242,7 +268,7 @@ describe("format extensions", () => {
     expect(msg).toContain("via 'missing' is not an entry");
   });
 
-  it("accepts warning, platforms, via and standards", () => {
+  it("accepts warning, platforms, via, standards and mechanism", () => {
     const dir = tmp();
     writeFileSync(path.join(dir, "openssh.yaml"), stub("OpenSSH"));
     writeFileSync(
@@ -265,12 +291,41 @@ components:
         via: { entry: openssh, version: "10.0" }
         standards: [RFC 10042]
         sources: [{ url: "https://example.org/notes" }]
+      - type: authentication
+        status: supported
+        default: false
+        mechanism: pre-shared-key
+        sources: [{ url: "https://example.org/psk" }]
 `,
     );
     const e = loadAll(dir).get("distro")!;
     expect(e.data.warning).toBe("Read this first.");
     expect(e.data.components[0].platforms).toEqual(["linux", "server"]);
     expect(e.data.components[0].aspects[0].via).toEqual({ entry: "openssh", version: "10.0" });
+    expect(e.data.components[0].aspects[1].mechanism).toBe("pre-shared-key");
+  });
+
+  it("rejects an unknown mechanism", () => {
+    const dir = tmp();
+    writeFileSync(
+      path.join(dir, "vpn.yaml"),
+      `schema_version: 1
+name: VPN
+kind: protocol
+homepage: https://example.org/
+last_verified: "2026-01-01"
+components:
+  - id: handshake
+    name: Handshake
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        mechanism: magic
+        sources: [{ url: "https://example.org/" }]
+`,
+    );
+    expect(errorsOf(() => loadAll(dir))).toContain("mechanism");
   });
 });
 

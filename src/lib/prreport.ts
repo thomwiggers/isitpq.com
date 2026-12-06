@@ -1,7 +1,7 @@
 /** Summarize what a pull request changes in the registry, as Markdown for a PR comment. */
 
 import type { Aspect, Component, EntryData } from "./model.ts";
-import { ASPECT_LABELS, aspectAnswer, headline, type Answer } from "./verdict.ts";
+import { ASPECT_LABELS, MECHANISMS, aspectAnswer, headline, type Answer } from "./verdict.ts";
 
 export const MARKER = "<!-- isitpq-pr-report -->";
 const DATA_PREFIX = "data/entries/";
@@ -52,7 +52,8 @@ const sourceUrls = (a?: Aspect) => new Set((a?.sources ?? []).map((s) => s.url))
 function fmtAnswer(a: Aspect): string {
   const ans: Answer = aspectAnswer(a);
   const since = a.since ? ` since ${a.since}` : a.since_date ? ` since ${a.since_date}` : "";
-  return `${ans.icon} ${ans.label}${since}`;
+  const how = a.mechanism ? ` (${MECHANISMS[a.mechanism].label.toLowerCase()})` : "";
+  return `${ans.icon} ${ans.label}${how}${since}`;
 }
 
 const code = (xs?: string[]) => (xs?.length ? xs.map((x) => `\`${x}\``).join(", ") : "–");
@@ -61,7 +62,14 @@ const cell = (s: string) => s.replace(/\|/g, "\\|").replace(/\n/g, " ");
 /** Field-level differences of one aspect, for the "Changes" column. */
 function aspectDiff(b: Aspect, a: Aspect): string[] {
   const out: string[] = [];
-  const fields: (keyof Aspect)[] = ["status", "default", "since", "since_date", "conditions"];
+  const fields: (keyof Aspect)[] = [
+    "status",
+    "default",
+    "mechanism",
+    "since",
+    "since_date",
+    "conditions",
+  ];
   for (const f of fields) {
     if (!same(b[f], a[f])) out.push(`${f}: ${b[f] ?? "–"} → ${a[f] ?? "–"}`);
   }
@@ -84,7 +92,14 @@ function aspectDiff(b: Aspect, a: Aspect): string[] {
 }
 
 /** Fields whose change alters what the page claims. */
-const CLAIM_FIELDS: (keyof Aspect)[] = ["status", "default", "since", "since_date", "algorithms"];
+const CLAIM_FIELDS: (keyof Aspect)[] = [
+  "status",
+  "default",
+  "mechanism",
+  "since",
+  "since_date",
+  "algorithms",
+];
 
 export function warnings(input: ReportInput): string[] {
   const w: string[] = [];

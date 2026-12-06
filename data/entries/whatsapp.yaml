@@ -1,0 +1,226 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: WhatsApp
+kind: application
+vendor: Meta Platforms, Inc.
+homepage: https://www.whatsapp.com/
+summary: >-
+  Messages and calls are not protected against a future quantum computer. WhatsApp sets up
+  chats, groups, calls and linked devices with `Curve25519` only, and its connection to the
+  chat servers is classical too. Only the websites, including WhatsApp Web, use post-quantum
+  TLS. Public-key authentication is classical throughout. Backups protected with the 64-digit
+  encryption key use symmetric cryptography only. Backups protected with a password do not.
+last_verified: "2026-12-04"
+components:
+  - id: session-setup
+    name: Starting a chat
+    primary: true
+    description: How two devices agree on the first keys of a one-to-one session.
+    aspects:
+      - type: confidentiality
+        status: none
+        notes: |
+          WhatsApp derives the first keys from four `Curve25519` key agreements, as in Signal's
+          X3DH. It does not use PQXDH or another post-quantum key exchange.
+        sources:
+          - title: WhatsApp Encryption Overview, version 10 (2026-10-30), "Initiating Session Setup"
+            url: https://www.whatsapp.com/security/WhatsApp-Security-Whitepaper.pdf
+          - title: WhatsApp Encryption Overview, version 10 (Wayback Machine snapshot 2026-12-04)
+            url: https://web.archive.org/web/20261204082012/https://scontent.xx.fbcdn.net/v/t39.8562-6/871795314_1758118625263288_7193349538318804642_n.pdf?_nc_cat=111&ccb=1-7&_nc_sid=e280be&_nc_ohc=b8gYhM_h1SoQ7kNvwHgqoEC&_nc_oc=AdrpIiA-ZcfrFMX1RhOA_1t6XX7mdDBT9YKMAoqBL85lN2MB1FgOdc27iGa7mjbd-8k&_nc_zt=14&_nc_ht=scontent.xx&_nc_gid=eObMpF3Cb7zXveDV_JDsnw&_nc_ss=7330f&oh=00_AQXcFJtLP47KKR3AUTLh6DDflCtlIwW-sJK3dh3oG7-smQ&oe=6B184876
+      - type: authentication
+        status: none
+        notes: Identity keys are `Curve25519` keys. They sign the signed pre keys.
+        sources:
+          - title: WhatsApp Encryption Overview, version 10 (2026-10-30), "Public Key Types"
+            url: https://www.whatsapp.com/security/WhatsApp-Security-Whitepaper.pdf
+  - id: ratchet
+    name: Ongoing messages
+    primary: true
+    description: The Double Ratchet that gives each message a new key.
+    aspects:
+      - type: confidentiality
+        status: none
+        notes: New keys come from a `Curve25519` key agreement with each round trip.
+        sources:
+          - title: WhatsApp Encryption Overview, version 10 (2026-10-30), "Exchanging Messages"
+            url: https://www.whatsapp.com/security/WhatsApp-Security-Whitepaper.pdf
+  - id: groups
+    name: Group messages and status updates
+    primary: true
+    description: >-
+      Each member encrypts group messages with their own sender key. Members send their sender
+      key to each other over the one-to-one sessions. Status updates work the same way.
+    aspects:
+      - type: confidentiality
+        status: none
+        notes: Sender keys travel inside the one-to-one sessions, which are classical.
+        sources:
+          - title: WhatsApp Encryption Overview, version 10 (2026-10-30), "Group Messages" and "Statuses"
+            url: https://www.whatsapp.com/security/WhatsApp-Security-Whitepaper.pdf
+      - type: authentication
+        status: none
+        notes: Each member signs their group messages with a `Curve25519` signature key.
+        sources:
+          - title: WhatsApp Encryption Overview, version 10 (2026-10-30), "Group Messages"
+            url: https://www.whatsapp.com/security/WhatsApp-Security-Whitepaper.pdf
+  - id: calls
+    name: Voice and video calls
+    primary: true
+    description: One-to-one and group calls, encrypted with SRTP.
+    aspects:
+      - type: confidentiality
+        status: none
+        notes: The caller sends the SRTP keys inside the one-to-one sessions, which are classical.
+        sources:
+          - title: WhatsApp Encryption Overview, version 10 (2026-10-30), "Call Setup" and "Group Calling"
+            url: https://www.whatsapp.com/security/WhatsApp-Security-Whitepaper.pdf
+  - id: media
+    name: Photos, videos and files
+    primary: true
+    description: >-
+      The sender encrypts each attachment with a new key, uploads it, and sends the key in a
+      message.
+    aspects:
+      - type: confidentiality
+        status: none
+        notes: |
+          The keys travel inside the one-to-one sessions or group messages, which are classical.
+          The upload and download server `mmg.whatsapp.net` accepts `X25519MLKEM768`, but TLS
+          protects only the transfer, not the keys.
+        sources:
+          - title: WhatsApp Encryption Overview, version 10 (2026-10-30), "Transmitting Media and Other Attachments"
+            url: https://www.whatsapp.com/security/WhatsApp-Security-Whitepaper.pdf
+          - title: Measured 2026-12-04
+            url: https://mmg.whatsapp.net
+  - id: linked-devices
+    name: Linking a device
+    primary: true
+    description: >-
+      Adding a computer, tablet or WhatsApp Web to an account with a QR code or an 8-character
+      code. The phone then sends recent message history to the new device.
+    aspects:
+      - type: confidentiality
+        status: none
+        notes: |
+          The phone sends the message history in the classical one-to-one sessions. Linking with
+          the 8-character code also uses a `Curve25519` key agreement.
+        sources:
+          - title: WhatsApp Encryption Overview, version 10 (2026-10-30), "Client Registration" and "Message History Syncing"
+            url: https://www.whatsapp.com/security/WhatsApp-Security-Whitepaper.pdf
+      - type: authentication
+        status: none
+        notes: |
+          The phone and the new device sign each other's identity keys with `Curve25519`. The
+          phone also signs the list of linked devices.
+        sources:
+          - title: WhatsApp Encryption Overview, version 10 (2026-10-30), "Companion Linking"
+            url: https://www.whatsapp.com/security/WhatsApp-Security-Whitepaper.pdf
+  - id: backups
+    name: End-to-end encrypted backups
+    description: >-
+      Optional encrypted backups to iCloud, Google Drive or WhatsApp's own servers, unlocked
+      with a password, a passkey or a 64-digit encryption key.
+    aspects:
+      - type: confidentiality
+        status: partial
+        default: false
+        algorithms: [AES-256-GCM, AES-256-CBC, HMAC-SHA256]
+        conditions: End-to-end encrypted backups are opt-in. With a password, the backup key depends on classical cryptography.
+        notes: |
+          WhatsApp encrypts the backup itself with symmetric keys. With the 64-digit encryption
+          key, no server stores the key. With a password, WhatsApp's servers return the backup key
+          through OPAQUE, which uses elliptic-curve cryptography. With a passkey, the phone
+          combines material from the passkey with a key that WhatsApp's servers hold.
+        sources:
+          - title: Security of End-To-End Encrypted Backups, version 3 (2026-10-08)
+            url: https://www.whatsapp.com/security/WhatsApp_Security_Encrypted_Backups_Whitepaper.pdf
+          - title: Security of End-To-End Encrypted Backups, version 3 (Wayback Machine snapshot 2026-12-01)
+            url: https://web.archive.org/web/20261201012000/https://scontent.xx.fbcdn.net/v/t39.8562-6/841013428_2518410355307870_8040074670448938261_n.pdf?_nc_cat=106&ccb=1-7&_nc_sid=e280be&_nc_ohc=vEtbMSgX87cQ7kNvwFkjyuZ&_nc_oc=AdpQwb9rlEAgbA13WfsFylCCODCrmC1kAV_FhBaH0ILFhGsreNHG58U8I1-RPGyIYlg&_nc_zt=14&_nc_ht=scontent.xx&_nc_gid=0SmZhrtfxOr-_Gecxe-few&_nc_ss=7030f&oh=00_AQXg0RQgx8ueNF9w_xv1XDLVN2v7Se4H9YZQrLhnZK-h5Q&oe=6B140B92
+          - title: "RFC 9807: The OPAQUE Augmented PAKE Protocol"
+            url: https://www.rfc-editor.org/rfc/rfc9807
+      - type: authentication
+        status: unknown
+  - id: key-verification
+    name: Key verification (security codes and key transparency)
+    primary: true
+    description: >-
+      Security codes let people compare identity keys. Key transparency checks them
+      automatically against a public log that Cloudflare audits.
+    aspects:
+      - type: authentication
+        status: none
+        notes: |
+          The identity keys being verified are `Curve25519` keys. Cloudflare signs the log's
+          state with `Ed25519`.
+        sources:
+          - title: WhatsApp Encryption Overview, version 10 (2026-10-30), "Verifying Keys"
+            url: https://www.whatsapp.com/security/WhatsApp-Security-Whitepaper.pdf
+          - title: "Engineering at Meta: Deploying key transparency at WhatsApp (2023-04-13)"
+            url: https://engineering.fb.com/2023/04/13/security/whatsapp-key-transparency/
+          - title: "Cloudflare docs: Key Transparency Auditor namespaces"
+            url: https://developers.cloudflare.com/key-transparency/api/namespaces/
+          - title: Cloudflare Key Transparency Auditor namespace list (whatsapp.key-transparency.v2)
+            url: https://plexi.key-transparency.cloudflare.com/namespaces
+  - id: server-connection
+    name: Connection to WhatsApp's chat servers
+    primary: true
+    description: The Noise Pipes connection that apps use to reach WhatsApp's chat servers.
+    aspects:
+      - type: confidentiality
+        status: none
+        algorithms: [Curve25519]
+        sources:
+          - title: WhatsApp Encryption Overview, version 10 (2026-10-30), "Transport Security"
+            url: https://www.whatsapp.com/security/WhatsApp-Security-Whitepaper.pdf
+      - type: authentication
+        status: none
+        notes: Apps authenticate to the server with a `Curve25519` key pair.
+        sources:
+          - title: WhatsApp Encryption Overview, version 10 (2026-10-30), "Transport Security"
+            url: https://www.whatsapp.com/security/WhatsApp-Security-Whitepaper.pdf
+  - id: private-processing
+    name: Meta AI requests (Private Processing)
+    description: Requests to Meta AI that run in Meta's trusted execution environments.
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
+  - id: website
+    name: Websites (www.whatsapp.com and web.whatsapp.com)
+    platforms: [web]
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        notes: |
+          Messages you send from WhatsApp Web still use the classical end-to-end encryption
+          above.
+        sources:
+          - title: Measured 2026-12-04
+            url: https://www.whatsapp.com
+          - title: Measured 2026-12-04
+            url: https://web.whatsapp.com
+          - title: WhatsApp Encryption Overview, version 10 (2026-10-30), "Conclusion"
+            url: https://www.whatsapp.com/security/WhatsApp-Security-Whitepaper.pdf
+      - type: authentication
+        status: none
+        notes: Both sites use an `ECDSA P-256` certificate from DigiCert.
+        sources:
+          - title: Measured 2026-12-04
+            url: https://www.whatsapp.com
+          - title: Measured 2026-12-04
+            url: https://web.whatsapp.com
+  - id: oidc
+    name: OpenID Connect issuer
+    description: Tokens that `www.whatsapp.com` signs as an OpenID Connect issuer.
+    aspects:
+      - type: authentication
+        status: none
+        algorithms: [RS256]
+        sources:
+          - title: WhatsApp OpenID Connect discovery document
+            url: https://www.whatsapp.com/.well-known/openid-configuration
+          - title: WhatsApp JWKS
+            url: https://www.whatsapp.com/.well-known/oauth/openid/jwks/
