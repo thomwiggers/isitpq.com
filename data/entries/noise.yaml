@@ -27,9 +27,6 @@ components:
           shows that KEM-based Noise handshakes must also mix these into the keys. Otherwise two
           sessions can end up with the same keys while disagreeing on who the peers are.
 
-          A post-quantum Noise specification that uses KEMs throughout is in progress. Its own
-          draft says not to implement it yet.
-
           Handshakes with a pre-shared key (`psk` modifiers) mix a 32-byte symmetric key into the
           session keys. Both parties must share that key in advance.
         sources:
@@ -39,8 +36,6 @@ components:
             url: https://noiseprotocol.org/noise.html
           - title: "Revisiting PQ WireGuard, Appendix F.1: Noise Patterns for KEM Key Exchange"
             url: https://thomwiggers.nl/publications/pq-wireguard/pq-wireguard.pdf
-          - title: "PQNoise specification, revision 1, unofficial and unstable (2026-09-13)"
-            url: https://github.com/danderson/pqnoise_spec/blob/60ed98fce1f48d3d16d89f5e26efe6f2a9891ff2/pqnoise.md
       - type: authentication
         status: supported
         default: false
