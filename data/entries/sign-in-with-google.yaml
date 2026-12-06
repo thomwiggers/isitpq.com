@@ -1,0 +1,69 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Sign in with Google
+kind: service
+vendor: Google
+homepage: https://developers.google.com/identity/gsi/web
+aliases: [google-signin]
+summary: >-
+  The tested sign-in and token endpoints negotiate hybrid post-quantum key exchange over TCP
+  using TLS 1.3. Google's OIDC discovery metadata advertises RS256 only, and its published
+  ID-token signing keys are RSA.
+last_verified: "2026-12-05"
+components:
+  - id: signin
+    name: Sign-in pages (accounts.google.com)
+    description: The account chooser and consent pages a browser loads during Google Sign-In.
+    platforms: [web]
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        notes: Measured over TLS 1.3 on TCP. HTTP/3 (QUIC) was not measured.
+        sources:
+          - title: Measured 2026-12-05
+            url: https://accounts.google.com
+      - type: authentication
+        status: none
+        algorithms: [ECDSA P-256]
+        notes: Classification applies to observed TLS server certificate authentication, not user or API authentication.
+        sources:
+          - title: Measured 2026-12-05
+            url: https://accounts.google.com
+  - id: token-endpoint
+    name: Token endpoint (oauth2.googleapis.com)
+    description: Your backend exchanges the authorization code here for an ID token and an access token.
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        notes: Measured over TLS 1.3 on TCP. HTTP/3 (QUIC) was not measured.
+        sources:
+          - title: Measured 2026-12-05
+            url: https://oauth2.googleapis.com
+      - type: authentication
+        status: none
+        algorithms: [ECDSA P-256]
+        notes: Classification applies to observed TLS server certificate authentication, not user or API authentication.
+        sources:
+          - title: Measured 2026-12-05
+            url: https://oauth2.googleapis.com
+  - id: id-token
+    name: ID token signing
+    description: Google signs the ID token your backend verifies to learn who signed in.
+    aspects:
+      - type: authentication
+        status: none
+        algorithms: [RS256]
+        notes: |-
+          Google publishes no post-quantum algorithm for ID tokens, so a relying party cannot
+          require one.
+        sources:
+          - title: OIDC discovery document
+            url: https://accounts.google.com/.well-known/openid-configuration
+          - title: OIDC signing keys (JWKS)
+            url: https://www.googleapis.com/oauth2/v3/certs
+          - title: "Google Identity: OpenID Connect"
+            url: https://developers.google.com/identity/openid-connect/openid-connect
