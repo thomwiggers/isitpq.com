@@ -8,11 +8,11 @@ summary: >-
   Traffic between two devices that both run Tailscale v1.106 or later uses a hybrid
   post-quantum WireGuard handshake with ML-KEM-768. Devices on older versions fall back to
   classical WireGuard. The connection from each device to Tailscale's coordination server
-  still uses classical X25519. The website, admin console, API and DERP relays use
+  still uses classical X25519. The website, admin console, API, DERP relays and Funnel use
   post-quantum TLS. Node keys, Tailnet Lock signatures and certificates are classical.
   Webhook signatures use symmetric HMAC.
 depends_on: [golang]
-last_verified: "2026-12-04"
+last_verified: "2026-12-06"
 components:
   - id: data-plane
     name: Device-to-device traffic (WireGuard)
@@ -33,6 +33,10 @@ components:
           protect all connections. The coordination server tells each device which peers
           support the hybrid handshake. It can also turn the hybrid handshake off per device:
           Tailscale added this switch for the rollout and plans to remove it.
+
+          Self-hosted Headscale servers need version 0.29.8 or later. Older versions report the
+          wrong client version for peers, which breaks connections between v1.106 and older
+          devices.
         sources:
           - title: Tailscale changelog, v1.106.3 (2026-12-02)
             url: https://tailscale.com/changelog#2026-12-02
@@ -46,6 +50,8 @@ components:
             url: https://github.com/tailscale/tailscale/blob/v1.106.3/ipn/ipnlocal/node_backend.go
           - title: tailscale/tailscale tailcfg/nodecap/nodecap.go at v1.106.3
             url: https://github.com/tailscale/tailscale/blob/v1.106.3/tailcfg/nodecap/nodecap.go
+          - title: Headscale CHANGELOG, 0.29.8 (2026-11-26)
+            url: https://github.com/juanfont/headscale/blob/v0.29.8/CHANGELOG.md
       - type: authentication
         status: none
         notes: Devices authenticate each other with static X25519 node keys. The hybrid handshake keeps them.
@@ -144,6 +150,40 @@ components:
         sources:
           - title: "Tailscale Docs: Tailscale SSH"
             url: https://tailscale.com/docs/features/tailscale-ssh
+  - id: funnel
+    name: Tailscale Funnel
+    description: >-
+      Funnel publishes a service on a device to the internet. Funnel relays forward the
+      visitor's TLS connection to the device without decrypting it.
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        via: { entry: golang, version: "1.27" }
+        conditions: Only with visitors whose browser or client supports `X25519MLKEM768`.
+        notes: The device terminates TLS with Go's default settings.
+        sources:
+          - title: "Tailscale Docs: Tailscale Funnel"
+            url: https://tailscale.com/docs/features/tailscale-funnel
+          - title: tailscale/tailscale ipn/ipnlocal/serve.go at v1.106.3
+            url: https://github.com/tailscale/tailscale/blob/v1.106.3/ipn/ipnlocal/serve.go#L1583-L1587
+          - title: tailscale/tailscale go.mod at v1.106.3
+            url: https://github.com/tailscale/tailscale/blob/v1.106.3/go.mod#L3
+      - type: authentication
+        status: none
+        notes: Funnel uses the device's Let's Encrypt certificate, which is classical.
+        sources:
+          - title: "Tailscale Docs: Post-quantum cryptography"
+            url: https://tailscale.com/docs/concepts/post-quantum-cryptography
+  - id: mullvad
+    name: Mullvad exit nodes
+    description: Exit nodes that Mullvad runs. They are WireGuard servers, not Tailscale devices.
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
   - id: website
     name: Website and admin console
     description: tailscale.com, login.tailscale.com and console.tailscale.com.
