@@ -13,6 +13,7 @@ last_verified: "2026-12-04"
 components:
   - id: tls13
     name: TLS 1.3
+    primary: true
     aspects:
       - type: confidentiality
         status: supported

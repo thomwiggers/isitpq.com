@@ -51,6 +51,8 @@ export interface Component {
   name: string;
   description?: string;
   platforms?: Platform[];
+  /** Counts toward the headline. When no component sets it, all components count. */
+  primary?: boolean;
   aspects: Aspect[];
 }
 

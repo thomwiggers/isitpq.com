@@ -33,6 +33,7 @@ No source means `unknown`.
 | Operating system or distribution | One entry per supported release (`ubuntu-26.04`, `part_of: ubuntu`); the parent has no components and shows the releases side by side. Components per subsystem (TLS library, SSH, VPN, update signing), with `via: {entry: openssh, version: "10.2p1"}` for the shipped package |
 | Protocol (WireGuard, IKEv2, Noise) | `kind: protocol`; `standards: [RFC …]` instead of versions; PQ extensions are `supported` with `default: false` |
 | App that differs per platform | Components with `platforms: [...]` |
+| Some components decide whether readers are protected, others do not (a messenger's end-to-end encryption versus its websites; TLS 1.3 versus frozen TLS 1.2) | `primary: true` on the deciding components; the headline uses only those |
 | Product with a caveat readers must see first (not end-to-end encrypted by default) | `warning` on the entry, backed by a source on the relevant aspect |
 | Wanted but not researched | Stub: `name` and `kind` only |
 

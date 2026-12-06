@@ -186,6 +186,10 @@
             "enum": ["web", "windows", "macos", "linux", "ios", "android", "server", "cli"]
           },
           "description": "Platforms this component covers, when they differ (desktop, mobile and web apps)."
+        },
+        "primary": {
+          "type": "boolean",
+          "description": "The headline and badges use only the components marked primary; the page lists the others below them. Leave out on every component to use all of them. Use it when some components decide whether the reader is protected and others do not, e.g. a messenger's end-to-end encryption versus its websites."
         }
       }
     },
