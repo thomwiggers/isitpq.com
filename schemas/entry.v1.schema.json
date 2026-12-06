@@ -186,6 +186,10 @@
             "enum": ["web", "windows", "macos", "linux", "ios", "android", "server", "cli"]
           },
           "description": "Platforms this component covers, when they differ (desktop, mobile and web apps)."
+        },
+        "primary": {
+          "type": "boolean",
+          "description": "The headline and badges use only the components marked primary; the page lists the others below them. Leave out on every component to use all of them. Use it when some components decide whether the reader is protected and others do not, e.g. a messenger's end-to-end encryption versus its websites."
         }
       }
     },
@@ -257,6 +261,10 @@
             }
           },
           "description": "The registry entry this aspect's support comes from, e.g. {entry: openssh, version: \"10.0\"} for an OS that ships OpenSSH 10.0."
+        },
+        "mechanism": {
+          "enum": ["pre-shared-key"],
+          "description": "How the post-quantum protection works when it differs from a post-quantum algorithm. pre-shared-key: a symmetric key both sides set up in advance (WireGuard PresharedKey, Noise psk, RFC 8784). The site explains the weaker properties: no forward secrecy if the key leaks, authentication only among key holders, manual key distribution."
         },
         "standards": {
           "type": "array",

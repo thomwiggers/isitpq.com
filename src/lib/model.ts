@@ -27,6 +27,9 @@ export interface EndOfLife {
   source: Source;
 }
 
+/** How post-quantum protection works when it is not a post-quantum algorithm. */
+export type Mechanism = "pre-shared-key";
+
 export interface Aspect {
   type: AspectType;
   status: Status;
@@ -40,6 +43,7 @@ export interface Aspect {
   sources?: Source[];
   via?: Via;
   standards?: string[];
+  mechanism?: Mechanism;
 }
 
 export interface Component {
@@ -47,6 +51,8 @@ export interface Component {
   name: string;
   description?: string;
   platforms?: Platform[];
+  /** Counts toward the headline. When no component sets it, all components count. */
+  primary?: boolean;
   aspects: Aspect[];
 }
 

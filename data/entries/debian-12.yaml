@@ -1,0 +1,210 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Debian 12 (bookworm)
+kind: operating-system
+vendor: Debian Project
+homepage: https://www.debian.org/releases/bookworm/
+part_of: debian
+depends_on: [openssl, openssh, golang]
+summary: >-
+  Debian 12 ("bookworm") has post-quantum key exchange only in OpenSSH, which uses
+  Streamlined NTRU Prime by default. TLS through OpenSSL, GnuTLS, NSS or Go is classical.
+  Bookworm now gets security updates from Debian LTS. Versions are those you get today with
+  all updates installed.
+last_verified: "2026-12-03"
+end_of_life:
+  date: "2028-06-30"
+  note: |
+    Debian LTS provides security updates for bookworm until 2028-06-30, only on i386, amd64,
+    armhf, arm64 and ppc64el.
+  source:
+    title: "Debian wiki: LTS schedule"
+    url: https://wiki.debian.org/LTS
+components:
+  - id: tls-openssl
+    name: TLS with OpenSSL (libssl)
+    description: The system TLS library for most programs, including curl.
+    aspects:
+      - type: confidentiality
+        status: none
+        via: { entry: openssl, version: "3.0.22" }
+        notes: OpenSSL 3.0 has no ML-KEM. OpenSSL added it in 3.5.
+        sources:
+          - title: OpenSSL 3.5 release notes
+            url: https://openssl-library.org/news/openssl-3.5-notes/
+          - title: "Debian tracker: openssl"
+            url: https://tracker.debian.org/pkg/openssl
+      - type: authentication
+        status: none
+        via: { entry: openssl, version: "3.0.22" }
+        sources:
+          - title: OpenSSL 3.5 release notes
+            url: https://openssl-library.org/news/openssl-3.5-notes/
+          - title: "Debian tracker: openssl"
+            url: https://tracker.debian.org/pkg/openssl
+  - id: ssh
+    name: OpenSSH
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [sntrup761x25519-sha512, sntrup761x25519-sha512@openssh.com]
+        via: { entry: openssh, version: "9.2p1" }
+        notes: Uses Streamlined NTRU Prime, not ML-KEM. OpenSSH added ML-KEM in 9.9.
+        sources:
+          - title: OpenSSH release notes
+            url: https://www.openssh.org/releasenotes.html
+          - title: OpenSSH 9.2p1 default key exchange list as shipped by Debian (myproposal.h)
+            url: https://sources.debian.org/src/openssh/1:9.2p1-2+deb12u10/myproposal.h/#L27
+          - title: "Debian tracker: openssh"
+            url: https://tracker.debian.org/pkg/openssh
+      - type: authentication
+        status: none
+        sources:
+          - title: OpenSSH release notes
+            url: https://www.openssh.org/releasenotes.html
+  - id: tls-gnutls
+    name: TLS with GnuTLS
+    aspects:
+      - type: confidentiality
+        status: none
+        notes: GnuTLS 3.7.9 predates its first post-quantum support (experimental, 3.8.7).
+        sources:
+          - title: GnuTLS NEWS (up to 3.8.9)
+            url: https://sources.debian.org/src/gnutls28/3.8.9-3+deb13u4/NEWS/
+          - title: "Debian tracker: gnutls28"
+            url: https://tracker.debian.org/pkg/gnutls28
+      - type: authentication
+        status: none
+        sources:
+          - title: GnuTLS NEWS (up to 3.8.9)
+            url: https://sources.debian.org/src/gnutls28/3.8.9-3+deb13u4/NEWS/
+  - id: nss
+    name: TLS with NSS
+    aspects:
+      - type: confidentiality
+        status: none
+        notes: NSS 3.87 supports no post-quantum key exchange.
+        sources:
+          - title: NSS 3.87.1 named groups (lib/ssl/sslsock.c)
+            url: https://sources.debian.org/src/nss/2:3.87.1-1+deb12u2/nss/lib/ssl/sslsock.c/#L161
+          - title: "Debian tracker: nss"
+            url: https://tracker.debian.org/pkg/nss
+  - id: go
+    name: Go toolchain
+    aspects:
+      - type: confidentiality
+        status: none
+        via: { entry: golang, version: "1.19" }
+        notes: Go enabled post-quantum key exchange by default in 1.23.
+        sources:
+          - title: Go 1.23 release notes
+            url: https://go.dev/doc/go1.23
+          - title: "Debian tracker: golang-defaults"
+            url: https://tracker.debian.org/pkg/golang-defaults
+      - type: authentication
+        status: none
+        sources:
+          - title: Go 1.27 release notes
+            url: https://go.dev/doc/go1.27
+  - id: libssh
+    name: libssh
+    description: SSH library used by programs other than OpenSSH.
+    aspects:
+      - type: confidentiality
+        status: none
+        notes: libssh 0.10.6 supports no post-quantum key exchange.
+        sources:
+          - title: libssh 0.10.6 key exchange lists (src/kex.c)
+            url: https://sources.debian.org/src/libssh/0.10.6-0+deb12u2/src/kex.c/#L177
+          - title: "Debian tracker: libssh"
+            url: https://tracker.debian.org/pkg/libssh
+  - id: openvpn
+    name: OpenVPN
+    aspects:
+      - type: confidentiality
+        status: none
+        via: { entry: openssl, version: "3.0.22" }
+        notes: OpenVPN 2.6 uses OpenSSL's default groups, and OpenSSL 3.0 has no ML-KEM.
+        sources:
+          - title: OpenVPN 2.6.14 sets TLS groups only when `tls-groups` is configured (src/openvpn/ssl.c)
+            url: https://sources.debian.org/src/openvpn/2.6.14-0+deb12u2/src/openvpn/ssl.c/#L710
+          - title: "Debian tracker: openvpn"
+            url: https://tracker.debian.org/pkg/openvpn
+      - type: authentication
+        status: unknown
+  - id: ipsec
+    name: IPsec (strongSwan)
+    aspects:
+      - type: confidentiality
+        status: none
+        notes: strongSwan added ML-KEM in 6.0. Bookworm ships 5.9.8.
+        sources:
+          - title: strongSwan 6.0.0 released
+            url: https://strongswan.org/blog/2024/12/03/strongswan-6.0.0-released.html
+          - title: "Debian tracker: strongswan"
+            url: https://tracker.debian.org/pkg/strongswan
+      - type: authentication
+        status: unknown
+  - id: wireguard
+    name: WireGuard
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        mechanism: pre-shared-key
+        notes: |
+          Post-quantum only with a pre-shared key configured on both peers. WireGuard has no
+          post-quantum key exchange.
+        sources:
+          - title: WireGuard protocol and cryptography
+            url: https://www.wireguard.com/protocol/
+      - type: authentication
+        status: none
+        sources:
+          - title: WireGuard protocol and cryptography
+            url: https://www.wireguard.com/protocol/
+  - id: gnupg
+    name: OpenPGP with GnuPG
+    aspects:
+      - type: confidentiality
+        status: none
+        notes: Debian ships GnuPG 2.2.40. Post-quantum encryption (Kyber) is in the GnuPG 2.5 and later series.
+        sources:
+          - title: GnuPG news
+            url: https://gnupg.org/news.html
+          - title: "Debian tracker: gnupg2"
+            url: https://tracker.debian.org/pkg/gnupg2
+      - type: authentication
+        status: none
+        sources:
+          - title: GnuPG news
+            url: https://gnupg.org/news.html
+  - id: archive
+    name: Package archive signatures (APT)
+    aspects:
+      - type: authentication
+        status: none
+        algorithms: [RSA, EdDSA]
+        notes: |
+          The main archive's release file carries two RSA signatures and one EdDSA signature.
+          The security archive's release file carries two RSA signatures.
+        sources:
+          - title: Measured 2026-12-03
+            url: http://deb.debian.org/debian/dists/bookworm/InRelease
+          - title: Measured 2026-12-03
+            url: http://security.debian.org/debian-security/dists/bookworm-security/InRelease
+  - id: secure-boot
+    name: Secure Boot and kernel signing
+    aspects:
+      - type: authentication
+        status: none
+        algorithms: [RSA]
+        notes: The shim boot loader trusts the Debian Secure Boot CA, an RSA-2048 key, to sign GRUB and the kernel.
+        sources:
+          - title: Debian Secure Boot CA embedded in shim (debian/debian-uefi-ca.der)
+            url: https://sources.debian.org/src/shim/16.1-2~deb12u1/debian/debian-uefi-ca.der/
+          - title: "Debian shim packaging: vendor certificate (debian/rules)"
+            url: https://sources.debian.org/src/shim/16.1-2~deb12u1/debian/rules/
+          - title: "Debian wiki: SecureBoot"
+            url: https://wiki.debian.org/SecureBoot

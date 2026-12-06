@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: OpenVPN
+kind: tool
+vendor: OpenVPN community project
+homepage: https://openvpn.net/community/
+depends_on: [openssl]
+summary: >-
+  OpenVPN uses the key exchange of its TLS library. Built with OpenSSL 3.5 or later on both
+  ends, it negotiates hybrid ML-KEM key exchange without extra configuration, unless you set
+  `tls-groups`.
+last_verified: "2026-12-04"
+components:
+  - id: tls
+    name: VPN tunnel (TLS mode)
+    description: >-
+      The control channel runs a TLS handshake. OpenVPN derives the data channel keys from
+      this TLS session, so the tunnel is post-quantum when the TLS key exchange is.
+    aspects:
+      - type: confidentiality
+        status: partial
+        default: true
+        algorithms: [X25519MLKEM768]
+        conditions: Only when both peers use OpenSSL 3.5 or later and `tls-groups` is unset or lists a post-quantum group.
+        notes: |
+          OpenVPN keeps the TLS library's default groups unless you set `tls-groups`. Setting it
+          replaces the whole list, so add `X25519MLKEM768` to it if you use it.
+          Builds with wolfSSL support ML-KEM only when you list a post-quantum group in
+          `tls-groups`. Builds with Mbed TLS accept no post-quantum group names in `tls-groups`.
+        history:
+          - version: "2.7.0"
+            date: "2026-02-11"
+            note: Post-quantum key exchange for builds with wolfSSL, through `tls-groups`.
+        sources:
+          - title: OpenVPN 2.7.10 sets TLS groups only when `tls-groups` is configured (src/openvpn/ssl.c)
+            url: https://github.com/OpenVPN/openvpn/blob/v2.7.10/src/openvpn/ssl.c#L559-L563
+          - title: OpenVPN 2.6.23 sets TLS groups only when `tls-groups` is configured (src/openvpn/ssl.c)
+            url: https://github.com/OpenVPN/openvpn/blob/v2.6.23/src/openvpn/ssl.c#L717-L721
+          - title: OpenVPN 2.7.0 README.wolfssl
+            url: https://github.com/OpenVPN/openvpn/blob/v2.7.0/README.wolfssl
+          - title: OpenVPN 2.7.10 group names for Mbed TLS (src/openvpn/ssl_mbedtls.c)
+            url: https://github.com/OpenVPN/openvpn/blob/v2.7.10/src/openvpn/ssl_mbedtls.c#L358-L407
+          - title: OpenVPN Changes.md (2.7.10)
+            url: https://github.com/OpenVPN/openvpn/blob/v2.7.10/Changes.md
+          - title: OpenSSL 3.5 release notes
+            url: https://openssl-library.org/news/openssl-3.5-notes/
+      - type: authentication
+        status: unknown
+  - id: tls-crypt
+    name: Control channel encryption with a pre-shared key (tls-crypt)
+    description: >-
+      `tls-crypt` and `tls-crypt-v2` encrypt and authenticate all control channel packets with
+      a symmetric key shared in advance, on top of TLS.
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        mechanism: pre-shared-key
+        notes: |
+          The manual calls this "poor-man's" post-quantum security. It protects the TLS handshake,
+          but does not replace the TLS key exchange. All clients share one `tls-crypt` key.
+          `tls-crypt-v2` (since 2.5) gives each client its own key.
+        sources:
+          - title: "OpenVPN 2.7.10 manual: --tls-crypt and --tls-crypt-v2 (doc/man-sections/tls-options.rst)"
+            url: https://github.com/OpenVPN/openvpn/blob/v2.7.10/doc/man-sections/tls-options.rst#L486-L555
+          - title: OpenVPN Changes.md (2.7.10)
+            url: https://github.com/OpenVPN/openvpn/blob/v2.7.10/Changes.md

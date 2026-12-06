@@ -1,0 +1,271 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Threema
+kind: application
+vendor: Threema AG
+homepage: https://threema.com/
+summary: >-
+  Messages and calls are not protected against a future quantum computer. Threema encrypts
+  messages, groups, media keys and its connection to the chat servers with `Curve25519` only.
+  Threema Safe backups, the ID export and the link between your own devices use symmetric
+  cryptography only. Most Threema servers accept post-quantum TLS, but the directory server
+  does not. Public-key authentication is classical throughout. In 2026-02 Threema announced
+  work with IBM Research on post-quantum cryptography, without a release date.
+last_verified: "2026-12-04"
+components:
+  - id: messages
+    name: One-to-one messages
+    description: >-
+      Each message is encrypted with NaCl `box` between the two users' long-term keys. The
+      Ibex protocol adds forward secrecy with ephemeral keys and a ratchet.
+    aspects:
+      - type: confidentiality
+        status: none
+        notes: |
+          Both the long-term keys and the Ibex ephemeral keys are `Curve25519` keys. Ibex is off
+          when you use multi-device. Threema announced on 2026-02-24 that it works with IBM
+          Research to add post-quantum cryptography, without a protocol or a date.
+        sources:
+          - title: Threema Cryptography Whitepaper, version 2026-06-26, "Message Encryption" and "Perfect Forward Secrecy (PFS)"
+            url: https://threema.com/assets/documents/threema-cryptography-whitepaper.pdf
+          - title: Threema Cryptography Whitepaper, version 2026-06-26 (Wayback Machine snapshot 2026-12-04)
+            url: https://web.archive.org/web/20261204083132/https://threema.com/assets/documents/threema-cryptography-whitepaper.pdf
+          - title: "Threema blog: Threema and IBM Research: Collaboration for a Quantum-Secure Future (2026-02-24)"
+            url: https://threema.com/bp/quantum-secure-future
+      - type: authentication
+        status: none
+        notes: |
+          Messages are authenticated with the sender's and recipient's `Curve25519` keys, not
+          signed.
+        sources:
+          - title: Threema Cryptography Whitepaper, version 2026-06-26, "Message Encryption" and "Repudiability"
+            url: https://threema.com/assets/documents/threema-cryptography-whitepaper.pdf
+  - id: groups
+    name: Group messages
+    description: The sender encrypts each group message separately for every member.
+    aspects:
+      - type: confidentiality
+        status: none
+        notes: Group messages use the same classical one-to-one encryption.
+        sources:
+          - title: Threema Cryptography Whitepaper, version 2026-06-26, "Group Messaging"
+            url: https://threema.com/assets/documents/threema-cryptography-whitepaper.pdf
+      - type: authentication
+        status: none
+        sources:
+          - title: Threema Cryptography Whitepaper, version 2026-06-26, "Group Messaging" and "Message Encryption"
+            url: https://threema.com/assets/documents/threema-cryptography-whitepaper.pdf
+  - id: media
+    name: Photos, videos and files
+    description: >-
+      The sender encrypts each file with a new symmetric key, uploads it to a media server, and
+      sends the key in a message.
+    aspects:
+      - type: confidentiality
+        status: none
+        notes: |
+          The file keys travel in the classical end-to-end encrypted messages. The upload server
+          `blobp-upload.threema.ch` accepts `X25519MLKEM768`, but TLS protects only the transfer,
+          not the keys.
+        sources:
+          - title: Threema Cryptography Whitepaper, version 2026-06-26, "Media Access Protocol"
+            url: https://threema.com/assets/documents/threema-cryptography-whitepaper.pdf
+          - title: Measured 2026-12-04
+            url: https://blobp-upload.threema.ch
+  - id: calls
+    name: One-to-one calls
+    description: >-
+      Voice and video calls over WebRTC. DTLS-SRTP sets up the media keys directly between the
+      two devices.
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: none
+        notes: |
+          The apps check the DTLS certificate fingerprints that they exchange in classical
+          end-to-end encrypted messages. The DTLS certificates are `ECDSA` certificates.
+        sources:
+          - title: Threema Cryptography Whitepaper, version 2026-06-26, "Threema Calls"
+            url: https://threema.com/assets/documents/threema-cryptography-whitepaper.pdf
+  - id: group-calls
+    name: Group calls
+    description: >-
+      Calls in a group run through a Selective Forwarding Unit (SFU). Participants also encrypt
+      each media frame end to end.
+    aspects:
+      - type: confidentiality
+        status: none
+        notes: |
+          The group call key travels in classical end-to-end encrypted messages. Participants send
+          each other their media keys under an `X25519` key agreement.
+        sources:
+          - title: Threema Cryptography Whitepaper, version 2026-06-26, "Group Calls"
+            url: https://threema.com/assets/documents/threema-cryptography-whitepaper.pdf
+          - title: Threema group call protocol (group-call.proto in threema-ios)
+            url: https://github.com/threema-ch/threema-ios/blob/ab390387157905ef2ed25190e0b643a9b4d20010/threema-protocols/src/group-call.proto
+      - type: authentication
+        status: none
+        notes: Participants authenticate each other with keys derived from their `Curve25519` keys.
+        sources:
+          - title: Threema Cryptography Whitepaper, version 2026-06-26, "Participant Authentication and Encryption"
+            url: https://threema.com/assets/documents/threema-cryptography-whitepaper.pdf
+  - id: multi-device
+    name: Multi-device (Threema Desktop and linked devices)
+    description: >-
+      Linking a device with a QR code. Your devices then share messages, contacts and settings
+      through Threema's mediator server.
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [BLAKE2b, ChaCha20-Poly1305, XSalsa20-Poly1305]
+        conditions: Multi-device is opt-in.
+        notes: |
+          The QR code carries a random 32-byte key. Linking mixes it into the `X25519` key
+          agreement, so an attacker who did not see the QR code cannot recover the keys. Your
+          devices then encrypt everything they share with symmetric keys. Messages from other
+          people still arrive through the classical end-to-end encryption, and Ibex forward
+          secrecy is off. The mediator servers accept `X25519MLKEM768`.
+        sources:
+          - title: Threema Cryptography Whitepaper, version 2026-06-26, "Multi-Device Protocol"
+            url: https://threema.com/assets/documents/threema-cryptography-whitepaper.pdf
+          - title: Measured 2026-12-04
+            url: https://mediator-0.threema.ch
+      - type: authentication
+        status: none
+        notes: Devices log in to the mediator server with an `X25519` key.
+        sources:
+          - title: Threema Cryptography Whitepaper, version 2026-06-26, "Device Linking and Grouping"
+            url: https://threema.com/assets/documents/threema-cryptography-whitepaper.pdf
+  - id: web-client
+    name: Threema Web and Threema Desktop 1.0
+    description: >-
+      The older web client, which relays everything through the phone. It is in maintenance
+      mode.
+    platforms: [web, windows, macos, linux]
+    aspects:
+      - type: confidentiality
+        status: none
+        notes: The browser and the phone encrypt their traffic with NaCl, which uses `Curve25519`.
+        sources:
+          - title: Threema Cryptography Whitepaper, version 2026-06-26, "Web Client / Desktop 1.0 App" and "Cryptography Details"
+            url: https://threema.com/assets/documents/threema-cryptography-whitepaper.pdf
+      - type: authentication
+        status: none
+        sources:
+          - title: Threema Cryptography Whitepaper, version 2026-06-26, "Web Client / Desktop 1.0 App"
+            url: https://threema.com/assets/documents/threema-cryptography-whitepaper.pdf
+  - id: threema-safe
+    name: Threema Safe backups
+    description: >-
+      Optional encrypted backup of your Threema ID, private key, contacts, groups and settings.
+      It does not include messages.
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [scrypt, XSalsa20-Poly1305]
+        conditions: Threema Safe is opt-in.
+        notes: |
+          The backup key comes from your password and Threema ID only. Choose a strong password.
+        sources:
+          - title: Threema Cryptography Whitepaper, version 2026-06-26, "Threema Safe"
+            url: https://threema.com/assets/documents/threema-cryptography-whitepaper.pdf
+      - type: authentication
+        status: not-applicable
+  - id: id-export
+    name: ID export (backup code)
+    description: >-
+      An 80-character code that holds your Threema ID and private key, encrypted with a
+      password.
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [PBKDF2-HMAC-SHA256, XSalsa20]
+        conditions: You create the backup code yourself.
+        notes: The code is only as strong as its password.
+        sources:
+          - title: Threema Cryptography Whitepaper, version 2026-06-26, "Key Backup"
+            url: https://threema.com/assets/documents/threema-cryptography-whitepaper.pdf
+      - type: authentication
+        status: not-applicable
+  - id: key-verification
+    name: Contact verification (QR codes)
+    description: Scanning a contact's QR code compares their public key with the directory's.
+    aspects:
+      - type: authentication
+        status: none
+        notes: The QR code holds the contact's 32-byte `Curve25519` public key.
+        sources:
+          - title: Threema Cryptography Whitepaper, version 2026-06-26, "Key Distribution and Trust"
+            url: https://threema.com/assets/documents/threema-cryptography-whitepaper.pdf
+  - id: server-connection
+    name: Connection to Threema's chat servers
+    description: The custom Chat Server Protocol that carries messages between apps and servers.
+    aspects:
+      - type: confidentiality
+        status: none
+        notes: The connection uses NaCl with new `Curve25519` keys for each connection.
+        sources:
+          - title: Threema Cryptography Whitepaper, version 2026-06-26, "Chat Server Protocol" and "Cryptography Details"
+            url: https://threema.com/assets/documents/threema-cryptography-whitepaper.pdf
+      - type: authentication
+        status: none
+        notes: Users log in with the `Curve25519` key of their Threema ID.
+        sources:
+          - title: Threema Cryptography Whitepaper, version 2026-06-26, "Chat Server Protocol"
+            url: https://threema.com/assets/documents/threema-cryptography-whitepaper.pdf
+  - id: directory
+    name: Directory server
+    description: >-
+      Creating Threema IDs, looking up public keys, and matching your address book against
+      Threema users.
+    aspects:
+      - type: confidentiality
+        status: none
+        notes: |
+          `apip.threema.ch` and `ds-apip.threema.ch` accept no post-quantum TLS group. Threema
+          Work uses separate directory servers, which accept `X25519MLKEM768`.
+        sources:
+          - title: Measured 2026-12-04
+            url: https://apip.threema.ch
+          - title: Measured 2026-12-04
+            url: https://ds-apip.threema.ch
+          - title: Measured 2026-12-04
+            url: https://apip-work.threema.ch
+      - type: authentication
+        status: none
+        notes: |
+          The server uses an `ECDSA P-256` certificate, which the apps pin. The apps sign in with
+          a challenge and response based on their Threema ID key pair.
+        sources:
+          - title: Threema Cryptography Whitepaper, version 2026-06-26, "Directory Access Protocol"
+            url: https://threema.com/assets/documents/threema-cryptography-whitepaper.pdf
+          - title: Measured 2026-12-04
+            url: https://apip.threema.ch
+  - id: website
+    name: Websites (threema.com, threema.ch and web.threema.ch)
+    platforms: [web]
+    aspects:
+      - type: confidentiality
+        status: partial
+        default: true
+        algorithms: [X25519MLKEM768]
+        conditions: Not on myid.threema.ch, where you revoke a Threema ID.
+        sources:
+          - title: Measured 2026-12-04
+            url: https://threema.com
+          - title: Measured 2026-12-04
+            url: https://threema.ch
+          - title: Measured 2026-12-04
+            url: https://web.threema.ch
+          - title: Measured 2026-12-04
+            url: https://myid.threema.ch
+      - type: authentication
+        status: none
+        notes: The sites use `ECDSA P-256` certificates from Sectigo.
+        sources:
+          - title: Measured 2026-12-04
+            url: https://threema.com
