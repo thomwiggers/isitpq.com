@@ -59,6 +59,9 @@ sources:
     url: https://api.example.com
 ```
 
+Source URLs must be `https`. For an SSH measurement, use the host's HTTPS URL and name the
+port in the title: `title: "Measured 2026-12-03: SSH on example.com port 22"`.
+
 Put the command and its output in the pull request description. Check the certificate
 issuer in the output: a proxy that intercepts TLS shows its own certificate and key
 exchange, and the measurement is then worthless.
@@ -152,6 +155,11 @@ has several (`website`, `api`, `git-https`, `git-ssh`). Each component lists **a
 
 No evidence is `unknown`, not `none`. Do not write `status: yes` or `no`: YAML reads
 those as booleans and validation rejects them.
+
+A feature that is either off or post-quantum counts as post-quantum by default: encrypted
+backups that use ML-KEM once turned on are `default: true`. Say in `conditions` that the
+feature is opt-in. An option that only adds post-quantum protection to something that
+works without it, such as a pre-shared key, is `default: false`.
 
 `since` is the first version in which the status holds. For `default: true` it is the
 first version where PQ is on by default. Record earlier steps under `history`.
