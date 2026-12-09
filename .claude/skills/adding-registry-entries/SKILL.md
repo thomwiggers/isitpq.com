@@ -180,9 +180,9 @@ cd tools/pqprobe && go run . https://example.com https://api.example.com ssh://g
 
 - Symmetric crypto (AES-128 and up, ChaCha20, SHA-2/3, HMAC) counts as quantum-safe.
   RSA, DH, ECDH, ECDSA, EdDSA do not. Hybrid PQ counts as PQ.
-- For a feature users must turn on (backups, an optional mode), `default` says whether the
-  feature uses PQ once it is on. Say in `conditions` that the feature itself is opt-in. An
-  option that exists only to add PQ (a pre-shared key, a `-pq` flag) is `default: false`.
+- A feature that is either off or PQ counts as PQ: an opt-in backup that uses PQ once on
+  is `default: true`, with the opt-in in `conditions`. An option that only adds PQ to
+  something that works without it (a pre-shared key, a `-pq` flag) is `default: false`.
 - `since`: first version where the status holds (for `default: true`, where it became
   the default). Quote it: `"3.5.0"`. Services use `since_date`.
 - `history`: earlier steps, oldest first. "Will ship on" is a scheduled date, not a release.
