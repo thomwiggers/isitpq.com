@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: S/MIME and CMS
+kind: protocol
+homepage: https://datatracker.ietf.org/wg/lamps/about/
+aliases: [cms, s-mime, cryptographic-message-syntax]
+summary: >-
+  S/MIME encrypts and signs email with the Cryptographic Message Syntax (CMS). CMS has
+  post-quantum encryption with ML-KEM and post-quantum signatures with ML-DSA and SLH-DSA,
+  all published as RFCs. The S/MIME 4.0 standard still requires only classical algorithms.
+  Senders and recipients need post-quantum certificates.
+last_verified: "2026-12-09"
+components:
+  - id: cms
+    name: S/MIME and CMS encryption and signatures
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        algorithms: [ML-KEM-512, ML-KEM-768, ML-KEM-1024]
+        standards: [RFC 9936, RFC 9629, RFC 9935, RFC 8551, draft-ietf-lamps-cms-composite-kem]
+        conditions: Only for messages to recipients who all have an ML-KEM certificate.
+        notes: |
+          CMS encrypts the message key once for each recipient. A message is post-quantum
+          only if every recipient uses ML-KEM.
+
+          S/MIME 4.0 requires only classical key management (ECDH and RSA). An S/MIME client
+          can announce ML-KEM support in its signed messages.
+
+          Hybrid ML-KEM, combined with RSA, ECDH, X25519 or X448, is approved for CMS and
+          waiting for publication as an RFC.
+        sources:
+          - title: "RFC 9936: Use of ML-KEM in the Cryptographic Message Syntax (CMS)"
+            url: https://www.rfc-editor.org/rfc/rfc9936.html
+          - title: "RFC 9629: Using Key Encapsulation Mechanism (KEM) Algorithms in the Cryptographic Message Syntax (CMS)"
+            url: https://www.rfc-editor.org/rfc/rfc9629.html
+          - title: "RFC 9935: Algorithm Identifiers for ML-KEM in X.509 certificates"
+            url: https://www.rfc-editor.org/rfc/rfc9935.html
+          - title: "RFC 5652: Cryptographic Message Syntax (CMS), section 6"
+            url: https://www.rfc-editor.org/rfc/rfc5652.html#section-6
+          - title: "RFC 8551: S/MIME Version 4.0 Message Specification, section 2.3"
+            url: https://www.rfc-editor.org/rfc/rfc8551.html#section-2.3
+          - title: "draft-ietf-lamps-cms-composite-kem: Composite ML-KEM for use in CMS"
+            url: https://datatracker.ietf.org/doc/draft-ietf-lamps-cms-composite-kem/
+      - type: authentication
+        status: supported
+        default: false
+        algorithms: [ML-DSA-44, ML-DSA-65, ML-DSA-87, SLH-DSA, Composite ML-DSA]
+        standards: [RFC 9882, RFC 9814, RFC 10082, RFC 9881, RFC 8551]
+        conditions: Only with an ML-DSA, SLH-DSA or composite ML-DSA signing certificate.
+        notes: |
+          S/MIME 4.0 requires only classical signatures (ECDSA, EdDSA and RSA).
+
+          Composite ML-DSA combines ML-DSA with RSA, ECDSA or EdDSA. RFC 10082 defines 18
+          combinations.
+        sources:
+          - title: "RFC 9882: Use of the ML-DSA Signature Algorithm in the Cryptographic Message Syntax (CMS)"
+            url: https://www.rfc-editor.org/rfc/rfc9882.html
+          - title: "RFC 9814: Use of the SLH-DSA Signature Algorithm in the Cryptographic Message Syntax (CMS)"
+            url: https://www.rfc-editor.org/rfc/rfc9814.html
+          - title: "RFC 10082: Composite ML-DSA for Use in the Cryptographic Message Syntax (CMS)"
+            url: https://www.rfc-editor.org/rfc/rfc10082.html
+          - title: "RFC 9881: Algorithm Identifiers for ML-DSA in X.509 certificates"
+            url: https://www.rfc-editor.org/rfc/rfc9881.html
+          - title: "RFC 8551: S/MIME Version 4.0 Message Specification, section 2.2"
+            url: https://www.rfc-editor.org/rfc/rfc8551.html#section-2.2
