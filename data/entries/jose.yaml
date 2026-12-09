@@ -1,0 +1,70 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: JOSE and JWT
+kind: protocol
+homepage: https://datatracker.ietf.org/wg/jose/about/
+aliases: [jwt, jws, jwe, json-web-token]
+summary: >-
+  JSON Web Tokens (JWT) are signed with JWS or encrypted with JWE. JWS has post-quantum
+  signatures with ML-DSA since RFC 9964 (2026). JWE has no post-quantum public-key
+  encryption. Only a symmetric key shared in advance protects JWE content against a
+  quantum computer.
+last_verified: "2026-12-09"
+components:
+  - id: jws
+    name: Signed tokens (JWS)
+    aspects:
+      - type: authentication
+        status: supported
+        default: false
+        algorithms: [ML-DSA-44, ML-DSA-65, ML-DSA-87]
+        standards: [RFC 9964, RFC 7515, RFC 7518]
+        conditions: Only when the issuer signs with an ML-DSA key and the verifier accepts it.
+        notes: |
+          JWS requires only `HS256`. The common public-key algorithms, such as `RS256` and
+          `ES256`, are classical. A verifier that still accepts them stays at risk.
+
+          `HS256` and the other HMAC algorithms use a shared symmetric key and are
+          quantum-safe. Everyone who can verify such a token can also create one.
+
+          ML-DSA public keys in a JWK set use the new key type `AKP`. SLH-DSA for JWS is under
+          review by the IESG. Hybrid signatures that combine ML-DSA with a classical
+          algorithm are a working group draft.
+        sources:
+          - title: "RFC 9964: ML-DSA for JSON Object Signing and Encryption (JOSE) and CBOR Object Signing and Encryption (COSE)"
+            url: https://www.rfc-editor.org/rfc/rfc9964.html
+          - title: "IANA: JSON Web Signature and Encryption Algorithms registry"
+            url: https://www.iana.org/assignments/jose/jose.xhtml#web-signature-encryption-algorithms
+          - title: "RFC 7518: JSON Web Algorithms (JWA), section 3.1"
+            url: https://www.rfc-editor.org/rfc/rfc7518.html#section-3.1
+          - title: "draft-ietf-cose-sphincs-plus: SLH-DSA for JOSE and COSE"
+            url: https://datatracker.ietf.org/doc/draft-ietf-cose-sphincs-plus/
+          - title: "draft-ietf-jose-pq-composite-sigs: PQ/T Hybrid Composite Signatures for JOSE and COSE"
+            url: https://datatracker.ietf.org/doc/draft-ietf-jose-pq-composite-sigs/
+  - id: jwe
+    name: Encrypted tokens (JWE)
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        mechanism: pre-shared-key
+        standards: [RFC 7516, RFC 7518]
+        conditions: Only with a symmetric key shared in advance (`dir`, `A256KW` or `A256GCMKW`).
+        notes: |
+          JWE has no post-quantum public-key algorithm. Key management with RSA (`RSA-OAEP`),
+          elliptic curves (`ECDH-ES`) or HPKE uses only classical algorithms. The
+          specification for HPKE in JWE is waiting for publication as an RFC and registers
+          only classical KEMs.
+
+          The working group draft for post-quantum KEMs covers only COSE, not JOSE.
+        sources:
+          - title: "RFC 7518: JSON Web Algorithms (JWA), sections 4.1, 4.4, 4.5 and 4.7"
+            url: https://www.rfc-editor.org/rfc/rfc7518.html#section-4.1
+          - title: "IANA: JSON Web Signature and Encryption Algorithms registry"
+            url: https://www.iana.org/assignments/jose/jose.xhtml#web-signature-encryption-algorithms
+          - title: "draft-ietf-jose-hpke-encrypt: Use of Hybrid Public Key Encryption (HPKE) with JSON Web Encryption (JWE)"
+            url: https://datatracker.ietf.org/doc/draft-ietf-jose-hpke-encrypt/
+          - title: "draft-ietf-cose-pqc-kem: Post-Quantum Key Encapsulation Mechanisms (PQ KEMs) for COSE"
+            url: https://datatracker.ietf.org/doc/draft-ietf-cose-pqc-kem/
+          - title: "draft-ietf-jose-pqc-kem (replaced by draft-ietf-cose-pqc-kem)"
+            url: https://datatracker.ietf.org/doc/draft-ietf-jose-pqc-kem/
