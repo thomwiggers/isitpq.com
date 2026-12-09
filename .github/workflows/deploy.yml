@@ -52,19 +52,12 @@ jobs:
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
-      - name: Check out with git
+      - uses: actions/checkout@v7
         if: steps.config.outputs.ready == 'true'
-        # actions/checkout cannot clone SHA-256 repositories (actions/checkout#1843).
-        env:
-          TOKEN: ${{ github.token }}
+        with:
           # Previews show the PR branch as pushed, not GitHub's merge commit.
-          REF: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: |
-          git init -q --object-format=sha256 .
-          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
-          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
-          git -c http.extraheader="$auth" fetch -q --no-tags --depth=1 origin "$REF"
-          git checkout -q --detach FETCH_HEAD
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
       - uses: actions/setup-node@v7
         if: steps.config.outputs.ready == 'true'
         with:
@@ -140,17 +133,11 @@ jobs:
       github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
-      - name: Check out with git
-        # wrangler reads the Worker name from wrangler.jsonc.
-        env:
-          TOKEN: ${{ github.token }}
-          REF: ${{ github.event.pull_request.head.sha }}
-        run: |
-          git init -q --object-format=sha256 .
-          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
-          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
-          git -c http.extraheader="$auth" fetch -q --no-tags --depth=1 origin "$REF"
-          git checkout -q --detach FETCH_HEAD
+      # wrangler reads the Worker name from wrangler.jsonc.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version

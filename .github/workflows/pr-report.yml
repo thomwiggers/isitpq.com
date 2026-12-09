@@ -14,34 +14,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out the PR merge commit (data under review)
-        # actions/checkout cannot clone SHA-256 repositories (actions/checkout#1843).
+        uses: actions/checkout@v7
+        with:
+          path: pr
+          # The merge commit and its parents: the report diffs against the first parent.
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Find the base commit
         id: pr
-        env:
-          TOKEN: ${{ github.token }}
-          REF: ${{ github.sha }}
+        working-directory: pr
         run: |
-          git init -q --object-format=sha256 pr
-          cd pr
-          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
-          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
-          git -c http.extraheader="$auth" fetch -q --no-tags origin "$REF"
-          git checkout -q --detach FETCH_HEAD
           # GitHub builds the merge commit on the current base branch: its first parent is
           # that branch's tip. pull_request.base.sha keeps the tip from when the PR opened,
           # so a long-open PR would be judged with outdated schemas.
           echo "base=$(git rev-parse HEAD^1)" >> "$GITHUB_OUTPUT"
       - name: Check out the base branch (trusted code)
-        # actions/checkout cannot clone SHA-256 repositories (actions/checkout#1843).
-        env:
-          TOKEN: ${{ github.token }}
-          REF: ${{ steps.pr.outputs.base }}
-        run: |
-          git init -q --object-format=sha256 base
-          cd base
-          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
-          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
-          git -c http.extraheader="$auth" fetch -q --no-tags --depth=1 origin "$REF"
-          git checkout -q --detach FETCH_HEAD
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.pr.outputs.base }}
+          path: base
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version-file: base/.node-version
