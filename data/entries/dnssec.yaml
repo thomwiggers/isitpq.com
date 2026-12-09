@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: DNSSEC
+kind: protocol
+homepage: https://datatracker.ietf.org/wg/dnsop/about/
+aliases: [dns-security-extensions]
+warning: >-
+  **The DNS root zone is signed with RSA.** DNSSEC answers are trusted through a chain of
+  signatures from the root zone down. Someone who can forge the root's RSA signatures can
+  forge the answers for any zone. A zone signed with ML-DSA gets no post-quantum protection
+  until every zone above it, the root included, uses a post-quantum algorithm.
+summary: >-
+  DNSSEC signs DNS answers so resolvers can check that they are genuine. ML-DSA has
+  DNSSEC algorithm numbers, but its specifications are individual drafts. Validators do
+  not have to support it. The root zone and every zone above yours must switch before
+  DNSSEC protects you against a quantum computer.
+last_verified: "2026-12-09"
+components:
+  - id: dnssec
+    name: DNSSEC signatures
+    aspects:
+      - type: confidentiality
+        status: not-applicable
+        notes: DNSSEC only signs DNS data. It does not encrypt it.
+        sources:
+          - title: "RFC 4033: DNS Security Introduction and Requirements, sections 1 and 4"
+            url: https://www.rfc-editor.org/rfc/rfc4033.html#section-1
+      - type: authentication
+        status: supported
+        default: false
+        algorithms: [MLDSA44, MTLMLDSA44]
+        standards: [draft-westerbaan-dnssec-mldsa, draft-kaizer-dnsop-ml-dsa-mtl-dnssec, RFC 9904]
+        conditions: >-
+          Only for zones signed with algorithm 18 or 19, under a parent chain that is also
+          post-quantum, and only for validators that support the algorithm.
+        notes: |
+          Both specifications are individual drafts. IANA assigned algorithm 18 (`MLDSA44`)
+          and 19 (`MTLMLDSA44`) with "MAY" for signing and validation. Validators must
+          support the classical algorithms 8 (RSA/SHA-256) and 13 (ECDSA P-256).
+
+          The root zone keys use algorithm 8, RSA/SHA-256.
+
+          A validator that does not support the zone's algorithm treats the zone as unsigned.
+          A zone signed with both ML-DSA and a classical algorithm is open to a downgrade:
+          validators that accept any valid signature also accept a forged classical one.
+          Validators that refuse classical algorithms, or require the ML-DSA signature when
+          the zone's DS record lists it, avoid this.
+        sources:
+          - title: "IANA: DNSSEC Algorithm Numbers registry"
+            url: https://www.iana.org/assignments/dns-sec-alg-numbers/dns-sec-alg-numbers.xhtml#dns-sec-alg-numbers-1
+          - title: "draft-westerbaan-dnssec-mldsa: Module-Lattice Digital Signature Algorithm for DNSSEC, section 7.2"
+            url: https://datatracker.ietf.org/doc/draft-westerbaan-dnssec-mldsa/
+          - title: "draft-kaizer-dnsop-ml-dsa-mtl-dnssec: Module-Lattice-Based Signatures with Merkle Tree Ladders (ML-DSA-MTL) for DNSSEC"
+            url: https://datatracker.ietf.org/doc/draft-kaizer-dnsop-ml-dsa-mtl-dnssec/
+          - title: "IANA: Root zone trust anchors (root-anchors.xml)"
+            url: https://data.iana.org/root-anchors/root-anchors.xml
+          - title: "RFC 4033: DNS Security Introduction and Requirements, section 2: Authentication Chain"
+            url: https://www.rfc-editor.org/rfc/rfc4033.html#section-2
+          - title: "RFC 4035: Protocol Modifications for the DNS Security Extensions, section 5.2"
+            url: https://www.rfc-editor.org/rfc/rfc4035.html#section-5.2
+          - title: "RFC 9904: DNSSEC Cryptographic Algorithm Recommendation Update Process"
+            url: https://www.rfc-editor.org/rfc/rfc9904.html
