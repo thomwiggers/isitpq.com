@@ -68,7 +68,12 @@ the vendor's cryptography specification first, e.g.:
   "encryption overview", audit reports
 
 Search: `<product> encryption white paper`, `<product> security whitepaper pdf`,
-`<product> cryptography specification`.
+`<product> cryptography specification`. Download a PDF and read it with `pdftotext`. Copy
+quotes from that text: summaries of fetched pages change the wording.
+
+If the apps are open source, their build configuration lists the server hostnames (for
+Threema, `app/build.gradle.kts` in the Android repository). Probe those, not only the
+website.
 
 Go through the spec layer by layer. Each layer that uses public keys is a component:
 
@@ -78,7 +83,7 @@ Go through the spec layer by layer. Each layer that uses public keys is a compon
 | Session setup for end-to-end encryption | X3DH vs PQXDH or another KEM, identity key signatures |
 | Ongoing messaging (ratchet) | Whether PQ is mixed into the ratchet, or only into session setup |
 | Group messaging | Sender keys, group key distribution |
-| Calls and media | SRTP key agreement, media key distribution |
+| Calls and media | SRTP key agreement, media key distribution. For WebRTC, the DTLS version and groups in the libwebrtc version the app ships |
 | Multi-device and account linking | How devices are added and signed |
 | Backups | How backup keys are protected (HSM, password, RSA wrap) |
 | Key verification and key transparency | Signature algorithms in the log or safety numbers |
@@ -154,6 +159,9 @@ cd tools/pqprobe && go run . https://example.com https://api.example.com ssh://g
   (`! nix-shell ../../shell.nix --run 'go run . <targets>'` from `tools/pqprobe`).
 - `not-preferred`: the server accepts PQ but picks classical when offered both. Record
   `supported` with `default: false`.
+- A server that accepts a PQ group does not show that the vendor's apps offer it. For the
+  connection from an app to its servers, find client evidence: release notes, or the
+  default groups in the app's source.
 - Measurement as the only evidence: source `title: Measured YYYY-MM-DD`, `url:` the
   measured endpoint. Don't mention the tool in `notes`.
 - Source URLs must be `http(s)`. For SSH, use the host's HTTPS URL and name the port in the
@@ -173,7 +181,8 @@ cd tools/pqprobe && go run . https://example.com https://api.example.com ssh://g
 - Symmetric crypto (AES-128 and up, ChaCha20, SHA-2/3, HMAC) counts as quantum-safe.
   RSA, DH, ECDH, ECDSA, EdDSA do not. Hybrid PQ counts as PQ.
 - For a feature users must turn on (backups, an optional mode), `default` says whether the
-  feature uses PQ once it is on. Say in `conditions` that the feature itself is opt-in.
+  feature uses PQ once it is on. Say in `conditions` that the feature itself is opt-in. An
+  option that exists only to add PQ (a pre-shared key, a `-pq` flag) is `default: false`.
 - `since`: first version where the status holds (for `default: true`, where it became
   the default). Quote it: `"3.5.0"`. Services use `since_date`.
 - `history`: earlier steps, oldest first. "Will ship on" is a scheduled date, not a release.
