@@ -1,0 +1,106 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: DNS over HTTPS, TLS and QUIC
+kind: protocol
+homepage: https://datatracker.ietf.org/wg/dprive/about/
+aliases: [doh, dot, doq, dns-over-https, dns-over-tls, dns-over-quic]
+depends_on: [tls]
+summary: >-
+  DNS over HTTPS (DoH), DNS over TLS (DoT) and DNS over QUIC (DoQ) encrypt DNS queries with
+  TLS. They are post-quantum only when the connection uses TLS 1.3 with a post-quantum
+  group. DoT and DoH over HTTP/2 also allow TLS 1.2, which stays classical.
+last_verified: "2026-12-09"
+components:
+  - id: doh
+    name: DNS over HTTPS (DoH)
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        standards: [RFC 8484, RFC 9113, RFC 9114]
+        conditions: Only over TLS 1.3, when client and server both offer a post-quantum group.
+        notes: |
+          DoH uses HTTPS. HTTP/2 allows TLS 1.2, which has no post-quantum key exchange.
+          HTTP/3 runs over QUIC, which always uses TLS 1.3.
+        sources:
+          - title: "RFC 8484: DNS Queries over HTTPS (DoH), sections 1 and 5.2"
+            url: https://www.rfc-editor.org/rfc/rfc8484.html#section-1
+          - title: "RFC 9113: HTTP/2, section 9.2"
+            url: https://www.rfc-editor.org/rfc/rfc9113.html#section-9.2
+          - title: "RFC 9001: Using TLS to Secure QUIC, section 4.2"
+            url: https://www.rfc-editor.org/rfc/rfc9001.html#section-4.2
+      - type: authentication
+        status: supported
+        default: false
+        standards: [RFC 8484, RFC 2818]
+        conditions: Only when the DoH server has a post-quantum TLS certificate.
+        notes: |
+          DoH always authenticates the server with its HTTPS certificate. The DoH server is
+          only as well protected as that certificate.
+        sources:
+          - title: "RFC 8484: DNS Queries over HTTPS (DoH), sections 3 and 8.1"
+            url: https://www.rfc-editor.org/rfc/rfc8484.html#section-3
+          - title: "draft-ietf-tls-mldsa: Use of ML-DSA in TLS 1.3"
+            url: https://datatracker.ietf.org/doc/draft-ietf-tls-mldsa/
+  - id: dot
+    name: DNS over TLS (DoT)
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        standards: [RFC 7858, RFC 8310]
+        conditions: Only over TLS 1.3, when client and server both offer a post-quantum group.
+        notes: |
+          DoT allows TLS 1.2 or later. TLS 1.2 has no post-quantum key exchange.
+        sources:
+          - title: "RFC 8310: Usage Profiles for DNS over TLS and DNS over DTLS, section 9"
+            url: https://www.rfc-editor.org/rfc/rfc8310.html#section-9
+          - title: "RFC 7858: Specification for DNS over Transport Layer Security (TLS)"
+            url: https://www.rfc-editor.org/rfc/rfc7858.html
+      - type: authentication
+        status: supported
+        default: false
+        standards: [RFC 8310]
+        conditions: >-
+          Only with the Strict Privacy profile and a resolver with a post-quantum TLS
+          certificate.
+        notes: |
+          With the Opportunistic Privacy profile, a client may accept a resolver it cannot
+          authenticate, or fall back to unencrypted DNS. Use the Strict Privacy profile.
+        sources:
+          - title: "RFC 8310: Usage Profiles for DNS over TLS and DNS over DTLS, section 5"
+            url: https://www.rfc-editor.org/rfc/rfc8310.html#section-5
+          - title: "draft-ietf-tls-mldsa: Use of ML-DSA in TLS 1.3"
+            url: https://datatracker.ietf.org/doc/draft-ietf-tls-mldsa/
+  - id: doq
+    name: DNS over QUIC (DoQ)
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        standards: [RFC 9250, RFC 9001]
+        conditions: Only when client and server both offer a post-quantum group.
+        notes: |
+          DoQ runs over QUIC, which always uses TLS 1.3.
+        sources:
+          - title: "RFC 9250: DNS over Dedicated QUIC Connections, section 6"
+            url: https://www.rfc-editor.org/rfc/rfc9250.html#section-6
+          - title: "RFC 9001: Using TLS to Secure QUIC, section 4.2"
+            url: https://www.rfc-editor.org/rfc/rfc9001.html#section-4.2
+      - type: authentication
+        status: supported
+        default: false
+        standards: [RFC 9250, RFC 8310]
+        conditions: >-
+          Only with the Strict Privacy profile and a resolver with a post-quantum TLS
+          certificate.
+        notes: |
+          DoQ uses the same Strict and Opportunistic profiles as DoT. With the Opportunistic
+          profile, a client may accept a resolver it cannot authenticate.
+        sources:
+          - title: "RFC 9250: DNS over Dedicated QUIC Connections, section 3.1"
+            url: https://www.rfc-editor.org/rfc/rfc9250.html#section-3.1
+          - title: "RFC 8310: Usage Profiles for DNS over TLS and DNS over DTLS, section 5"
+            url: https://www.rfc-editor.org/rfc/rfc8310.html#section-5
+          - title: "draft-ietf-tls-mldsa: Use of ML-DSA in TLS 1.3"
+            url: https://datatracker.ietf.org/doc/draft-ietf-tls-mldsa/
