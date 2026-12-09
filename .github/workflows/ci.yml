@@ -14,18 +14,9 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out with git
-        # actions/checkout cannot clone SHA-256 repositories (actions/checkout#1843).
-        env:
-          TOKEN: ${{ github.token }}
-          REF: ${{ github.sha }}
-        run: |
-          git init -q --object-format=sha256 .
-          cd .
-          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
-          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
-          git -c http.extraheader="$auth" fetch -q --no-tags --depth=1 origin "$REF"
-          git checkout -q --detach FETCH_HEAD
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
@@ -55,19 +46,9 @@ jobs:
       run:
         working-directory: tools/pqprobe
     steps:
-      - name: Check out with git
-        # actions/checkout cannot clone SHA-256 repositories (actions/checkout#1843).
-        env:
-          TOKEN: ${{ github.token }}
-          REF: ${{ github.sha }}
-        working-directory: .
-        run: |
-          git init -q --object-format=sha256 .
-          cd .
-          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
-          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
-          git -c http.extraheader="$auth" fetch -q --no-tags --depth=1 origin "$REF"
-          git checkout -q --detach FETCH_HEAD
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-go@v7
         with:
           go-version-file: tools/pqprobe/go.mod
