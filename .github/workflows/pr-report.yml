@@ -13,20 +13,9 @@ jobs:
   report:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out the base branch (trusted code)
-        # actions/checkout cannot clone SHA-256 repositories (actions/checkout#1843).
-        env:
-          TOKEN: ${{ github.token }}
-          REF: ${{ github.event.pull_request.base.sha }}
-        run: |
-          git init -q --object-format=sha256 base
-          cd base
-          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
-          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
-          git -c http.extraheader="$auth" fetch -q --no-tags --depth=1 origin "$REF"
-          git checkout -q --detach FETCH_HEAD
       - name: Check out the PR merge commit (data under review)
         # actions/checkout cannot clone SHA-256 repositories (actions/checkout#1843).
+        id: pr
         env:
           TOKEN: ${{ github.token }}
           REF: ${{ github.sha }}
@@ -36,6 +25,22 @@ jobs:
           git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
           auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
           git -c http.extraheader="$auth" fetch -q --no-tags origin "$REF"
+          git checkout -q --detach FETCH_HEAD
+          # GitHub builds the merge commit on the current base branch: its first parent is
+          # that branch's tip. pull_request.base.sha keeps the tip from when the PR opened,
+          # so a long-open PR would be judged with outdated schemas.
+          echo "base=$(git rev-parse HEAD^1)" >> "$GITHUB_OUTPUT"
+      - name: Check out the base branch (trusted code)
+        # actions/checkout cannot clone SHA-256 repositories (actions/checkout#1843).
+        env:
+          TOKEN: ${{ github.token }}
+          REF: ${{ steps.pr.outputs.base }}
+        run: |
+          git init -q --object-format=sha256 base
+          cd base
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git -c http.extraheader="$auth" fetch -q --no-tags --depth=1 origin "$REF"
           git checkout -q --detach FETCH_HEAD
       - uses: actions/setup-node@v7
         with:
@@ -54,7 +59,7 @@ jobs:
         id: report
         working-directory: base
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_SHA: ${{ steps.pr.outputs.base }}
         run: |
           mkdir -p ../out
           set +e
