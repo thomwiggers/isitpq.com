@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: BoringSSL
+kind: library
+vendor: Google
+homepage: https://boringssl.googlesource.com/boringssl/
+summary: >-
+  BoringSSL offers hybrid ML-KEM key exchange in TLS by default and supports ML-DSA certificates.
+last_verified: "2026-12-11"
+components:
+  - id: tls
+    name: TLS (libssl)
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        since: "0.20260713.0"
+        since_date: "2026-07-13"
+        algorithms: [X25519MLKEM768, MLKEM1024]
+        notes: |
+          `X25519MLKEM768` makes the ClientHello larger. Some broken servers and middleboxes reject it.
+          `MLKEM1024` needs explicit configuration.
+        history:
+          - version: "0.20240913.0"
+            note: "`X25519MLKEM768` is available but not enabled by default."
+          - version: "0.20250818.0"
+            note: "`MLKEM1024` is available but not enabled by default."
+        sources:
+          - title: "BoringSSL commit e748fac: ssl: Support ML-KEM by default"
+            url: https://boringssl.googlesource.com/boringssl/+/e748facbaa5ef6e53aa51c68328e2b2245325e72
+          - title: BoringSSL 0.20260713.0, ssl/ssl_key_share.cc (default groups)
+            url: https://boringssl.googlesource.com/boringssl/+/refs/tags/0.20260713.0/ssl/ssl_key_share.cc
+          - title: "BoringSSL commit 7fb4d3d: Implement X25519MLKEM768 for TLS"
+            url: https://boringssl.googlesource.com/boringssl/+/7fb4d3da5082225c7180267e9daad291887ce982
+      - type: authentication
+        status: supported
+        default: false
+        since: "0.20260508.0"
+        since_date: "2026-05-08"
+        algorithms: [ML-DSA-44, ML-DSA-65, ML-DSA-87]
+        notes: |
+          Applications must enable ML-DSA in their verification settings and use an ML-DSA certificate.
+        sources:
+          - title: "BoringSSL commit 4a3cda4: Support ML-DSA in libssl"
+            url: https://boringssl.googlesource.com/boringssl/+/4a3cda40b965bbda7cebf86e35c1ed6890ebcc34
+  - id: libcrypto
+    name: Cryptographic primitives (libcrypto)
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        since: "0.20240913.0"
+        since_date: "2024-09-13"
+        algorithms: [ML-KEM-768, ML-KEM-1024]
+        sources:
+          - title: BoringSSL 0.20240913.0, include/openssl/mlkem.h
+            url: https://boringssl.googlesource.com/boringssl/+/refs/tags/0.20240913.0/include/openssl/mlkem.h
+      - type: authentication
+        status: supported
+        default: false
+        since: "0.20240913.0"
+        since_date: "2024-09-13"
+        algorithms: [ML-DSA-44, ML-DSA-65, ML-DSA-87, SLH-DSA-SHA2-128s, SLH-DSA-SHAKE-256f]
+        history:
+          - version: "0.20240913.0"
+            note: Adds `ML-DSA-65` and `SLH-DSA-SHA2-128s`.
+          - version: "0.20250514.0"
+            note: Adds `ML-DSA-87`.
+          - version: "0.20250807.0"
+            note: Adds `ML-DSA-44`.
+          - version: "0.20251124.0"
+            note: Adds `SLH-DSA-SHAKE-256f`.
+        sources:
+          - title: BoringSSL 0.20261208.0, include/openssl/mldsa.h
+            url: https://boringssl.googlesource.com/boringssl/+/refs/tags/0.20261208.0/include/openssl/mldsa.h
+          - title: BoringSSL 0.20261208.0, include/openssl/slhdsa.h
+            url: https://boringssl.googlesource.com/boringssl/+/refs/tags/0.20261208.0/include/openssl/slhdsa.h
+          - title: BoringSSL 0.20240913.0, include/openssl/mldsa.h
+            url: https://boringssl.googlesource.com/boringssl/+/refs/tags/0.20240913.0/include/openssl/mldsa.h
