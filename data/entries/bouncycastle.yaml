@@ -1,0 +1,72 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Bouncy Castle
+kind: library
+vendor: Legion of the Bouncy Castle
+homepage: https://www.bouncycastle.org/
+summary: >-
+  Bouncy Castle for Java prefers hybrid ML-KEM key exchange in its TLS provider since 1.87 and
+  offers ML-KEM, ML-DSA and SLH-DSA.
+last_verified: "2026-12-11"
+components:
+  - id: tls
+    name: TLS provider (BCJSSE)
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        since: "1.87"
+        since_date: "2026-11-11"
+        algorithms: [X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024]
+        conditions: Applies when `jdk.tls.namedGroups` is not set.
+        notes: |
+          Pure `MLKEM512`, `MLKEM768` and `MLKEM1024` are available but not enabled by default.
+        history:
+          - version: "1.81"
+            note: "`X25519MLKEM768` is enabled by default, after all classical groups."
+          - version: "1.86"
+            note: "`SecP256r1MLKEM768` and `SecP384r1MLKEM1024` are enabled by default, after all classical groups."
+          - version: "1.87"
+            note: "`X25519MLKEM768` comes first, and TLS 1.3 clients send a key share for it."
+        sources:
+          - title: Bouncy Castle Java release notes
+            url: https://github.com/bcgit/bc-java/blob/r1rv87/docs/releasenotes.md
+          - title: Bouncy Castle 1.87 NamedGroupInfo.java (default groups)
+            url: https://github.com/bcgit/bc-java/blob/r1rv87/tls/src/main/java/org/bouncycastle/jsse/provider/NamedGroupInfo.java
+          - title: Bouncy Castle 1.81 NamedGroupInfo.java (default groups)
+            url: https://github.com/bcgit/bc-java/blob/r1rv81/tls/src/main/java/org/bouncycastle/jsse/provider/NamedGroupInfo.java
+      - type: authentication
+        status: supported
+        default: false
+        since: "1.82"
+        since_date: "2025-09-17"
+        algorithms: [ML-DSA-44, ML-DSA-65, ML-DSA-87]
+        notes: |
+          ML-DSA is not in the default signature schemes. Applications must enable it and use an ML-DSA certificate.
+        sources:
+          - title: Bouncy Castle Java release notes
+            url: https://github.com/bcgit/bc-java/blob/r1rv87/docs/releasenotes.md
+          - title: Bouncy Castle 1.87 SignatureSchemeInfo.java (default signature schemes)
+            url: https://github.com/bcgit/bc-java/blob/r1rv87/tls/src/main/java/org/bouncycastle/jsse/provider/SignatureSchemeInfo.java
+  - id: provider
+    name: Cryptographic primitives (BC provider and lightweight API)
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        since: "1.79"
+        since_date: "2024-10-30"
+        algorithms: [ML-KEM]
+        sources:
+          - title: Bouncy Castle Java release notes
+            url: https://github.com/bcgit/bc-java/blob/r1rv87/docs/releasenotes.md
+      - type: authentication
+        status: supported
+        default: false
+        since: "1.79"
+        since_date: "2024-10-30"
+        algorithms: [ML-DSA, SLH-DSA]
+        sources:
+          - title: Bouncy Castle Java release notes
+            url: https://github.com/bcgit/bc-java/blob/r1rv87/docs/releasenotes.md
