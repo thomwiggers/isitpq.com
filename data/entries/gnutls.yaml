@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: GnuTLS
+kind: library
+homepage: https://gnutls.org/
+summary: >-
+  GnuTLS offers hybrid ML-KEM key exchange and ML-DSA certificates only when built with leancrypto.
+  Its default priorities leave ML-KEM off.
+last_verified: "2026-12-11"
+components:
+  - id: tls
+    name: TLS
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        since: "3.8.9"
+        since_date: "2025-02-07"
+        algorithms: [X25519-MLKEM768, SECP256R1-MLKEM768, SECP384R1-MLKEM1024]
+        conditions: >-
+          Needs a build with `--with-leancrypto` and the groups added to the priority string, for
+          example `NORMAL:+GROUP-X25519-MLKEM768`.
+        notes: |
+          Distributions decide whether to build with leancrypto and may change the default priorities.
+        history:
+          - version: "3.8.8"
+            note: "`X25519-MLKEM768` and `SECP256R1-MLKEM768` are experimental and need liboqs."
+          - version: "3.8.9"
+            note: GnuTLS can use leancrypto instead of liboqs and adds `SECP384R1-MLKEM1024`.
+          - version: "3.8.10"
+            note: GnuTLS drops liboqs. Post-quantum algorithms need leancrypto.
+        sources:
+          - title: GnuTLS NEWS
+            url: https://gitlab.com/gnutls/gnutls/-/blob/3.8.14/NEWS
+          - title: GnuTLS 3.8.14 lib/priority.c (default groups)
+            url: https://gitlab.com/gnutls/gnutls/-/blob/3.8.14/lib/priority.c
+          - title: GnuTLS 3.8.14 lib/algorithms/groups.c (group names)
+            url: https://gitlab.com/gnutls/gnutls/-/blob/3.8.14/lib/algorithms/groups.c
+      - type: authentication
+        status: supported
+        default: false
+        since: "3.8.10"
+        since_date: "2025-07-08"
+        algorithms: [ML-DSA-44, ML-DSA-65, ML-DSA-87]
+        conditions: Needs a build with `--with-leancrypto`.
+        notes: |
+          The default signature list starts with ML-DSA. Authentication is post-quantum only when the peer presents an ML-DSA certificate.
+        sources:
+          - title: GnuTLS NEWS
+            url: https://gitlab.com/gnutls/gnutls/-/blob/3.8.14/NEWS
+          - title: GnuTLS 3.8.14 lib/priority.c (default signature algorithms)
+            url: https://gitlab.com/gnutls/gnutls/-/blob/3.8.14/lib/priority.c
