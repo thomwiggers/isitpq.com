@@ -1,0 +1,72 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: strongSwan
+kind: tool
+vendor: strongSwan project
+homepage: https://strongswan.org/
+summary: >-
+  strongSwan supports hybrid post-quantum key exchange with ML-KEM since 6.0 and ML-DSA
+  certificates since 6.2. Both are off by default. You must add ML-KEM to the proposals
+  on both peers, and issue ML-DSA certificates to use post-quantum authentication.
+last_verified: "2026-12-11"
+components:
+  - id: ike
+    name: IKEv2 key exchange
+    description: >-
+      The IKE daemon (charon) negotiates the keys for the IKE session and the IPsec
+      tunnels (Child SAs).
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        since: "6.0.0"
+        since_date: "2024-12-03"
+        algorithms: [mlkem512, mlkem768, mlkem1024]
+        conditions: >-
+          Only when both peers list ML-KEM as an additional key exchange in their IKE and
+          ESP proposals, for example `x25519-ke1_mlkem768`.
+        notes: |
+          The default proposals contain no ML-KEM. ML-KEM needs a crypto plugin that offers
+          it: the `openssl` plugin with OpenSSL 3.5 or later (since 6.0.2) or AWS-LC, or the
+          `botan`, `wolfssl` or `ml` plugin.
+
+          A peer that also accepts proposals without ML-KEM can be pushed to a classical key
+          exchange. Make the ML-KEM round mandatory where both sides support it.
+        history:
+          - version: "5.7.0"
+            note: Post-quantum pre-shared keys for IKEv2 (now RFC 8784).
+          - version: "6.0.2"
+            date: "2025-07-14"
+            note: ML-KEM through OpenSSL 3.5 or later.
+        sources:
+          - title: strongSwan 6.0.0 released (2024-12-03)
+            url: https://strongswan.org/blog/2024/12/03/strongswan-6.0.0-released.html
+          - title: strongSwan NEWS at 6.2.0
+            url: https://github.com/strongswan/strongswan/blob/6.2.0/NEWS
+          - title: strongSwan 6.2.0 default IKE key exchange methods (src/libstrongswan/crypto/proposal/proposal.c)
+            url: https://github.com/strongswan/strongswan/blob/6.2.0/src/libstrongswan/crypto/proposal/proposal.c#L1029-L1106
+          - title: strongSwan 6.0.2 released (2025-07-14)
+            url: https://strongswan.org/blog/2025/07/14/strongswan-6.0.2-released.html
+  - id: auth
+    name: IKEv2 authentication and certificates
+    description: Peers authenticate with X.509 certificates, raw public keys, pre-shared keys or EAP.
+    aspects:
+      - type: authentication
+        status: supported
+        default: false
+        since: "6.2.0"
+        since_date: "2026-12-07"
+        algorithms: [ML-DSA-44, ML-DSA-65, ML-DSA-87]
+        conditions: Only with ML-DSA or composite ML-DSA certificates on both sides.
+        notes: |
+          The `compsigs` plugin adds composite certificates that combine ML-DSA with a
+          classical key (RFC 10073). Which combinations work depends on the loaded crypto
+          plugins.
+
+          ML-DSA certificates can make IKE messages larger than the default limit of 10000
+          bytes. Raise `charon.max_packet` if connections fail.
+        sources:
+          - title: strongSwan 6.2.0 released (2026-12-07)
+            url: https://strongswan.org/blog/2026/12/07/strongswan-6.2.0-released.html
+          - title: strongSwan NEWS at 6.2.0
+            url: https://github.com/strongswan/strongswan/blob/6.2.0/NEWS
