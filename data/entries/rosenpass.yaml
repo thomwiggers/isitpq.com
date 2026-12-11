@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Rosenpass
+kind: tool
+vendor: Rosenpass e.V.
+homepage: https://rosenpass.eu/
+summary: >-
+  Rosenpass adds post-quantum protection to WireGuard. It runs its own post-quantum key
+  exchange every two minutes and hands the result to WireGuard as the pre-shared key. Both
+  peers must run Rosenpass. WireGuard's own handshake stays classical.
+last_verified: "2026-12-11"
+components:
+  - id: key-exchange
+    name: Rosenpass key exchange with WireGuard
+    description: >-
+      The `rosenpass` daemon, or the `rp` frontend, runs the Rosenpass handshake next to a
+      WireGuard tunnel and sets the tunnel's pre-shared key.
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [Classic McEliece 460896, Kyber-512]
+        conditions: Only when both WireGuard peers run Rosenpass.
+        notes: |
+          Released versions, up to 0.2.3, use the round 3 version of Kyber-512 from liboqs,
+          not the final ML-KEM standard.
+
+          The WireGuard handshake still uses X25519. The tunnel is post-quantum because
+          WireGuard mixes in the pre-shared key, which Rosenpass replaces every two minutes.
+          Rosenpass can also write the key to a file for other tools that accept a
+          pre-shared key.
+        sources:
+          - title: Rosenpass README at v0.2.3
+            url: https://github.com/rosenpass/rosenpass/blob/v0.2.3/readme.md
+          - title: Rosenpass whitepaper, revision 9e72f1e (2026-10-19)
+            url: https://rosenpass.eu/whitepaper.pdf
+          - title: Rosenpass v0.2.3 KEMs (rosenpass/src/pqkem.rs)
+            url: https://github.com/rosenpass/rosenpass/blob/v0.2.3/rosenpass/src/pqkem.rs
+          - title: Rosenpass v0.2.3 liboqs features (rosenpass/Cargo.toml)
+            url: https://github.com/rosenpass/rosenpass/blob/v0.2.3/rosenpass/Cargo.toml#L21-L24
+          - title: Rosenpass CHANGELOG at v0.2.3
+            url: https://github.com/rosenpass/rosenpass/blob/v0.2.3/CHANGELOG.md
+      - type: authentication
+        status: supported
+        default: true
+        algorithms: [Classic McEliece 460896]
+        conditions: Only when both WireGuard peers run Rosenpass.
+        notes: |
+          Peers authenticate each other with static Classic McEliece keys, which they
+          exchange in advance like WireGuard keys. The public keys are about half a megabyte.
+          WireGuard's own peer authentication with X25519 stays in place.
+        sources:
+          - title: Rosenpass whitepaper, revision 9e72f1e (2026-10-19)
+            url: https://rosenpass.eu/whitepaper.pdf
+          - title: Rosenpass v0.2.3 KEMs (rosenpass/src/pqkem.rs)
+            url: https://github.com/rosenpass/rosenpass/blob/v0.2.3/rosenpass/src/pqkem.rs
