@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: wolfSSL
+kind: library
+vendor: wolfSSL Inc.
+homepage: https://www.wolfssl.com/
+summary: >-
+  wolfSSL builds ML-KEM by default since 5.9.1 and prefers hybrid ML-KEM key exchange in TLS 1.3.
+  ML-DSA certificates need a build option.
+last_verified: "2026-12-11"
+components:
+  - id: tls
+    name: TLS
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        since: "5.9.1"
+        since_date: "2026-04-08"
+        algorithms: [X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024]
+        conditions: >-
+          With the default `./configure` options. Builds configured with `user_settings.h` must
+          enable ML-KEM themselves.
+        notes: |
+          A default `./configure` build has no X25519, so it does not offer `X25519MLKEM768`. Add `--enable-curve25519` for compatibility with browsers.
+        history:
+          - version: "5.8.0"
+            note: "`X25519MLKEM768`, `SecP256r1MLKEM768` and `SecP384r1MLKEM1024` are available with `--enable-mlkem`."
+        sources:
+          - title: wolfSSL 5.9.1 ChangeLog
+            url: https://github.com/wolfSSL/wolfssl/blob/v5.9.1-stable/ChangeLog.md
+          - title: wolfSSL 5.9.1 configure.ac
+            url: https://github.com/wolfSSL/wolfssl/blob/v5.9.1-stable/configure.ac
+          - title: wolfSSL 5.9.1 src/tls.c (preferred groups)
+            url: https://github.com/wolfSSL/wolfssl/blob/v5.9.1-stable/src/tls.c
+          - title: wolfSSL 5.8.0 wolfssl/ssl.h (named groups)
+            url: https://github.com/wolfSSL/wolfssl/blob/v5.8.0-stable/wolfssl/ssl.h
+      - type: authentication
+        status: supported
+        default: false
+        since: "5.8.0"
+        since_date: "2025-04-24"
+        algorithms: [ML-DSA-44, ML-DSA-65, ML-DSA-87]
+        conditions: Needs a build with `--enable-mldsa`.
+        notes: |
+          Authentication is post-quantum only when the peer presents an ML-DSA certificate.
+        sources:
+          - title: wolfSSL 5.8.0 ChangeLog
+            url: https://github.com/wolfSSL/wolfssl/blob/v5.8.0-stable/ChangeLog.md
+          - title: wolfSSL 5.9.4 configure.ac
+            url: https://github.com/wolfSSL/wolfssl/blob/v5.9.4-stable/configure.ac
