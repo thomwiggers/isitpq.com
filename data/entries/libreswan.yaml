@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Libreswan
+kind: tool
+vendor: Libreswan project
+homepage: https://libreswan.org/
+depends_on: [nss]
+summary: >-
+  Libreswan supports ML-KEM key exchange in IKEv2 since 5.4, built with NSS 3.118.1 or
+  later. It is off by default: you must add ML-KEM to the `ike=` proposals on both peers.
+  Authentication uses classical certificates and keys.
+last_verified: "2026-12-11"
+components:
+  - id: ike
+    name: IKEv2 key exchange
+    description: The IKE daemon (pluto) negotiates the keys for the IKE session and the IPsec tunnels.
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        since: "5.4"
+        since_date: "2026-08-13"
+        algorithms: [ml_kem_768, ml_kem_1024]
+        conditions: >-
+          Only when both peers list ML-KEM in their `ike=` proposals, for example
+          `ike=aes128-sha2-dh31;addke1=ml_kem_768`, and Libreswan is built with NSS
+          3.118.1 or later.
+        notes: |
+          The default proposals contain no ML-KEM. Libreswan can use ML-KEM as an
+          additional key exchange after a classical one (RFC 9370), or on its own in the
+          first exchange.
+
+          Post-quantum pre-shared keys (`ppk=`, RFC 8784) have been available since 3.23.
+          Since 5.2 they also protect the first IKE session.
+        history:
+          - version: "3.23"
+            date: "2018-01-25"
+            note: Experimental post-quantum pre-shared keys (`ppk=`).
+          - version: "5.2"
+            date: "2025-02-26"
+            note: Post-quantum pre-shared keys in the IKE_INTERMEDIATE exchange.
+        sources:
+          - title: Libreswan CHANGES at v5.4
+            url: https://github.com/libreswan/libreswan/blob/v5.4/CHANGES
+          - title: Libreswan v5.4 default IKEv2 groups (lib/libswan/ike_info.c)
+            url: https://github.com/libreswan/libreswan/blob/v5.4/lib/libswan/ike_info.c#L157-L208
+          - title: Libreswan v5.4 ML-KEM build options (mk/config.mk)
+            url: https://github.com/libreswan/libreswan/blob/v5.4/mk/config.mk#L882-L901
+          - title: Libreswan v5.4 proposal syntax (configs/d.ipsec.conf/sect/proposals.txt)
+            url: https://github.com/libreswan/libreswan/blob/v5.4/configs/d.ipsec.conf/sect/proposals.txt
+  - id: auth
+    name: IKEv2 authentication
+    description: Peers authenticate with X.509 certificates, raw public keys or pre-shared keys.
+    aspects:
+      - type: authentication
+        status: none
+        algorithms: [RSA, ECDSA, EdDSA]
+        notes: Libreswan 5.4 offers no post-quantum signatures.
+        sources:
+          - title: Libreswan v5.4 public key types (lib/libswan/pubkey)
+            url: https://github.com/libreswan/libreswan/tree/v5.4/lib/libswan/pubkey
+          - title: Libreswan CHANGES at v5.4
+            url: https://github.com/libreswan/libreswan/blob/v5.4/CHANGES
