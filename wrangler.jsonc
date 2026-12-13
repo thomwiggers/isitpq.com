@@ -19,8 +19,17 @@
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page",
   },
-  // Required for Worker Previews; the static site needs no preview-specific settings.
-  "previews": {},
+  // Worker Previews do not inherit bindings: the check needs its own rate limits there.
+  "previews": {
+    "ratelimits": [
+      { "name": "CHECK_IP_LIMIT", "namespace_id": "2001", "simple": { "limit": 5, "period": 60 } },
+      {
+        "name": "CHECK_GLOBAL_LIMIT",
+        "namespace_id": "2002",
+        "simple": { "limit": 60, "period": 60 },
+      },
+    ],
+  },
   // Website check limits. Periods can only be 10 or 60 seconds. Counts are per
   // Cloudflare location.
   "ratelimits": [
