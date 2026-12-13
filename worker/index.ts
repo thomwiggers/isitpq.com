@@ -8,9 +8,9 @@ import { probe, type ProbeResult } from "../src/check/probe.ts";
 interface Env {
   ASSETS: Fetcher;
   /** Per visitor IP. */
-  CHECK_IP_LIMIT: RateLimit;
+  CHECK_IP_LIMIT?: RateLimit;
   /** All probes together, per Cloudflare location. Caps what we send to the internet. */
-  CHECK_GLOBAL_LIMIT: RateLimit;
+  CHECK_GLOBAL_LIMIT?: RateLimit;
   TURNSTILE_SECRET_KEY?: string;
 }
 
@@ -28,7 +28,15 @@ const TIMEOUT_MS = 3000;
 export default {
   async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(req.url);
-    if (url.pathname === "/api/check") return check(req, env, ctx);
+    if (url.pathname === "/api/check") {
+      try {
+        return await check(req, env, ctx);
+      } catch (e) {
+        // Prototype: show the error so previews can be debugged without log access.
+        console.error(e);
+        return fail(500, `Internal error: ${e instanceof Error ? e.message : String(e)}`);
+      }
+    }
     return env.ASSETS.fetch(req);
   },
 } satisfies ExportedHandler<Env>;
@@ -52,6 +60,9 @@ async function check(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
   const host = typeof body.host === "string" ? normalizeHost(body.host) : undefined;
   if (!host) return fail(400, "Enter a public hostname, like example.com.");
 
+  // Fail closed if a binding is missing, e.g. in an environment without rate limiting.
+  if (!env.CHECK_IP_LIMIT || !env.CHECK_GLOBAL_LIMIT)
+    return fail(503, "The check is not configured (rate limiting).");
   const ip = req.headers.get("cf-connecting-ip") ?? "unknown";
   if (!(await env.CHECK_IP_LIMIT.limit({ key: ip })).success)
     return fail(429, "Too many checks. Try again in a minute.");
