@@ -3,7 +3,7 @@ import Base from "../layouts/Base.astro";
 
 // Cloudflare's always-pass test key, for local development. Production builds set
 // PUBLIC_TURNSTILE_SITE_KEY.
-const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? "1x00000000000000000000AA";
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || "1x00000000000000000000AA";
 ---
 
 <Base

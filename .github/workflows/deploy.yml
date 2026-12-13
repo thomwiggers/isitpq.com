@@ -8,7 +8,8 @@
 #     pr-<number>.preview.isitpq.com, deleted when the pull request closes.
 #     Pull requests from forks get no secrets and no preview; ci.yml still checks them.
 #
-# Needs repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
+# Needs repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID, and for the
+# website check the repository variable TURNSTILE_SITE_KEY.
 name: Deploy
 
 on:
@@ -74,6 +75,10 @@ jobs:
         if: steps.config.outputs.ready == 'true' && steps.node-modules.outputs.cache-hit != 'true'
       - run: npm run build
         if: steps.config.outputs.ready == 'true'
+        env:
+          # Public Turnstile site key for the website check (a repository variable).
+          # Unset, the page uses Cloudflare's always-pass test key.
+          PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
 
       - name: Deploy production
         if: steps.config.outputs.ready == 'true' && github.event_name != 'pull_request'
