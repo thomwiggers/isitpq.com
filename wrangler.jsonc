@@ -1,4 +1,5 @@
-// The site is a Cloudflare Worker that serves the static build in dist/.
+// The site is a Cloudflare Worker that serves the static build in dist/. worker/index.ts
+// handles /api/check (the website check) and passes everything else to the assets.
 // .github/workflows/deploy.yml builds the site and deploys it with this file.
 //
 // Custom domains (isitpq.com, and preview.isitpq.com for previews) are set in the
@@ -8,12 +9,29 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "isitpq-com",
   "compatibility_date": "2026-12-01",
+  "main": "./worker/index.ts",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
+    // Only the check runs the Worker; static pages are served without an invocation.
+    "run_worker_first": ["/api/check"],
     // /github.com redirects to /github.com/, as on the old static hosting.
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page",
   },
   // Required for Worker Previews; the static site needs no preview-specific settings.
   "previews": {},
+  // Website check limits. Periods can only be 10 or 60 seconds. Counts are per
+  // Cloudflare location.
+  "ratelimits": [
+    { "name": "CHECK_IP_LIMIT", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } },
+    {
+      "name": "CHECK_GLOBAL_LIMIT",
+      "namespace_id": "1002",
+      "simple": { "limit": 300, "period": 60 },
+    },
+  ],
+  // Secret, set with `wrangler secret put TURNSTILE_SECRET_KEY`: TURNSTILE_SECRET_KEY.
+  // Without it the check refuses to probe. For local dev, put Cloudflare's always-pass
+  // test secret in .dev.vars.
 }

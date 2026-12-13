@@ -1,0 +1,180 @@
+---
+import Base from "../layouts/Base.astro";
+
+// Cloudflare's always-pass test key, for local development. Production builds set
+// PUBLIC_TURNSTILE_SITE_KEY.
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? "1x00000000000000000000AA";
+---
+
+<Base
+  title="Check a website · Is it post-quantum?"
+  description="Check whether a website uses post-quantum key exchange."
+>
+  <script
+    slot="head"
+    src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
+    async
+    defer
+  ></script>
+  <section class="hero">
+    <h1>Check a website</h1>
+    <p>
+      Does a website protect its traffic against harvest-now-decrypt-later? We connect to it once,
+      offer the post-quantum key exchange <code>X25519MLKEM768</code>, and see what the server
+      picks. This checks <strong>confidentiality</strong> only, not certificates.
+    </p>
+    <form id="check-form" class="check-form">
+      <label class="search">
+        <span class="visually-hidden">Website</span>
+        <input
+          id="check-host"
+          name="host"
+          type="text"
+          inputmode="url"
+          placeholder="example.com"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          required
+        />
+      </label>
+      <div id="turnstile" data-sitekey={siteKey}></div>
+      <button class="button button-primary" type="submit">
+        Check
+      </button>
+    </form>
+    <div id="check-result" class="check-result" aria-live="polite"></div>
+  </section>
+</Base>
+
+<script>
+  type Result = {
+    host: string;
+    verdict: "pq" | "cloudflare" | "classical" | "tls12" | "alert" | "no_answer";
+    group?: string;
+    hrr?: boolean;
+    alert?: string;
+    detail?: string;
+    checked_at: string;
+    cached?: boolean;
+    error?: string;
+  };
+  declare const turnstile: {
+    render(el: HTMLElement, opts: Record<string, unknown>): string;
+    getResponse(id: string): string | undefined;
+    reset(id: string): void;
+  };
+
+  const form = document.getElementById("check-form") as HTMLFormElement;
+  const input = document.getElementById("check-host") as HTMLInputElement;
+  const out = document.getElementById("check-result") as HTMLDivElement;
+  const box = document.getElementById("turnstile") as HTMLDivElement;
+  let widget: string | undefined;
+
+  const renderWidget = () => {
+    if (widget === undefined && typeof turnstile !== "undefined")
+      widget = turnstile.render(box, { sitekey: box.dataset.sitekey, size: "flexible" });
+  };
+  window.addEventListener("load", renderWidget);
+
+  const show = (cls: string, title: string, text: string) => {
+    out.className = `check-result verdict-${cls}`;
+    out.replaceChildren();
+    const h = document.createElement("h2");
+    h.textContent = title;
+    const p = document.createElement("p");
+    p.textContent = text;
+    out.append(h, p);
+  };
+
+  const explain = (r: Result) => {
+    const when = r.cached ? ` Checked ${r.checked_at.slice(0, 10)}.` : "";
+    switch (r.verdict) {
+      case "pq":
+        return show(
+          "yes",
+          `Yes: ${r.host} uses post-quantum key exchange`,
+          `The server chose ${r.group}${r.hrr ? " after asking us to retry with it" : ""}.${when}`,
+        );
+      case "cloudflare":
+        return show(
+          "yes",
+          `Yes, probably: ${r.host} runs on Cloudflare`,
+          `Cloudflare offers X25519MLKEM768 to every site it serves over TLS 1.3. We cannot connect to Cloudflare addresses to confirm it for this site.`,
+        );
+      case "classical":
+        return show(
+          "no",
+          `No: ${r.host} uses classical key exchange`,
+          `The server supports TLS 1.3 but asked for ${r.group} instead.${when}`,
+        );
+      case "tls12":
+        return show(
+          "no",
+          `No: ${r.host} only supports TLS 1.2`,
+          `Post-quantum key exchange needs TLS 1.3.${when}`,
+        );
+      case "alert":
+        return show(
+          "unknown",
+          `${r.host} refused the connection`,
+          `The server answered with the TLS alert ${r.alert}. A server without post-quantum support should ask us to retry with a classical key exchange instead.${when}`,
+        );
+      case "no_answer":
+        return show(
+          "unknown",
+          `No answer from ${r.host}`,
+          `The connection failed (${r.detail}). Post-quantum key exchange makes the first message larger. Some firewalls and load balancers drop it.${when}`,
+        );
+    }
+  };
+
+  form.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    renderWidget();
+    const token = widget !== undefined ? turnstile.getResponse(widget) : undefined;
+    show("unknown", `Checking ${input.value.trim()}…`, "");
+    try {
+      const res = await fetch("/api/check", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ host: input.value, token }),
+      });
+      const r = (await res.json()) as Result;
+      if (r.error) show("unknown", "Could not check", r.error);
+      else explain(r);
+    } catch {
+      show("unknown", "Could not check", "The request failed. Try again.");
+    } finally {
+      if (widget !== undefined) turnstile.reset(widget);
+    }
+  });
+</script>
+
+<style>
+  .check-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+  }
+  .check-form .search {
+    flex: 1 1 16rem;
+  }
+  .check-result:empty {
+    display: none;
+  }
+  .check-result {
+    margin-top: 1.5rem;
+    padding: 1rem 1.25rem;
+    border-left: 4px solid currentColor;
+  }
+  .check-result h2 {
+    margin: 0 0 0.25rem;
+    font-size: 1.15rem;
+  }
+  .check-result p {
+    margin: 0;
+    color: var(--fg, inherit);
+  }
+</style>

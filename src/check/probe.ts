@@ -41,7 +41,7 @@ export async function probe(sock: Duplex, host: string, timeoutMs = 3000): Promi
   try {
     return await Promise.race([exchange(sock, host), timeout]);
   } finally {
-    clearTimeout(timer);
+    if (timer !== undefined) clearTimeout(timer);
     try {
       await sock.close();
     } catch {
