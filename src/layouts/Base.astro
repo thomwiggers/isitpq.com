@@ -30,7 +30,9 @@ const buildDate = new Date().toISOString().slice(0, 10);
     <Marks />
     <header class="site-header">
       <a class="brand" href="/">
-        <svg class="brand-mark" aria-hidden="true"><use href="#m-partial"></use></svg>
+        <svg class="brand-mark" aria-hidden="true">
+          <use href="#m-partial"></use>
+        </svg>
         isitpq<span>.com</span>
       </a>
       <nav>
@@ -42,7 +44,9 @@ const buildDate = new Date().toISOString().slice(0, 10);
       <slot />
     </main>
     <footer class="site-footer">
-      <a class="brand" href="/">isitpq<span>.com</span></a>
+      <a class="brand" href="/">
+        isitpq<span>.com</span>
+      </a>
       <p class="ai-notice">
         To rapidly cover many products, we use AI. Things may slip through review. Please{" "}
         <a href={`${REPO_URL}/issues/new`}>set us straight</a> if you spot mistakes!

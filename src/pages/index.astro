@@ -34,25 +34,90 @@ const entries = all.map((e) => ({
     .join(" ")
     .toLowerCase(),
 }));
+
+// Answer counts per aspect, for the overview chart. Stubs, overviews and N/A are left out.
+const ORDER = ["yes", "opt-in", "partial", "planned", "no", "unknown"];
+const LABELS: Record<string, string> = {
+  yes: "Yes",
+  "opt-in": "Opt-in",
+  partial: "Partial",
+  planned: "Planned",
+  no: "No",
+  unknown: "Unknown",
+};
+const researched = entries.filter((e) => !e.stub && !e.overview);
+const tally = (t: AspectType) => {
+  const keys = researched.map((e) => e.summary.get(t)?.key).filter((k) => k && k !== "n-a");
+  return {
+    type: t,
+    total: keys.length,
+    parts: ORDER.map((k) => ({
+      key: k,
+      label: LABELS[k],
+      n: keys.filter((x) => x === k).length,
+    })).filter((p) => p.n > 0),
+  };
+};
+const chart = [tally("confidentiality"), tally("authentication")];
+const yesOf = (i: number) => chart[i].parts.find((p) => p.key === "yes")?.n ?? 0;
 ---
 
 <Base>
   <section class="hero">
-    <h1>Is it post-quantum?</h1>
-    <p>
-      Which products, libraries and services protect you against quantum attackers, and since which
-      version. Each entry separates <strong>confidentiality</strong> (key exchange and encryption,
-      which protect today's data against harvest-now-decrypt-later) from{" "}
-      <strong>authentication</strong> (certificates, keys and signatures).
-    </p>
-    <p class="hero-actions">
-      <a class="button button-primary" href={newEntryUrl()}>
-        <span aria-hidden="true">＋</span> Add a product
-      </a>
-      <span class="muted">
-        Community-maintained. Every entry is a YAML file you can edit on GitHub.
-      </span>
-    </p>
+    <div class="hero-text">
+      <h1>
+        Is it <span class="nowrap">post-quantum?</span>
+      </h1>
+      <p>
+        Which products, libraries and services protect you against quantum attackers, and since
+        which version. Each entry separates <strong>confidentiality</strong> (key exchange and
+        encryption, which protect today's data against harvest-now-decrypt-later) from{" "}
+        <strong>authentication</strong> (certificates, keys and signatures).
+      </p>
+      <p class="hero-actions">
+        <a class="button button-primary" href={newEntryUrl()}>
+          <span aria-hidden="true">＋</span> Add a product
+        </a>
+        <span class="muted">
+          Community-maintained. Every entry is a YAML file you can edit on GitHub.
+        </span>
+      </p>
+    </div>
+    <figure class="overview">
+      <figcaption>
+        Post-quantum by default: {yesOf(0)} of {chart[0].total} for confidentiality, {yesOf(1)} of{" "}
+        {chart[1].total} for authentication.
+      </figcaption>
+      {chart.map((c) => (
+        <div class="overview-row">
+          <p class="overview-name">
+            {c.type === "confidentiality" ? "Confidentiality" : "Authentication"}
+            <span class="muted"> · {c.total} entries</span>
+          </p>
+          <div
+            class="bar"
+            role="img"
+            aria-label={c.parts.map((p) => `${p.label}: ${p.n}`).join(", ")}
+          >
+            {c.parts.map((p) => (
+              <span class={`seg seg-${p.key}`} style={`flex-grow:${p.n}`} />
+            ))}
+          </div>
+          <ul class="bar-key" aria-hidden="true">
+            {c.parts.map((p) => (
+              <li class={`badge badge-${p.key}`}>
+                <svg class="mark">
+                  <use href={`#m-${p.key}`} />
+                </svg>
+                {p.label} <b>{p.n}</b>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </figure>
+  </section>
+  <section class="listing">
     <label class="search">
       <span class="visually-hidden">Filter entries</span>
       <input
@@ -62,60 +127,60 @@ const entries = all.map((e) => ({
         autocomplete="off"
       />
     </label>
+    <table class="registry" id="registry">
+      <thead>
+        <tr>
+          <th scope="col">Name</th>
+          <th scope="col">Kind</th>
+          <th scope="col">Confidentiality</th>
+          <th scope="col">Authentication</th>
+          <th scope="col">Verified</th>
+        </tr>
+      </thead>
+      <tbody>
+        {entries.map((e) => {
+          const kx = e.summary.get("confidentiality");
+          const auth = e.summary.get("authentication");
+          return (
+            <tr data-search={e.search} data-kind={e.data.kind}>
+              <th scope="row">
+                <a href={`/${e.slug}/`}>{e.display}</a>
+                {isEndOfLife(e.data) && <span class="eol-tag">End of life</span>}
+              </th>
+              <td>{e.data.kind}</td>
+              {e.overview ? (
+                <td colspan="2">
+                  <a href={`/${e.slug}/`}>Depends on which one you use: see the list</a>
+                </td>
+              ) : e.stub ? (
+                <td colspan="2">
+                  <a class="wanted" href={`/${e.slug}/`}>
+                    Not researched yet: add what you know
+                  </a>
+                </td>
+              ) : (
+                <>
+                  <td>
+                    {kx ? <Badge answer={kx} /> : <span class="muted">–</span>}
+                    {kx && e.since.confidentiality && (
+                      <span class="since"> {e.since.confidentiality}+</span>
+                    )}
+                  </td>
+                  <td>
+                    {auth ? <Badge answer={auth} /> : <span class="muted">–</span>}
+                    {auth && e.since.authentication && (
+                      <span class="since"> {e.since.authentication}+</span>
+                    )}
+                  </td>
+                </>
+              )}
+              <td class="muted">{e.data.last_verified ?? "–"}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
   </section>
-  <table class="registry" id="registry">
-    <thead>
-      <tr>
-        <th scope="col">Name</th>
-        <th scope="col">Kind</th>
-        <th scope="col">Confidentiality</th>
-        <th scope="col">Authentication</th>
-        <th scope="col">Verified</th>
-      </tr>
-    </thead>
-    <tbody>
-      {entries.map((e) => {
-        const kx = e.summary.get("confidentiality");
-        const auth = e.summary.get("authentication");
-        return (
-          <tr data-search={e.search}>
-            <th scope="row">
-              <a href={`/${e.slug}/`}>{e.display}</a>
-              {isEndOfLife(e.data) && <span class="eol-tag">End of life</span>}
-            </th>
-            <td>{e.data.kind}</td>
-            {e.overview ? (
-              <td colspan="2">
-                <a href={`/${e.slug}/`}>Depends on which one you use: see the list</a>
-              </td>
-            ) : e.stub ? (
-              <td colspan="2">
-                <a class="wanted" href={`/${e.slug}/`}>
-                  Not researched yet: add what you know
-                </a>
-              </td>
-            ) : (
-              <>
-                <td>
-                  {kx ? <Badge answer={kx} /> : <span class="muted">–</span>}
-                  {kx && e.since.confidentiality && (
-                    <span class="since"> {e.since.confidentiality}+</span>
-                  )}
-                </td>
-                <td>
-                  {auth ? <Badge answer={auth} /> : <span class="muted">–</span>}
-                  {auth && e.since.authentication && (
-                    <span class="since"> {e.since.authentication}+</span>
-                  )}
-                </td>
-              </>
-            )}
-            <td class="muted">{e.data.last_verified ?? "–"}</td>
-          </tr>
-        );
-      })}
-    </tbody>
-  </table>
   <p id="no-results" class="muted" hidden>
     No entries match.{" "}
     <a id="add-missing" href={newEntryUrl()}>

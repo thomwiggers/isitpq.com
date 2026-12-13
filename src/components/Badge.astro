@@ -10,7 +10,9 @@ const { answer, detail } = Astro.props;
 ---
 
 <span class={`badge badge-${answer.key}`}>
-  <svg class="mark" aria-hidden="true"><use href={`#m-${answer.key}`}></use></svg>
+  <svg class="mark" aria-hidden="true">
+    <use href={`#m-${answer.key}`}></use>
+  </svg>
   {answer.label}
   {detail && <span class="badge-detail">{` · ${detail}`}</span>}
 </span>
