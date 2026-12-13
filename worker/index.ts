@@ -73,7 +73,8 @@ async function check(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
   const hit = await cache.match(cacheKey);
   if (hit) return json({ ...(await hit.json<CheckResponse>()), cached: true });
 
-  if (!env.TURNSTILE_SECRET_KEY) return fail(503, "The check is not configured (TURNSTILE_SECRET_KEY is not set).");
+  if (!env.TURNSTILE_SECRET_KEY)
+    return fail(503, "The check is not configured (TURNSTILE_SECRET_KEY is not set).");
   if (
     typeof body.token !== "string" ||
     !(await turnstile(env.TURNSTILE_SECRET_KEY, body.token, ip))
