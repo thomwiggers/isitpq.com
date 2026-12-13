@@ -35,31 +35,15 @@ const entries = all.map((e) => ({
     .toLowerCase(),
 }));
 
-// Answer counts per aspect, for the overview chart. Stubs, overviews and N/A are left out.
-const ORDER = ["yes", "opt-in", "partial", "planned", "no", "unknown"];
-const LABELS: Record<string, string> = {
-  yes: "Yes",
-  "opt-in": "Opt-in",
-  partial: "Partial",
-  planned: "Planned",
-  no: "No",
-  unknown: "Unknown",
-};
-const researched = entries.filter((e) => !e.stub && !e.overview);
-const tally = (t: AspectType) => {
-  const keys = researched.map((e) => e.summary.get(t)?.key).filter((k) => k && k !== "n-a");
-  return {
-    type: t,
-    total: keys.length,
-    parts: ORDER.map((k) => ({
-      key: k,
-      label: LABELS[k],
-      n: keys.filter((x) => x === k).length,
-    })).filter((p) => p.n > 0),
-  };
-};
-const chart = [tally("confidentiality"), tally("authentication")];
-const yesOf = (i: number) => chart[i].parts.find((p) => p.key === "yes")?.n ?? 0;
+// What each answer means, shown as a key next to the intro.
+const KEY = [
+  ["yes", "Yes", "Post-quantum, on by default."],
+  ["opt-in", "Opt-in", "Post-quantum is available, but you have to turn it on."],
+  ["partial", "Partial", "Some parts, versions or setups are post-quantum. Others are not."],
+  ["planned", "Planned", "Announced, but not released yet."],
+  ["no", "No", "No post-quantum support."],
+  ["unknown", "Unknown", "Not researched yet, or no source confirms it."],
+];
 ---
 
 <Base>
@@ -83,39 +67,25 @@ const yesOf = (i: number) => chart[i].parts.find((p) => p.key === "yes")?.n ?? 0
         </span>
       </p>
     </div>
-    <figure class="overview">
-      <figcaption>
-        Post-quantum by default: {yesOf(0)} of {chart[0].total} for confidentiality, {yesOf(1)} of{" "}
-        {chart[1].total} for authentication.
-      </figcaption>
-      {chart.map((c) => (
-        <div class="overview-row">
-          <p class="overview-name">
-            {c.type === "confidentiality" ? "Confidentiality" : "Authentication"}
-            <span class="muted"> · {c.total} entries</span>
-          </p>
-          <div
-            class="bar"
-            role="img"
-            aria-label={c.parts.map((p) => `${p.label}: ${p.n}`).join(", ")}
-          >
-            {c.parts.map((p) => (
-              <span class={`seg seg-${p.key}`} style={`flex-grow:${p.n}`} />
-            ))}
+    <section class="key" aria-labelledby="key-title">
+      <h2 id="key-title">How to read the answers</h2>
+      <dl>
+        {KEY.map(([k, label, text]) => (
+          <div class={`badge-${k}`}>
+            <dt class={`badge badge-${k}`}>
+              <svg class="mark" aria-hidden="true">
+                <use href={`#m-${k}`} />
+              </svg>
+              {label}
+            </dt>
+            <dd>{text}</dd>
           </div>
-          <ul class="bar-key" aria-hidden="true">
-            {c.parts.map((p) => (
-              <li class={`badge badge-${p.key}`}>
-                <svg class="mark">
-                  <use href={`#m-${p.key}`} />
-                </svg>
-                {p.label} <b>{p.n}</b>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </figure>
+        ))}
+      </dl>
+      <p class="muted">
+        Each entry answers this twice: for confidentiality and for authentication.
+      </p>
+    </section>
   </section>
   <section class="listing">
     <label class="search">
