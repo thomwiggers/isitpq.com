@@ -1,5 +1,7 @@
 ---
+import "@fontsource-variable/figtree";
 import "../styles/global.css";
+import Marks from "../components/Marks.astro";
 import { REPO_URL } from "../site.ts";
 
 interface Props {
@@ -25,9 +27,11 @@ const buildDate = new Date().toISOString().slice(0, 10);
     <slot name="head" />
   </head>
   <body>
+    <Marks />
     <header class="site-header">
       <a class="brand" href="/">
-        is<span>it</span>pq<span>.com</span>
+        <svg class="brand-mark" aria-hidden="true"><use href="#m-partial"></use></svg>
+        isitpq<span>.com</span>
       </a>
       <nav>
         <a href="/">All entries</a>
@@ -38,6 +42,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
       <slot />
     </main>
     <footer class="site-footer">
+      <a class="brand" href="/">isitpq<span>.com</span></a>
       <p class="ai-notice">
         To rapidly cover many products, we use AI. Things may slip through review. Please{" "}
         <a href={`${REPO_URL}/issues/new`}>set us straight</a> if you spot mistakes!
