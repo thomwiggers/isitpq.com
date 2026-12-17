@@ -1,0 +1,85 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: AWS-LC
+kind: library
+vendor: Amazon Web Services
+homepage: https://github.com/aws/aws-lc
+summary: >-
+  AWS-LC offers hybrid ML-KEM key exchange in TLS by default and accepts ML-DSA certificates.
+last_verified: "2026-12-11"
+components:
+  - id: tls
+    name: TLS (libssl)
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        since: "1.68.0"
+        since_date: "2026-02-20"
+        algorithms: [X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024]
+        conditions: >-
+          Since 5.11.0, AWS-LC follows the system crypto policy where one exists. A policy that lists
+          its own post-quantum groups, removes them, or sets `AWSLC.PostQuantum = off` replaces the
+          defaults.
+        notes: |
+          Pure `MLKEM512`, `MLKEM768` and `MLKEM1024` are available but not enabled by default.
+        history:
+          - version: "1.35.1"
+            note: "`X25519MLKEM768` and `SecP256r1MLKEM768` are available but not enabled by default."
+          - version: "1.50.0"
+            note: "`SecP384r1MLKEM1024` is available but not enabled by default."
+          - version: "1.61.0"
+            note: Pure ML-KEM groups are available but not enabled by default.
+        sources:
+          - title: "AWS-LC #2531: Enable Hybrid PQ KeyShares by default"
+            url: https://github.com/aws/aws-lc/pull/2531
+          - title: AWS-LC v1.68.0, ssl/extensions.cc (default groups)
+            url: https://github.com/aws/aws-lc/blob/v1.68.0/ssl/extensions.cc
+          - title: "AWS-LC #1849: Add MLKEM768 Hybrid Groups to libssl"
+            url: https://github.com/aws/aws-lc/pull/1849
+          - title: "AWS-LC #2327: Add SecP384r1MLKEM1024"
+            url: https://github.com/aws/aws-lc/pull/2327
+          - title: "AWS-LC #2589: Add standalone MLKEM supported groups"
+            url: https://github.com/aws/aws-lc/pull/2589
+          - title: "AWS-LC #3504: Seed groups and signature algorithms from the system crypto policy"
+            url: https://github.com/aws/aws-lc/pull/3504
+      - type: authentication
+        status: supported
+        default: false
+        since: "5.0.0"
+        since_date: "2026-05-28"
+        algorithms: [ML-DSA-44, ML-DSA-65, ML-DSA-87]
+        notes: |
+          AWS-LC accepts ML-DSA signatures in TLS 1.3 by default. Authentication is post-quantum only when the peer presents an ML-DSA certificate.
+        sources:
+          - title: "AWS-LC #3251: ML-DSA support as a TLS 1.3 signature scheme"
+            url: https://github.com/aws/aws-lc/pull/3251
+  - id: libcrypto
+    name: Cryptographic primitives (libcrypto)
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        since: "1.35.0"
+        since_date: "2024-09-17"
+        algorithms: [ML-KEM-512, ML-KEM-768, ML-KEM-1024]
+        sources:
+          - title: AWS-LC v1.35.0, crypto/fipsmodule/kem/kem.c
+            url: https://github.com/aws/aws-lc/blob/v1.35.0/crypto/fipsmodule/kem/kem.c
+      - type: authentication
+        status: supported
+        default: false
+        since: "1.40.0"
+        since_date: "2024-11-27"
+        algorithms: [ML-DSA-44, ML-DSA-65, ML-DSA-87]
+        history:
+          - version: "1.40.0"
+            note: Adds `ML-DSA-65`.
+          - version: "1.41.0"
+            note: Adds `ML-DSA-44` and `ML-DSA-87`.
+        sources:
+          - title: AWS-LC v1.41.0, crypto/dilithium/ml_dsa.c
+            url: https://github.com/aws/aws-lc/blob/v1.41.0/crypto/dilithium/ml_dsa.c
+          - title: AWS-LC v1.40.0, crypto/dilithium/ml_dsa.c
+            url: https://github.com/aws/aws-lc/blob/v1.40.0/crypto/dilithium/ml_dsa.c
