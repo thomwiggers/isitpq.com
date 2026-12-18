@@ -10,10 +10,10 @@
     "build": "astro build",
     "preview": "astro preview",
     "validate": "node scripts/validate.ts",
-    "check": "astro check",
+    "check": "astro check && tsc -p worker",
     "test": "vitest run",
-    "format": "prettier --write src tests scripts schemas astro.config.mjs package.json tsconfig.json .prettierrc.json *.md",
-    "lint": "prettier --check src tests scripts schemas astro.config.mjs package.json tsconfig.json .prettierrc.json *.md",
+    "format": "prettier --write src worker tests scripts schemas astro.config.mjs package.json tsconfig.json .prettierrc.json *.md",
+    "lint": "prettier --check src worker tests scripts schemas astro.config.mjs package.json tsconfig.json .prettierrc.json *.md",
     "pr-report": "node scripts/pr-report.ts"
   },
   "dependencies": {
@@ -27,6 +27,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@cloudflare/workers-types": "^5.20261210.1",
     "@types/markdown-it": "^14.2.0",
     "prettier": "^3.10.2",
     "prettier-plugin-astro": "^1.1.2",
