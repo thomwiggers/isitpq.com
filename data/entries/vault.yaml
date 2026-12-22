@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: HashiCorp Vault
+kind: tool
+vendor: HashiCorp
+homepage: https://www.hashicorp.com/products/vault
+aliases: [hashicorp-vault]
+depends_on: [golang]
+summary: >-
+  Vault uses hybrid post-quantum key exchange for connections by default. Only Vault Enterprise can
+  sign with post-quantum keys. See also [OpenBao](/openbao/), its open-source fork.
+last_verified: "2026-12-22"
+components:
+  - id: transit
+    name: Signing and encryption as a service (transit)
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [AES-256-GCM]
+        notes: The default key type is symmetric. RSA keys are classical.
+        sources:
+          - title: "Vault docs: Transit secrets engine, key types"
+            url: https://developer.hashicorp.com/vault/docs/secrets/transit#key-types
+      - type: authentication
+        status: supported
+        default: false
+        algorithms: [ML-DSA, SLH-DSA]
+        conditions: Only in Vault Enterprise, for keys you create with one of these types.
+        sources:
+          - title: "Vault docs: Transit secrets engine, key types"
+            url: https://developer.hashicorp.com/vault/docs/secrets/transit#key-types
+  - id: tls
+    name: Connections to Vault (TLS)
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        via: { entry: golang, version: "1.27" }
+        conditions: Only over TLS 1.3, when the client supports it.
+        sources:
+          - title: "Vault 2.2.3 source: TLS listener settings"
+            url: https://github.com/hashicorp/vault/blob/v2.2.3/internalshared/listenerutil/listener.go#L108-L136
+          - title: Go 1.24 release notes
+            url: https://go.dev/doc/go1.24
+      - type: authentication
+        status: unknown

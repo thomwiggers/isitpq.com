@@ -1,0 +1,70 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: OpenBao
+kind: tool
+vendor: OpenSSF
+homepage: https://openbao.org/
+depends_on: [golang]
+summary: >-
+  OpenBao uses hybrid post-quantum key exchange for connections by default. Version 2.7 can also sign
+  with post-quantum keys and issue ML-DSA certificates.
+last_verified: "2026-12-22"
+components:
+  - id: tls
+    name: Connections to OpenBao (TLS)
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024]
+        via: { entry: golang, version: "1.27" }
+        conditions: Only over TLS 1.3, when the client supports it.
+        notes: |
+          To refuse classical key exchange, list only post-quantum algorithms in
+          `tls_key_exchange_preferences` on the listener. This needs OpenBao 2.7.
+        sources:
+          - title: "OpenBao 2.7.0 source: TLS listener settings"
+            url: https://github.com/openbao/openbao/blob/v2.7.0/internal/helper/listenerutil/listener.go#L108-L126
+          - title: Go 1.24 release notes
+            url: https://go.dev/doc/go1.24
+          - title: OpenBao 2.7.0 release notes
+            url: https://openbao.org/community/release-notes/2-7-0/
+          - title: "OpenBao docs: TCP listener"
+            url: https://openbao.org/docs/configuration/listener/tcp/
+      - type: authentication
+        status: supported
+        default: false
+        since: "2.7.0"
+        algorithms: [ML-DSA]
+        conditions: Only with an ML-DSA certificate on the listener.
+        notes: |
+          Clients must refuse classical certificates. Otherwise they can be fooled with a forged one.
+        sources:
+          - title: OpenBao 2.7.0 release notes
+            url: https://openbao.org/community/release-notes/2-7-0/
+  - id: transit
+    name: Signing as a service (transit)
+    aspects:
+      - type: authentication
+        status: supported
+        default: false
+        since: "2.7.0"
+        algorithms: [ML-DSA]
+        conditions: Only for keys you create with this type.
+        sources:
+          - title: OpenBao 2.7.0 release notes
+            url: https://openbao.org/community/release-notes/2-7-0/
+  - id: pki
+    name: Certificate authority (PKI)
+    aspects:
+      - type: authentication
+        status: supported
+        default: false
+        since: "2.7.0"
+        algorithms: [ML-DSA]
+        conditions: Only for certificates and authorities you create with ML-DSA keys.
+        notes: Certificate status checks (OCSP) do not work with ML-DSA issuers.
+        sources:
+          - title: OpenBao 2.7.0 release notes
+            url: https://openbao.org/community/release-notes/2-7-0/
