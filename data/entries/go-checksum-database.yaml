@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Go checksum database
+kind: service
+vendor: Google
+homepage: https://sum.golang.org/
+aliases: [sum.golang.org]
+summary: >-
+  The Go checksum database signs its log with Ed25519. That signature is not post-quantum. TLS for
+  the database and the module mirror is not confirmed.
+last_verified: "2026-12-22"
+components:
+  - id: log
+    name: Signed checksum log
+    description: The log of module checksums that the go command checks.
+    primary: true
+    aspects:
+      - type: authentication
+        status: none
+        algorithms: [Ed25519]
+        notes: The `go` command checks this signature before it trusts a new module checksum.
+        sources:
+          - title: "Go package docs: golang.org/x/mod/sumdb/note"
+            url: https://pkg.go.dev/golang.org/x/mod/sumdb/note
+          - title: "Go Modules Reference: checksum database"
+            url: https://go.dev/ref/mod#checksum-database
+  - id: tls
+    name: Connections to sum.golang.org and proxy.golang.org (TLS)
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
