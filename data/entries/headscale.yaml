@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Headscale
+kind: application
+homepage: https://headscale.net/
+depends_on: [tailscale, golang]
+summary: >-
+  Traffic between devices uses Tailscale's hybrid post-quantum handshake if they run Tailscale
+  v1.106 or later. Run Headscale 0.29.8 or later, because older servers break connections between
+  new and old Tailscale versions.
+last_verified: "2026-12-22"
+components:
+  - id: devices
+    name: Device-to-device traffic
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        conditions: Only when both devices run Tailscale v1.106 or later.
+        sources:
+          - title: Headscale changelog, 0.29.8
+            url: https://github.com/juanfont/headscale/blob/v0.29.8/CHANGELOG.md
+          - title: "Tailscale docs: Post-quantum cryptography"
+            url: https://tailscale.com/docs/concepts/post-quantum-cryptography
+      - type: authentication
+        status: none
+        algorithms: [X25519]
+        sources:
+          - title: WireGuard whitepaper, revision e2da747
+            url: https://www.wireguard.com/papers/wireguard.pdf
+  - id: control
+    name: Connections to the Headscale server (TLS)
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        via: { entry: golang, version: "1.27" }
+        conditions: >-
+          Only when Headscale serves HTTPS itself. Behind a reverse proxy, the proxy decides.
+        sources:
+          - title: "Headscale 0.29.9 source: TLS configuration"
+            url: https://github.com/juanfont/headscale/blob/v0.29.9/hscontrol/app.go
+          - title: Headscale 0.29.9 go.mod
+            url: https://github.com/juanfont/headscale/blob/v0.29.9/go.mod
+          - title: Go 1.24 release notes
+            url: https://go.dev/doc/go1.24
+      - type: authentication
+        status: unknown
