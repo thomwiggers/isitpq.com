@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Microsoft Azure
+kind: cloud-service
+vendor: Microsoft
+homepage: https://azure.microsoft.com/
+summary: >-
+  Azure Front Door uses hybrid post-quantum key exchange with visitors by default. App Service and
+  Functions are getting it region by region.
+last_verified: "2026-12-22"
+components:
+  - id: front-door
+    name: Front Door Standard and Premium (visitors)
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [SecP256r1MLKEM768, X25519MLKEM768]
+        notes: A key exchange policy on your domain can turn it off.
+        sources:
+          - title: "Azure Front Door docs: TLS key exchange policy"
+            url: https://learn.microsoft.com/en-us/azure/frontdoor/tls-key-exchange-policy
+          - title: "Microsoft: Azure Front Door now supports post-quantum resilient hybrid TLS 1.3"
+            url: https://techcommunity.microsoft.com/blog/post-quantum-crypto-tech-blog/azure-front-door-now-supports-post-quantum-resilient-hybrid-tls-1-3/4571081
+      - type: authentication
+        status: unknown
+  - id: front-door-origin
+    name: Front Door to your origin
+    aspects:
+      - type: confidentiality
+        status: unknown
+        notes: The key exchange policy of Front Door does not cover this connection.
+        sources:
+          - title: "Azure Front Door docs: TLS key exchange policy"
+            url: https://learn.microsoft.com/en-us/azure/frontdoor/tls-key-exchange-policy
+      - type: authentication
+        status: unknown
+  - id: app-service
+    name: App Service and Functions
+    aspects:
+      - type: confidentiality
+        status: partial
+        default: true
+        algorithms: [X25519MLKEM768]
+        conditions: The rollout differs by region. Functions on Container Apps are not included.
+        notes: You cannot turn it on or require it yourself.
+        sources:
+          - title: "Microsoft Learn: Implement TLS 1.3"
+            url: https://learn.microsoft.com/en-us/security/saf/foundations/tls-1-3
+          - title: "Azure App Service blog: Post-quantum TLS for App Service and Functions"
+            url: https://azure.github.io/AppService/2026/11/09/post-quantum-tls-app-service-azure-functions.html
+      - type: authentication
+        status: unknown
+  - id: api
+    name: Azure portal and management APIs
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
