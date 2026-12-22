@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: NixOS
+kind: operating-system
+vendor: NixOS
+homepage: https://nixos.org/
+summary: >-
+  NixOS 26.05 and 26.11 use hybrid post-quantum key exchange by default for TLS with OpenSSL and for
+  SSH.
