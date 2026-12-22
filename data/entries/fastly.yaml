@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Fastly
+kind: cloud-service
+vendor: Fastly
+homepage: https://www.fastly.com/
+summary: >-
+  Fastly uses post-quantum key exchange with visitors by default when your site uses TLS 1.3.
+last_verified: "2026-12-22"
+components:
+  - id: visitor
+    name: Visitors to Fastly
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        since_date: "2025-04"
+        algorithms: [ML-KEM]
+        conditions: Only over TLS 1.3.
+        sources:
+          - title: "Fastly blog: Future-proofing TLS encryption against quantum threats"
+            url: https://www.fastly.com/blog/future-proofing-tls-encryption-against-quantum-threats
+      - type: authentication
+        status: unknown
+  - id: origin
+    name: Fastly to your origin
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
