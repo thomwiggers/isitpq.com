@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Syncthing
+kind: application
+vendor: Syncthing Foundation
+homepage: https://syncthing.net/
+depends_on: [golang]
+summary: >-
+  Syncthing uses hybrid post-quantum key exchange between devices by default. Devices recognize each
+  other by classical keys.
+last_verified: "2026-12-22"
+components:
+  - id: sync
+    name: Connections between devices
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        via: { entry: golang, version: "1.26" }
+        conditions: Both devices need a version built with Go 1.24 or later.
+        sources:
+          - title: "Syncthing 2.2.0 source: TLS settings, tlsutil.go"
+            url: https://github.com/syncthing/syncthing/blob/v2.2.0/lib/tlsutil/tlsutil.go#L75-L100
+          - title: Go 1.24 release notes
+            url: https://go.dev/doc/go1.24
+      - type: authentication
+        status: none
+        algorithms: [Ed25519]
+        notes: Each device has its own classical certificate. The device ID is its fingerprint.
+        sources:
+          - title: "Syncthing 2.2.0 source: device certificates, tlsutil.go"
+            url: https://github.com/syncthing/syncthing/blob/v2.2.0/lib/tlsutil/tlsutil.go#L110-L130
+          - title: "Syncthing docs: Security principles"
+            url: https://docs.syncthing.net/users/security.html
+  - id: untrusted
+    name: Encrypted folders on untrusted devices
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [XChaCha20-Poly1305, AES-SIV]
+        conditions: Only when you set a password for the untrusted device.
+        sources:
+          - title: "Syncthing docs: Untrusted device encryption"
+            url: https://docs.syncthing.net/specs/untrusted.html
