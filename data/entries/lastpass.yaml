@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: LastPass
+kind: application
+vendor: LastPass
+homepage: https://www.lastpass.com/
+summary: >-
+  Vault contents use symmetric encryption, which is quantum-safe. How LastPass protects shared items
+  is not confirmed.
+last_verified: "2026-12-22"
+components:
+  - id: vault
+    name: Vault contents
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [AES-256]
+        sources:
+          - title: "LastPass: Zero-knowledge security"
+            url: https://www.lastpass.com/security/zero-knowledge-security
+  - id: sharing
+    name: Sharing
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
+  - id: website
+    name: Website and apps (TLS)
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
