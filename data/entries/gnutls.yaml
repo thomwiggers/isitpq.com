@@ -14,8 +14,8 @@ components:
       - type: confidentiality
         status: supported
         default: false
-        since: "3.8.7"
-        since_date: "2024-08-15"
+        since: "3.8.9"
+        since_date: "2025-02-07"
         algorithms: [X25519-MLKEM768, SECP256R1-MLKEM768, SECP384R1-MLKEM1024]
         conditions: >-
           Needs a build with `--with-leancrypto` and the groups added to the priority string, for

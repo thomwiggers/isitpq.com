@@ -193,7 +193,7 @@ describe("versions", () => {
     const e = loadAll().get("openssh")!;
     expect(v.milestones(e.data).map((m) => [m.aspect, m.version])).toEqual([
       ["confidentiality", "9.0"],
-      ["authentication", "10.4"],
+      ["authentication", "10.6"],
     ]);
   });
 });

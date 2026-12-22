@@ -8,8 +8,7 @@ part_of: ubuntu
 depends_on: [openssl, openssh, golang]
 summary: >-
   Ubuntu 22.04 LTS ("Jammy Jellyfish") has no post-quantum cryptography on by default.
-  OpenSSH can use Streamlined NTRU Prime key exchange if you enable it, and strongSwan can use
-  an old NTRU key exchange with an extra package. TLS through
+  OpenSSH can use Streamlined NTRU Prime key exchange if you enable it. TLS through
   OpenSSL, GnuTLS or Go is classical.
   Versions are those you get today with all updates installed.
 last_verified: "2026-12-22"
@@ -127,20 +126,14 @@ components:
     name: IPsec (strongSwan)
     aspects:
       - type: confidentiality
-        status: supported
-        default: false
-        algorithms: [ntru128, ntru192, ntru256]
-        conditions: >-
-          Only when both peers install `libstrongswan-extra-plugins`, set `charon.send_vendor_id = yes`
-          and negotiate an NTRU key exchange.
+        status: none
         notes: |
-          This is an old, non-standard NTRU key exchange that only strongSwan offers. strongSwan 6.0
-          removed it and added ML-KEM. 22.04 ships 5.9.5.
+          strongSwan added ML-KEM in 6.0. 22.04 ships 5.9.5. The extra package
+          `libstrongswan-extra-plugins` has an old, non-standard NTRU key exchange, which is not
+          on by default.
         sources:
           - title: "Launchpad: strongswan 5.9.5-2ubuntu2.8 source package, built with the ntru plugin"
             url: https://launchpad.net/ubuntu/+source/strongswan/5.9.5-2ubuntu2.8
-          - title: strongSwan 5.1.2 released, NTRU key exchange
-            url: https://strongswan.org/blog/2014/03/01/strongswan-5.1.2-released.html
           - title: strongSwan 6.0.0 released
             url: https://strongswan.org/blog/2024/12/03/strongswan-6.0.0-released.html
           - title: "Launchpad: strongswan package versions per Ubuntu release"

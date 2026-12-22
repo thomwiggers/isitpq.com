@@ -55,8 +55,8 @@ components:
       - type: confidentiality
         status: supported
         default: false
-        since: "1.47"
-        since_date: "2012-03-30"
+        since: "1.79"
+        since_date: "2024-10-30"
         algorithms: [ML-KEM]
         notes: |
           Bouncy Castle 1.87 deprecates Classic McEliece because it is now believed unsafe to use.
@@ -77,8 +77,8 @@ components:
       - type: authentication
         status: supported
         default: false
-        since: "1.55"
-        since_date: "2016-08-18"
+        since: "1.79"
+        since_date: "2024-10-30"
         algorithms: [ML-DSA, SLH-DSA]
         history:
           - version: "1.55"
