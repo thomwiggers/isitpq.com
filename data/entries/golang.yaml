@@ -8,7 +8,7 @@ aliases: [go]
 summary: >-
   Go's `crypto/tls` uses hybrid ML-KEM key exchange by default since Go 1.24.
   Go 1.27 adds ML-DSA signatures, including in TLS 1.3.
-last_verified: "2026-12-03"
+last_verified: "2026-12-22"
 components:
   - id: crypto-tls
     name: crypto/tls
@@ -18,7 +18,7 @@ components:
         default: true
         since: "1.23"
         since_date: "2024-08-13"
-        algorithms: [X25519MLKEM768]
+        algorithms: [X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024]
         conditions: Applies when `Config.CurvePreferences` is nil.
         history:
           - version: "1.23"
@@ -27,11 +27,16 @@ components:
           - version: "1.24"
             date: "2025-02-11"
             note: "`X25519MLKEM768` enabled by default; `X25519Kyber768Draft00` removed."
+          - version: "1.26"
+            date: "2026-02-10"
+            note: "`SecP256r1MLKEM768` and `SecP384r1MLKEM1024` enabled by default."
         sources:
           - title: Go 1.23 release notes
             url: https://go.dev/doc/go1.23
           - title: Go 1.24 release notes
             url: https://go.dev/doc/go1.24
+          - title: Go 1.26 release notes
+            url: https://go.dev/doc/go1.26
       - type: authentication
         status: supported
         default: false
@@ -45,6 +50,22 @@ components:
   - id: crypto
     name: Standard library crypto packages
     aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        since: "1.24"
+        since_date: "2025-02-11"
+        algorithms: [ML-KEM-768, ML-KEM-1024]
+        notes: The `crypto/mlkem` package implements FIPS 203.
+        history:
+          - version: "1.26"
+            date: "2026-02-10"
+            note: The `crypto/hpke` package adds HPKE with post-quantum hybrid KEMs.
+        sources:
+          - title: Go 1.24 release notes
+            url: https://go.dev/doc/go1.24
+          - title: Go 1.26 release notes
+            url: https://go.dev/doc/go1.26
       - type: authentication
         status: supported
         default: false
