@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: SimpleX Chat
+kind: application
+vendor: SimpleX Chat
+homepage: https://simplex.chat/
+aliases: [simplex]
+summary: >-
+  Direct chats use hybrid post-quantum encryption by default since v5.7.
+last_verified: "2026-12-22"
+components:
+  - id: direct-chats
+    name: Direct chats
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        since: "5.7"
+        since_date: "2024-04-26"
+        algorithms: [sntrup761]
+        conditions: Both sides need v5.6 or later.
+        notes: |
+          SimpleX combines `sntrup761` with classical key exchange. Chats from before v5.7 switch
+          after you exchange several messages. The app then shows a notice in the chat.
+        history:
+          - version: "5.6"
+            date: "2024-03-14"
+            note: Opt-in, in beta.
+        sources:
+          - title: SimpleX Chat v5.7 announcement
+            url: https://simplex.chat/blog/20240426-simplex-legally-binding-transparency-v5-7-better-user-experience.html
+          - title: SimpleX Chat v5.6 announcement
+            url: https://simplex.chat/blog/20240314-simplex-chat-v5-6-quantum-resistance-signal-double-ratchet-algorithm.html
+          - title: "SimpleX protocol: post-quantum double ratchet"
+            url: https://github.com/simplex-chat/simplexmq/blob/stable/protocol/pqdr.md
+      - type: authentication
+        status: unknown
+  - id: groups
+    name: Group chats
+    aspects:
+      - type: confidentiality
+        status: unknown
+        notes: Groups had no post-quantum encryption in v5.7. SimpleX planned it for small groups.
+        sources:
+          - title: SimpleX Chat v5.7 announcement
+            url: https://simplex.chat/blog/20240426-simplex-legally-binding-transparency-v5-7-better-user-experience.html
+      - type: authentication
+        status: unknown
