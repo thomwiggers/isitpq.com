@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Dropbear SSH
+kind: tool
+homepage: https://matt.ucc.asn.au/dropbear/dropbear.html
+aliases: [dropbear-ssh]
+summary: >-
+  Dropbear uses hybrid post-quantum key exchange by default since 2025.87. Host keys and user keys
+  are classical.
+last_verified: "2026-12-22"
+components:
+  - id: ssh
+    name: SSH client and server
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        since: "2025.87"
+        since_date: "2025-03-05"
+        algorithms: [sntrup761x25519-sha512, mlkem768x25519-sha256]
+        notes: Whoever builds Dropbear can leave out either algorithm.
+        sources:
+          - title: Dropbear change log
+            url: https://matt.ucc.asn.au/dropbear/CHANGES
+          - title: "Dropbear 2025.87 source: build defaults, default_options.h"
+            url: https://github.com/mkj/dropbear/blob/DROPBEAR_2025.87/src/default_options.h#L198-L209
+          - title: "Dropbear 2025.87 source: key exchange order, common-algo.c"
+            url: https://github.com/mkj/dropbear/blob/DROPBEAR_2025.87/src/common-algo.c
+      - type: authentication
+        status: none
+        notes: Dropbear supports Ed25519, ECDSA and RSA keys.
+        sources:
+          - title: "Dropbear 2026.95 source: signature algorithms, common-algo.c"
+            url: https://github.com/mkj/dropbear/blob/DROPBEAR_2026.95/src/common-algo.c
