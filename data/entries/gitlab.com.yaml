@@ -7,11 +7,12 @@ homepage: https://gitlab.com/
 aliases: [gitlab]
 summary: >-
   The website, the API, Git over HTTPS and Git over SSH use hybrid post-quantum key
-  exchange by default. The container registry (registry.gitlab.com) and GitLab Pages sites
-  (`*.gitlab.io`) do not. Everything GitLab.com authenticates with public keys is
-  classical: TLS certificates, SSH keys and CI/CD ID tokens. Webhook signing tokens use
-  symmetric HMAC.
-last_verified: "2026-12-03"
+  exchange by default. Git over SSH also offers a post-quantum host key and accepts
+  post-quantum user keys, but you must add the key and configure your client. The container
+  registry (registry.gitlab.com) and GitLab Pages sites (`*.gitlab.io`) do not use
+  post-quantum key exchange. TLS certificates and CI/CD ID tokens are classical. Webhook
+  signing tokens use symmetric HMAC.
+last_verified: "2026-12-19"
 components:
   - id: website
     name: Website (gitlab.com, www.gitlab.com, about.gitlab.com)
@@ -89,16 +90,28 @@ components:
           - title: "Measured 2026-12-03: SSH on altssh.gitlab.com port 443"
             url: https://gitlab.com
       - type: authentication
-        status: none
+        status: supported
+        default: false
+        since_date: "2026-12-17"
+        algorithms: [ssh-mldsa44-ed25519]
+        conditions: >-
+          You need OpenSSH 10.6 or later, an `ssh-mldsa44-ed25519` key added to your account,
+          and the gitlab.com post-quantum host key in `known_hosts`.
         notes: |
-          GitLab.com's host keys are Ed25519, ECDSA, RSA and DSA. Users authenticate with
-          Ed25519, ECDSA, RSA or hardware security keys (`ED25519_SK`, `ECDSA_SK`). GitLab
-          lists no post-quantum key type.
+          OpenSSH still picks a classical host key and your existing key unless you put
+          `HostKeyAlgorithms ^ssh-mldsa44-ed25519` and the new key first in `~/.ssh/config`.
+          GitLab rejects keys made with the experimental `ssh-mldsa44-ed25519@openssh.com`
+          format from OpenSSH before 10.6. Groups on Premium and Ultimate can also use
+          `ssh-mldsa44-ed25519` keys as SSH certificate authorities.
         sources:
-          - title: "Measured 2026-12-03: SSH on gitlab.com port 22"
-            url: https://gitlab.com
-          - title: "GitLab Docs: Use SSH keys to communicate with GitLab"
-            url: https://docs.gitlab.com/user/ssh/
+          - title: "GitLab 19.7 release notes: Post-quantum SSH keys"
+            url: https://docs.gitlab.com/releases/19/gitlab-19-7-released/#post-quantum-ssh-keys
+          - title: "GitLab blog: GitLab.com now supports post-quantum SSH keys (2026-12-18)"
+            url: https://about.gitlab.com/blog/gitlabcom-now-supports-post-quantum-ssh/
+          - title: "GitLab Docs: GitLab.com SSH host keys fingerprints"
+            url: https://docs.gitlab.com/user/gitlab_com/#ssh-host-keys-fingerprints
+          - title: "GitLab Docs: Supported SSH key types"
+            url: https://docs.gitlab.com/user/ssh/#supported-ssh-key-types
   - id: container-registry
     name: Container registry (registry.gitlab.com)
     aspects:
@@ -180,16 +193,21 @@ components:
     name: Commit signature verification
     aspects:
       - type: authentication
-        status: unknown
+        status: supported
+        default: false
+        since_date: "2026-12-17"
+        algorithms: [ssh-mldsa44-ed25519]
+        conditions: Only for commits signed with an `ssh-mldsa44-ed25519` SSH key.
         notes: |
-          GitLab verifies commits signed with SSH keys, GPG keys or X.509 certificates. SSH
-          signing accepts only classical key types. GitLab does not document which GPG or
-          X.509 key algorithms it accepts.
+          GitLab also verifies commits signed with GPG keys or X.509 certificates, but does
+          not document which key algorithms it accepts for those.
         sources:
-          - title: "GitLab Docs: Signed commits"
-            url: https://docs.gitlab.com/user/project/repository/signed_commits/
+          - title: "GitLab 19.7 release notes: Post-quantum SSH keys"
+            url: https://docs.gitlab.com/releases/19/gitlab-19-7-released/#post-quantum-ssh-keys
           - title: "GitLab Docs: Sign commits with SSH keys"
             url: https://docs.gitlab.com/user/project/repository/signed_commits/ssh/
+          - title: "GitLab Docs: Signed commits"
+            url: https://docs.gitlab.com/user/project/repository/signed_commits/
   - id: passkeys
     name: Passkeys and security keys (sign-in)
     aspects:
