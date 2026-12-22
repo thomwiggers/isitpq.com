@@ -8,7 +8,12 @@ summary: >-
   Rosenpass adds post-quantum protection to WireGuard. It runs its own post-quantum key
   exchange every two minutes and hands the result to WireGuard as the pre-shared key. Both
   peers must run Rosenpass. WireGuard's own handshake stays classical.
-last_verified: "2026-12-11"
+warning: >-
+  New attacks on Classic McEliece, which Rosenpass uses to authenticate peers, estimate
+  that recovering a private key costs far less than its intended security level. The
+  attacks are not practical yet. Germany's BSI advises against Classic McEliece in new
+  applications.
+last_verified: "2026-12-22"
 components:
   - id: key-exchange
     name: Rosenpass key exchange with WireGuard
@@ -25,6 +30,10 @@ components:
           Released versions, up to 0.2.3, use the round 3 version of Kyber-512 from liboqs,
           not the final ML-KEM standard.
 
+          The key stays secret as long as one of the two key exchanges holds. Forward secrecy
+          rests on Kyber-512 alone. If the new attacks on Classic McEliece become practical,
+          secrecy also rests on Kyber-512 alone.
+
           The WireGuard handshake still uses X25519. The tunnel is post-quantum because
           WireGuard mixes in the pre-shared key, which Rosenpass replaces every two minutes.
           Rosenpass can also write the key to a file for other tools that accept a
@@ -36,10 +45,16 @@ components:
             url: https://rosenpass.eu/whitepaper.pdf
           - title: Rosenpass v0.2.3 KEMs (rosenpass/src/pqkem.rs)
             url: https://github.com/rosenpass/rosenpass/blob/v0.2.3/rosenpass/src/pqkem.rs
+          - title: "Ghoshal, Ishai, Jain, Sun: Quasipolynomial Cryptanalysis of the McEliece Cryptosystem (ePrint 2026/1630, revision 2026-12-16)"
+            url: https://eprint.iacr.org/2026/1630
+          - title: "BSI: Notes on recent developments concerning Classic McEliece (2026-09-29)"
+            url: https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/Crypto/Notes_Classic_McEliece.pdf?__blob=publicationFile&v=2
           - title: Rosenpass v0.2.3 liboqs features (rosenpass/Cargo.toml)
             url: https://github.com/rosenpass/rosenpass/blob/v0.2.3/rosenpass/Cargo.toml#L21-L24
           - title: Rosenpass CHANGELOG at v0.2.3
             url: https://github.com/rosenpass/rosenpass/blob/v0.2.3/CHANGELOG.md
+          - title: "Ghoshal, Ishai, Jain, Sun: Quasipolynomial Cryptanalysis of the McEliece Cryptosystem (ePrint 2026/1630, revision 2026-12-16)"
+            url: https://eprint.iacr.org/2026/1630
       - type: authentication
         status: supported
         default: true
@@ -49,8 +64,18 @@ components:
           Peers authenticate each other with static Classic McEliece keys, which they
           exchange in advance like WireGuard keys. The public keys are about half a megabyte.
           WireGuard's own peer authentication with X25519 stays in place.
+
+          Authentication rests on Classic McEliece alone. For `mceliece460896`, published
+          estimates for recovering a private key from the public key range from about
+          2^149 down to about 2^99 bit operations. Generic attacks need about 2^191. The
+          estimates are heuristic, and nobody has recovered a key of this size. An
+          attacker who recovers a peer's key can pose as that peer to Rosenpass.
         sources:
           - title: Rosenpass whitepaper, revision 9e72f1e (2026-10-19)
             url: https://rosenpass.eu/whitepaper.pdf
           - title: Rosenpass v0.2.3 KEMs (rosenpass/src/pqkem.rs)
             url: https://github.com/rosenpass/rosenpass/blob/v0.2.3/rosenpass/src/pqkem.rs
+          - title: "Ghoshal, Ishai, Jain, Sun: Quasipolynomial Cryptanalysis of the McEliece Cryptosystem (ePrint 2026/1630, revision 2026-12-16)"
+            url: https://eprint.iacr.org/2026/1630
+          - title: "BSI: Notes on recent developments concerning Classic McEliece (2026-09-29)"
+            url: https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/Crypto/Notes_Classic_McEliece.pdf?__blob=publicationFile&v=2
