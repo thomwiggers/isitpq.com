@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Kopia
+kind: tool
+homepage: https://kopia.io/
+summary: >-
+  Kopia encrypts backups with symmetric cryptography before they leave your machine. That is
+  quantum-safe. Choose a strong password.
+last_verified: "2026-12-22"
+components:
+  - id: repository
+    name: Backup repository
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [AES-256-GCM]
+        sources:
+          - title: "Kopia docs: Encryption"
+            url: https://kopia.io/docs/advanced/encryption/
+      - type: authentication
+        status: supported
+        default: true
+        algorithms: [AES-256-GCM]
+        sources:
+          - title: "Kopia docs: Encryption"
+            url: https://kopia.io/docs/advanced/encryption/
