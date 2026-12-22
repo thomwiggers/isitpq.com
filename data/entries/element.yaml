@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Element
+kind: application
+vendor: Element
+homepage: https://element.io/
+depends_on: [matrix]
+summary: >-
+  Element uses the Matrix encryption protocols, which are classical. A future quantum computer could
+  decrypt recorded messages.
+last_verified: "2026-12-22"
+components:
+  - id: e2ee
+    name: End-to-end encrypted messages
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: none
+        algorithms: [X25519]
+        sources:
+          - title: "Element: End-to-end encryption"
+            url: https://element.io/features/end-to-end-encryption
+          - title: Olm specification
+            url: https://spec.matrix.org/latest/olm-megolm/olm/
+      - type: authentication
+        status: none
+        algorithms: [Ed25519]
+        sources:
+          - title: "Element: End-to-end encryption"
+            url: https://element.io/features/end-to-end-encryption
+          - title: Megolm specification
+            url: https://spec.matrix.org/latest/olm-megolm/megolm/
+  - id: calls
+    name: Calls (Element Call)
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
+  - id: homeserver
+    name: Connection to the homeserver (TLS)
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
