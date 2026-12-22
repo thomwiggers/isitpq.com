@@ -1,0 +1,41 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: NordVPN
+kind: service
+vendor: Nord Security
+homepage: https://nordvpn.com/
+summary: >-
+  NordVPN offers post-quantum encryption in all its apps, but you must turn it on. It only works with
+  the NordLynx protocol.
+last_verified: "2026-12-22"
+components:
+  - id: nordlynx
+    name: NordLynx
+    primary: true
+    platforms: [windows, macos, linux, ios, android]
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        conditions: Only after you turn on "Post-quantum encryption" in the settings.
+        notes: It does not work with Meshnet, dedicated servers or obfuscated servers.
+        history:
+          - date: "2024-09"
+            note: First available in the Linux app.
+        sources:
+          - title: "NordVPN support: Post-quantum encryption"
+            url: https://support.nordvpn.com/hc/en-us/articles/30046321712529
+          - title: "Nord Security: NordVPN launches post-quantum encryption across all its applications"
+            url: https://nordsecurity.com/press-area/nordvpn-launches-post-quantum-encryption-across-all-its-applications
+      - type: authentication
+        status: unknown
+  - id: other-protocols
+    name: Other protocols (such as OpenVPN)
+    aspects:
+      - type: confidentiality
+        status: none
+        sources:
+          - title: "NordVPN support: Post-quantum encryption"
+            url: https://support.nordvpn.com/hc/en-us/articles/30046321712529
+      - type: authentication
+        status: unknown
