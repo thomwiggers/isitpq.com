@@ -125,12 +125,23 @@ components:
         default: false
         algorithms: [Classic McEliece 460896, ML-KEM-1024]
         conditions: Only after running Mullvad's `mullvad-upgrade-tunnel` tool on each connection.
-        notes: The tool agrees on a pre-shared key inside the tunnel and sets it on the WireGuard interface. Without it, the tunnel is classical.
+        notes: |
+          The tool agrees on a pre-shared key inside the tunnel and sets it on the WireGuard
+          interface. Without it, the tunnel is classical.
+
+          By default the tool combines Classic McEliece with ML-KEM-1024, so the key stays
+          secret as long as ML-KEM-1024 holds. New attacks estimate that recovering a
+          Classic McEliece private key costs far less than its intended security level. The
+          attacks are not practical yet. Use `-kem mlkem` to leave out Classic McEliece.
         sources:
           - title: "Mullvad guide: Quantum-resistant tunnels with WireGuard"
             url: https://mullvad.net/en/help/quantum-resistant-tunnels-with-wireguard
           - title: mullvad/wgephemeralpeer README at v1.0.6
             url: https://github.com/mullvad/wgephemeralpeer/blob/v1.0.6/README.md#key-encapsulation-methods
+          - title: mullvad/wgephemeralpeer v1.0.6 key combination (pq.go)
+            url: https://github.com/mullvad/wgephemeralpeer/blob/v1.0.6/pq.go#L55-L72
+          - title: "Ghoshal, Ishai, Jain, Sun: Quasipolynomial Cryptanalysis of the McEliece Cryptosystem (ePrint 2026/1630, revision 2026-12-16)"
+            url: https://eprint.iacr.org/2026/1630
       - type: authentication
         status: none
         notes: The client and the server authenticate with X25519 WireGuard keys.

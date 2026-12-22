@@ -40,7 +40,8 @@ components:
 
           The older Rosenpass option (`--enable-rosenpass`, since v0.25.4) also adds a
           post-quantum pre-shared key. NetBird marks it deprecated since v0.82.0 and may
-          remove it.
+          remove it. Rosenpass authenticates peers with Classic McEliece, which new attacks
+          weaken. See the [Rosenpass entry](/rosenpass/).
         history:
           - version: "0.25.4"
             note: Optional Rosenpass key exchange for the WireGuard pre-shared key.
@@ -51,6 +52,8 @@ components:
             url: https://github.com/netbirdio/netbird/blob/v0.85.1/client/internal/pqkem/README.md
           - title: NetBird v0.85.0 client/internal/pqkem/README.md
             url: https://github.com/netbirdio/netbird/blob/v0.85.0/client/internal/pqkem/README.md
+          - title: "Ghoshal, Ishai, Jain, Sun: Quasipolynomial Cryptanalysis of the McEliece Cryptosystem (ePrint 2026/1630, revision 2026-12-16)"
+            url: https://eprint.iacr.org/2026/1630
       - type: authentication
         status: none
         notes: Peers authenticate with X25519 WireGuard keys, also during the ML-KEM exchange. An attacker who can break X25519 during the exchange can pose as a peer.
@@ -66,10 +69,14 @@ components:
         status: supported
         default: false
         conditions: Only with Rosenpass turned on under Settings → Advanced, on both peers.
-        notes: The mobile apps do not offer ML-KEM yet. Rosenpass is deprecated.
+        notes: |
+          The mobile apps do not offer ML-KEM yet. Rosenpass is deprecated. It authenticates
+          peers with Classic McEliece, which new attacks weaken. See the [Rosenpass entry](/rosenpass/).
         sources:
           - title: "NetBird Docs: Enable Quantum-Resistance"
             url: https://docs.netbird.io/client/post-quantum-key-exchange
+          - title: "Ghoshal, Ishai, Jain, Sun: Quasipolynomial Cryptanalysis of the McEliece Cryptosystem (ePrint 2026/1630, revision 2026-12-16)"
+            url: https://eprint.iacr.org/2026/1630
       - type: authentication
         status: none
         notes: Peers authenticate with X25519 WireGuard keys.
