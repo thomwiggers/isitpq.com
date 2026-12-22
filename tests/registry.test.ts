@@ -196,6 +196,21 @@ describe("versions", () => {
       ["authentication", "10.6"],
     ]);
   });
+
+  it("keeps the conditions of a milestone for the version checker", () => {
+    const file = writeEntry(
+      tmp(),
+      `
+- type: confidentiality
+  status: supported
+  default: true
+  since: "1.2"
+  conditions: Both ends need 1.2.
+  sources: [{ url: "https://example.org/" }]`,
+    );
+    const e = loadEntry(file);
+    expect(v.milestones(e.data).map((m) => m.conditions)).toEqual(["Both ends need 1.2."]);
+  });
 });
 
 describe("format extensions", () => {

@@ -627,6 +627,10 @@ main {
 .version-check li {
   margin: 0.3rem 0;
 }
+.version-condition {
+  margin: 0.2rem 0 0;
+  color: var(--muted);
+}
 
 /* Edit bar */
 .edit-bar {
