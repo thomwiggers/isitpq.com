@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Google Meet
+kind: service
+vendor: Google
+homepage: https://meet.google.com/
+summary: >-
+  Google Meet calls on the web and on meeting room hardware use post-quantum encryption since October
+  2026. The mobile apps do not yet.
+last_verified: "2026-12-22"
+components:
+  - id: calls
+    name: Calls on the web and on room hardware
+    primary: true
+    platforms: [web]
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        since_date: "2026-10"
+        notes: There is no setting for users or administrators.
+        sources:
+          - title: "Google Workspace Updates: Google Meet now uses post-quantum cryptography"
+            url: https://workspaceupdates.googleblog.com/2026/10/google-meet-now-uses-post-quantum-cryptography.html
+      - type: authentication
+        status: unknown
+  - id: mobile
+    name: Calls in the mobile apps
+    primary: true
+    platforms: [ios, android]
+    aspects:
+      - type: confidentiality
+        status: planned
+        notes: Google says support is coming soon, without a date.
+        sources:
+          - title: "Google Workspace Updates: Google Meet now uses post-quantum cryptography"
+            url: https://workspaceupdates.googleblog.com/2026/10/google-meet-now-uses-post-quantum-cryptography.html
+      - type: authentication
+        status: unknown
+  - id: cse
+    name: Calls with client-side encryption
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        conditions: Only when your organization uses client-side encryption.
+        sources:
+          - title: "Google Workspace Updates: Google Meet now uses post-quantum cryptography"
+            url: https://workspaceupdates.googleblog.com/2026/10/google-meet-now-uses-post-quantum-cryptography.html
+      - type: authentication
+        status: unknown
