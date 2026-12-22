@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Exim
+kind: tool
+homepage: https://www.exim.org/
+depends_on: [openssl]
+summary: >-
+  Exim uses the default key exchange of the OpenSSL library it runs with. With OpenSSL 3.5 or later, that is hybrid post-quantum key exchange. Exim can also be built with GnuTLS.
+last_verified: "2026-12-22"
+components:
+  - id: smtp
+    name: Incoming mail (SMTP over TLS)
+    aspects:
+      - type: confidentiality
+        status: partial
+        default: true
+        algorithms: [X25519MLKEM768]
+        conditions: When built with OpenSSL 3.5 or later, with TLS 1.3 enabled.
+        notes: |
+          A value in `tls_eccurve` other than `auto` replaces the default for incoming mail.
+        sources:
+          - title: "Exim specification: tls_eccurve"
+            url: https://www.exim.org/exim-html-current/doc/html/spec_html/ch-main_configuration.html
+          - title: "Exim 4.99 source: init_ecdh_auto, tls-openssl.c"
+            url: https://github.com/Exim/exim/blob/exim-4.99/src/src/tls-openssl.c#L698-L720
+          - title: "OpenSSL 3.5 release notes"
+            url: https://openssl-library.org/news/openssl-3.5-notes/
+      - type: authentication
+        status: unknown
