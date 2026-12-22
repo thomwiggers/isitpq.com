@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Java (OpenJDK)
+kind: language
+vendor: OpenJDK
+homepage: https://openjdk.org/
+aliases: [openjdk, jdk]
+summary: >-
+  Java's TLS uses hybrid ML-KEM key exchange by default since JDK 27. ML-KEM and ML-DSA are
+  available in the security APIs since JDK 24. TLS has no post-quantum signatures yet.
+last_verified: "2026-12-22"
+components:
+  - id: tls
+    name: TLS (javax.net.ssl)
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        since: "27"
+        since_date: "2026-09-15"
+        algorithms: [X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024]
+        conditions: >-
+          Applies when the application does not set `jdk.tls.namedGroups` or
+          `SSLParameters.setNamedGroups`.
+        notes: |
+          Only TLS 1.3 uses hybrid key exchange. `SecP256r1MLKEM768` and `SecP384r1MLKEM1024` are available but not enabled by default.
+        sources:
+          - title: "JEP 527: Post-Quantum Hybrid Key Exchange for TLS 1.3"
+            url: https://openjdk.org/jeps/527
+          - title: JDK 27
+            url: https://openjdk.org/projects/jdk/27/
+          - title: JDK 27 NamedGroup.java (default groups)
+            url: https://github.com/openjdk/jdk/blob/jdk-27-ga/src/java.base/share/classes/sun/security/ssl/NamedGroup.java
+      - type: authentication
+        status: none
+        sources:
+          - title: JDK 27 SignatureScheme.java (TLS signature schemes)
+            url: https://github.com/openjdk/jdk/blob/jdk-27-ga/src/java.base/share/classes/sun/security/ssl/SignatureScheme.java
+  - id: crypto
+    name: Security APIs (java.security, javax.crypto)
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        since: "24"
+        since_date: "2025-03-18"
+        algorithms: [ML-KEM-512, ML-KEM-768, ML-KEM-1024]
+        sources:
+          - title: "JEP 496: Quantum-Resistant Module-Lattice-Based Key Encapsulation Mechanism"
+            url: https://openjdk.org/jeps/496
+          - title: JDK 24
+            url: https://openjdk.org/projects/jdk/24/
+      - type: authentication
+        status: supported
+        default: false
+        since: "24"
+        since_date: "2025-03-18"
+        algorithms: [ML-DSA-44, ML-DSA-65, ML-DSA-87]
+        sources:
+          - title: "JEP 497: Quantum-Resistant Module-Lattice-Based Digital Signature Algorithm"
+            url: https://openjdk.org/jeps/497
+          - title: JDK 24
+            url: https://openjdk.org/projects/jdk/24/
