@@ -1,0 +1,42 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: PuTTY
+kind: tool
+homepage: https://www.chiark.greenend.org.uk/~sgtatham/putty/
+summary: >-
+  PuTTY has preferred hybrid post-quantum key exchange by default since 0.78 (2022), and supports
+  ML-KEM since 0.83. Host keys and user keys are classical. Saved sessions keep their own order of
+  key exchange methods.
+last_verified: "2026-12-22"
+components:
+  - id: ssh
+    name: SSH client
+    description: Also covers PSCP, PSFTP and Plink.
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        since: "0.78"
+        since_date: "2022-10-29"
+        algorithms: [sntrup761x25519-sha512, mlkem768x25519-sha256, mlkem768nistp256-sha256, mlkem1024nistp384-sha384]
+        conditions: Only when the server supports it too.
+        history:
+          - version: "0.78"
+            date: "2022-10-29"
+            note: NTRU Prime with Curve25519 becomes the preferred key exchange.
+          - version: "0.83"
+            date: "2025-02-08"
+            note: ML-KEM added, preferred after NTRU Prime.
+        sources:
+          - title: PuTTY change log
+            url: https://www.chiark.greenend.org.uk/~sgtatham/putty/changes.html
+          - title: "PuTTY 0.85 manual: Key exchange algorithm selection"
+            url: https://the.earth.li/~sgtatham/putty/0.85/htmldoc/Chapter4.html#config-ssh-kex-order
+          - title: PuTTY 0.78 source archive (default order in settings.c)
+            url: https://the.earth.li/~sgtatham/putty/0.78/putty-0.78.tar.gz
+      - type: authentication
+        status: none
+        notes: PuTTY supports RSA, DSA, ECDSA and EdDSA keys.
+        sources:
+          - title: "PuTTY 0.85 manual: Using public keys for SSH authentication"
+            url: https://the.earth.li/~sgtatham/putty/0.85/htmldoc/Chapter8.html
