@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Let's Encrypt
+kind: service
+vendor: Internet Security Research Group
+homepage: https://letsencrypt.org/
+aliases: [lets-encrypt]
+summary: >-
+  Certificates from Let's Encrypt are still classical. Post-quantum certificates are planned for early
+  2027. You can already use post-quantum key exchange with your current certificate.
+last_verified: "2026-12-22"
+components:
+  - id: certificates
+    name: Certificates
+    primary: true
+    aspects:
+      - type: authentication
+        status: planned
+        algorithms: [ML-DSA]
+        notes: |
+          Let's Encrypt aims to make Merkle Tree Certificates available to everyone in early
+          February 2027. You will need an ACME client that supports them. Today's certificates are
+          signed with RSA and ECDSA.
+        sources:
+          - title: "Let's Encrypt: Cryptographic algorithm plans and recommendations"
+            url: https://letsencrypt.org/2026/12/03/crypto-algorithms
+          - title: "Let's Encrypt: Chains of trust"
+            url: https://letsencrypt.org/certificates/
+  - id: api
+    name: ACME API
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
