@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Redis
+kind: tool
+vendor: Redis
+homepage: https://redis.io/
+depends_on: [openssl]
+summary: >-
+  Redis uses the default key exchange of the OpenSSL library it runs with. With OpenSSL 3.5 or later, that is hybrid post-quantum key exchange. TLS itself is off by default.
+last_verified: "2026-12-22"
+components:
+  - id: tls
+    name: TLS
+    aspects:
+      - type: confidentiality
+        status: partial
+        default: true
+        algorithms: [X25519MLKEM768]
+        conditions: With OpenSSL 3.5 or later and TLS 1.3 enabled.
+        notes: |
+          A `tls-groups` setting replaces the default. Remove it, or add `X25519MLKEM768`.
+        sources:
+          - title: "Redis 8.12.2 source: TLS settings, tls.c"
+            url: https://github.com/redis/redis/blob/8.12.2/src/tls.c#L283-L286
+          - title: "Redis 8.12.2 example configuration: tls-groups"
+            url: https://github.com/redis/redis/blob/8.12.2/redis.conf#L367-L370
+          - title: "OpenSSL 3.5 release notes"
+            url: https://openssl-library.org/news/openssl-3.5-notes/
+      - type: authentication
+        status: unknown
