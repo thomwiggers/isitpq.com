@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: LUKS
+kind: tool
+homepage: https://gitlab.com/cryptsetup/cryptsetup
+aliases: [luks2, cryptsetup, dm-crypt]
+summary: >-
+  LUKS disk encryption only uses symmetric cryptography, which is quantum-safe. Choose a strong
+  passphrase.
+last_verified: "2026-12-22"
+components:
+  - id: disk
+    name: Disk encryption
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [AES-XTS]
+        notes: |
+          Tools that unlock the disk with a TPM, a security key or a server may use classical
+          public-key cryptography. This answer covers passphrases and key files.
+        sources:
+          - title: "Cryptsetup FAQ: 5.16 What about XTS mode?"
+            url: https://gitlab.com/cryptsetup/cryptsetup/-/blob/main/FAQ.md
