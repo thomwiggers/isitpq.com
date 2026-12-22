@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Kubernetes
+kind: tool
+vendor: Cloud Native Computing Foundation
+homepage: https://kubernetes.io/
+aliases: [k8s]
+depends_on: [golang]
+summary: >-
+  Connections between Kubernetes components use hybrid post-quantum key exchange by default. Service
+  account tokens are signed with classical algorithms.
+last_verified: "2026-12-22"
+components:
+  - id: control-plane
+    name: API server, kubelet, scheduler and controller manager (TLS)
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        since: "1.32"
+        algorithms: [X25519MLKEM768]
+        via: { entry: golang }
+        conditions: Both sides need Kubernetes 1.33 or later, or another client that supports it.
+        notes: |
+          Versions 1.32 and 1.33 use different algorithms. A connection between them silently falls
+          back to classical key exchange.
+        history:
+          - version: "1.32"
+            note: "`X25519Kyber768Draft00` on by default, through Go 1.23."
+          - version: "1.33"
+            date: "2025-04"
+            note: "`X25519MLKEM768` on by default, through Go 1.24."
+        sources:
+          - title: "Kubernetes blog: Post-Quantum Cryptography in Kubernetes"
+            url: https://kubernetes.io/blog/2025/07/18/pqc-in-k8s/
+      - type: authentication
+        status: unknown
+  - id: service-account-tokens
+    name: Service account tokens
+    description: Tokens that workloads use to sign in to the API server and to other services.
+    aspects:
+      - type: authentication
+        status: none
+        algorithms: [RSA, ECDSA]
+        sources:
+          - title: "Kubernetes docs: kube-apiserver, --service-account-key-file"
+            url: https://kubernetes.io/docs/reference/command-line-tools-reference/kube-apiserver/
