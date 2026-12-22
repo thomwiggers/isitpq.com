@@ -38,7 +38,28 @@ components:
           - title: Node.js 24.5.0 src/crypto/crypto_context.cc
             url: https://github.com/nodejs/node/blob/v24.5.0/src/crypto/crypto_context.cc
       - type: authentication
-        status: unknown
+        status: supported
+        default: false
+        since: "24.5.0"
+        since_date: "2025-07-31"
+        algorithms: [ML-DSA-44, ML-DSA-65, ML-DSA-87]
+        conditions: >-
+          Applies to official builds, which bundle OpenSSL. Builds linked to a system OpenSSL need
+          OpenSSL 3.5 or later.
+        notes: |
+          Servers can present ML-DSA certificates, and clients accept them without extra settings.
+          Authentication is post-quantum only when the peer presents an ML-DSA certificate.
+        history:
+          - version: "22.20.0"
+            date: "2025-09-24"
+            note: The 22.x LTS line also moves to OpenSSL 3.5.
+        sources:
+          - title: Node.js 24.5.0 release notes
+            url: https://github.com/nodejs/node/blob/main/doc/changelogs/CHANGELOG_V24.md#24.5.0
+          - title: Node.js 22.20.0 release notes
+            url: https://github.com/nodejs/node/blob/main/doc/changelogs/CHANGELOG_V22.md#22.20.0
+          - title: OpenSSL 3.5 CHANGES.md
+            url: https://github.com/openssl/openssl/blob/openssl-3.5/CHANGES.md
   - id: crypto
     name: node:crypto
     aspects:
