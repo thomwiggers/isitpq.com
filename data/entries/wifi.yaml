@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Wi-Fi (WPA3)
+kind: protocol
+vendor: Wi-Fi Alliance
+homepage: https://www.wi-fi.org/discover-wi-fi/security
+aliases: [wpa3]
+summary: >-
+  WPA3 agrees on keys with classical cryptography. A future quantum computer could decrypt recorded
+  Wi-Fi traffic. HTTPS and VPNs add their own protection.
+last_verified: "2026-12-22"
+components:
+  - id: sae
+    name: WPA3-Personal (password)
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: none
+        algorithms: [SAE]
+        standards: [RFC 7664]
+        sources:
+          - title: "RFC 7664: Dragonfly key exchange"
+            url: https://www.rfc-editor.org/rfc/rfc7664
+      - type: authentication
+        status: unknown
+  - id: owe
+    name: Open networks with encryption (Enhanced Open)
+    aspects:
+      - type: confidentiality
+        status: none
+        algorithms: [Diffie-Hellman]
+        standards: [RFC 8110]
+        sources:
+          - title: "RFC 8110: Opportunistic Wireless Encryption"
+            url: https://www.rfc-editor.org/rfc/rfc8110
+      - type: authentication
+        status: not-applicable
+  - id: enterprise
+    name: WPA3-Enterprise
+    description: Sign-in with an account or a certificate, usually over TLS (EAP-TLS).
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
