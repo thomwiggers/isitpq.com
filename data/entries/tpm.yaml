@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: TPM 2.0
+kind: hardware
+vendor: Trusted Computing Group
+homepage: https://trustedcomputinggroup.org/resource/tpm-library-specification/
+aliases: [tpm-2.0]
+summary: >-
+  Version 1.85 of the TPM 2.0 specification adds ML-KEM and ML-DSA. Check with the maker of your TPM
+  if it implements them.
+last_verified: "2026-12-22"
+components:
+  - id: specification
+    name: TPM 2.0 library specification
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        since: "1.85"
+        algorithms: [ML-KEM]
+        conditions: Only on TPMs that implement version 1.85 and these algorithms.
+        sources:
+          - title: "Trusted Computing Group: New specification implements PQC"
+            url: https://trustedcomputinggroup.org/new-computing-specification-implements-pqc-measures-to-protect-users-from-quantum-attacks/
+      - type: authentication
+        status: supported
+        default: false
+        since: "1.85"
+        algorithms: [ML-DSA]
+        conditions: Only on TPMs that implement version 1.85 and these algorithms.
+        sources:
+          - title: "Trusted Computing Group: New specification implements PQC"
+            url: https://trustedcomputinggroup.org/new-computing-specification-implements-pqc-measures-to-protect-users-from-quantum-attacks/
