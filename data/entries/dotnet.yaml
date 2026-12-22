@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: .NET
+kind: language
+vendor: Microsoft
+homepage: https://dotnet.microsoft.com/
+depends_on: [openssl]
+summary: >-
+  .NET uses the operating system's TLS, so post-quantum key exchange depends on the platform. On
+  Linux with OpenSSL 3.5 or later it is on by default. .NET 10 adds ML-KEM, ML-DSA and SLH-DSA APIs.
+last_verified: "2026-12-22"
+components:
+  - id: tls
+    name: TLS (SslStream, HttpClient)
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: partial
+        default: true
+        algorithms: [X25519MLKEM768]
+        conditions: >-
+          On Linux, .NET uses the system OpenSSL and its default key exchange groups. OpenSSL 3.5 and
+          later offer `X25519MLKEM768` by default. On Windows, .NET uses Schannel.
+        sources:
+          - title: Troubleshoot SslStream authentication issues
+            url: https://learn.microsoft.com/en-us/dotnet/core/extensions/sslstream-troubleshooting
+          - title: .NET 10 pal_ssl.c (OpenSSL setup)
+            url: https://github.com/dotnet/runtime/blob/v10.0.0/src/native/libs/System.Security.Cryptography.Native/pal_ssl.c
+      - type: authentication
+        status: partial
+        default: false
+        algorithms: [ML-DSA-44, ML-DSA-65, ML-DSA-87]
+        conditions: >-
+          On Linux with OpenSSL 3.5 or later. Clients accept ML-DSA server certificates. Servers need
+          .NET 10 to load an ML-DSA certificate and key.
+        notes: |
+          Authentication is post-quantum only when the peer presents an ML-DSA certificate.
+        sources:
+          - title: What's new in the .NET libraries for .NET 10
+            url: https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-10/libraries
+          - title: OpenSSL 3.5 CHANGES.md
+            url: https://github.com/openssl/openssl/blob/openssl-3.5/CHANGES.md
+  - id: crypto
+    name: Cryptography APIs (System.Security.Cryptography)
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        since: "10"
+        since_date: "2025-11-11"
+        algorithms: [ML-KEM]
+        conditions: Needs OpenSSL 3.5 or later, or Windows CNG with post-quantum support.
+        sources:
+          - title: What's new in the .NET libraries for .NET 10
+            url: https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-10/libraries
+          - title: .NET support policy
+            url: https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core
+      - type: authentication
+        status: supported
+        default: false
+        since: "10"
+        since_date: "2025-11-11"
+        algorithms: [ML-DSA, SLH-DSA]
+        conditions: Needs OpenSSL 3.5 or later, or Windows CNG with post-quantum support.
+        notes: |
+          `MLDsa` and `SlhDsa` are marked experimental (`SYSLIB5006`).
+        sources:
+          - title: What's new in the .NET libraries for .NET 10
+            url: https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-10/libraries
+          - title: .NET support policy
+            url: https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core
