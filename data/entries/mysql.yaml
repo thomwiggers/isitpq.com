@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: MySQL
+kind: tool
+vendor: Oracle
+homepage: https://www.mysql.com/
+depends_on: [openssl]
+summary: >-
+  Current MySQL versions prefer hybrid post-quantum key exchange by default when built with OpenSSL
+  3.5 or later.
+last_verified: "2026-12-22"
+components:
+  - id: tls
+    name: TLS
+    aspects:
+      - type: confidentiality
+        status: partial
+        default: true
+        algorithms: [X25519MLKEM768]
+        conditions: When MySQL is built with OpenSSL 3.5 or later. Client and server must both support it.
+        notes: |
+          Set `force_pqc` to refuse classical key exchange.
+        sources:
+          - title: "MySQL 26.10 manual: Post-quantum cryptography for TLS connections"
+            url: https://dev.mysql.com/doc/refman/26.10/en/post-quantum-crytpography-ssl.html
+      - type: authentication
+        status: partial
+        default: false
+        conditions: When MySQL is built with OpenSSL 3.5 or later, `use_pqc_sign` is on and the server has a post-quantum certificate.
+        notes: |
+          Post-quantum only when the client refuses classical certificates. Otherwise it can be
+          fooled with a forged one.
+        sources:
+          - title: "MySQL 26.10 manual: Post-quantum cryptography for TLS connections"
+            url: https://dev.mysql.com/doc/refman/26.10/en/post-quantum-crytpography-ssl.html
