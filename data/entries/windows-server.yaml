@@ -1,0 +1,93 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Windows Server
+kind: operating-system
+vendor: Microsoft
+homepage: https://www.microsoft.com/windows-server
+summary: >-
+  Windows Server 2025 can use hybrid post-quantum key exchange in TLS 1.3 and issue ML-DSA
+  certificates, both since 2026. An administrator must enable or set up each of them. Windows
+  Server 2022 and older have no post-quantum key exchange in TLS.
+last_verified: "2026-12-22"
+components:
+  - id: tls
+    name: TLS (Schannel) on Windows Server 2025
+    description: Used by IIS and by other services that rely on the system TLS library.
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        since_date: "2026-07-14"
+        algorithms: [X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024, MLKEM768, MLKEM1024]
+        conditions: With KB5099536 or later installed. TLS 1.3 only.
+        notes: |
+          Enable it with the Group Policy setting "ECC Curve Order" or with
+          `Enable-TlsEccCurve -Name "X25519_MLKEM768" -Position 0`. Put the hybrid group first, or
+          Windows might not negotiate it. Group Policy overrides the PowerShell setting.
+        history:
+          - date: "2026-07-14"
+            note: Hybrid ML-KEM groups added, off by default (KB5099536).
+          - date: "2026-10-13"
+            note: ML-KEM without a classical algorithm added, off by default (KB5126646).
+        sources:
+          - title: "Microsoft Learn: Implement TLS 1.3 with hybrid post-quantum key exchange"
+            url: https://learn.microsoft.com/en-us/security/saf/foundations/tls-1-3
+          - title: "Microsoft Learn: TLS supported groups in Windows 11 24H2 and later"
+            url: https://learn.microsoft.com/en-us/windows/win32/secauthn/tls-supported-groups-in-windows-11-24h2-and-later
+          - title: July 14, 2026 update KB5099536
+            url: https://support.microsoft.com/kb/5099536
+          - title: October 13, 2026 update KB5126646
+            url: https://support.microsoft.com/kb/5126646
+      - type: authentication
+        status: supported
+        default: false
+        since_date: "2026-10"
+        algorithms: [ML-DSA]
+        conditions: With the October 2026 security update. TLS 1.3 only.
+        notes: |
+          Post-quantum only when the verifier requires ML-DSA certificates. A verifier that still
+          accepts classical certificates can be fooled with a forged one.
+        sources:
+          - title: "Microsoft: Preparing for a Post-Quantum Future with TLS in Windows"
+            url: https://techcommunity.microsoft.com/blog/microsoft-security-blog/preparing-for-a-post-quantum-future-with-tls-in-windows/4572619
+          - title: "MS-TLSP: Windows support for ML-DSA authentication in TLS 1.3"
+            url: https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tlsp/55bb474d-3770-4037-8798-81b2fedf578a
+  - id: tls-2022
+    name: TLS (Schannel) on Windows Server 2022
+    aspects:
+      - type: confidentiality
+        status: none
+        notes: Windows Server 2022 supports TLS 1.3 without the hybrid groups. Windows Server 2019 and older have no TLS 1.3.
+        sources:
+          - title: "Microsoft Learn: Implement TLS 1.3 with hybrid post-quantum key exchange"
+            url: https://learn.microsoft.com/en-us/security/saf/foundations/tls-1-3
+      - type: authentication
+        status: unknown
+  - id: adcs
+    name: Certificate authority (AD CS)
+    aspects:
+      - type: authentication
+        status: supported
+        default: false
+        since_date: "2026-05-12"
+        algorithms: [ML-DSA-44, ML-DSA-65, ML-DSA-87]
+        conditions: Windows Server 2025 with KB5087539 or later.
+        notes: |
+          You need a newly installed certificate authority. Existing ones cannot switch to ML-DSA.
+          All certificates in the chain must use ML-DSA, and verifiers must require it.
+        sources:
+          - title: "Microsoft Learn: What is ML-DSA support in AD CS?"
+            url: https://learn.microsoft.com/en-us/windows-server/identity/ad-cs/ml-dsa-overview
+          - title: May 12, 2026 update KB5087539
+            url: https://support.microsoft.com/help/5087539
+  - id: updates
+    name: Windows Update and code signing
+    aspects:
+      - type: authentication
+        status: unknown
+  - id: active-directory
+    name: Active Directory (Kerberos)
+    aspects:
+      - type: authentication
+        status: unknown
