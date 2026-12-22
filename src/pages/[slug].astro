@@ -84,9 +84,13 @@ const description = overview
         </>
       )}
     </p>
-    <h1>Is {d.name} post-quantum?</h1>
+    <h1>
+      Is {d.name} <span class="nowrap">post-quantum?</span>
+    </h1>
     <p class={`verdict verdict-${verdict.key}`}>
-      <span aria-hidden="true">{verdict.icon}</span>{" "}
+      <svg class="mark" aria-hidden="true">
+        <use href={`#m-${verdict.key}`} />
+      </svg>
       {overview ? "Depends on which one you use" : headline(d)}
     </p>
     {others.length > 0 && (
