@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Red Hat Enterprise Linux 9
+kind: operating-system
+vendor: Red Hat
+homepage: https://www.redhat.com/en/technologies/linux-platforms/enterprise-linux
+part_of: rhel
+depends_on: [openssl, openssh]
+summary: >-
+  RHEL 9 does not use post-quantum key exchange by default. Since 9.7 an administrator can turn it on
+  for TLS, and since 9.8 also for SSH.
+last_verified: "2026-12-22"
+components:
+  - id: tls
+    name: TLS
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        since: "9.7"
+        conditions: Only after you set the system-wide policy to `DEFAULT:PQ` and restart.
+        sources:
+          - title: Red Hat guidance on accelerated post-quantum migration
+            url: https://access.redhat.com/kb/guidance-on-accelerated-post-quantum-migration
+      - type: authentication
+        status: unknown
+  - id: ssh
+    name: OpenSSH
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        since: "9.8"
+        conditions: Only after you set the system-wide policy to `DEFAULT:PQ` and restart.
+        sources:
+          - title: Red Hat guidance on accelerated post-quantum migration
+            url: https://access.redhat.com/kb/guidance-on-accelerated-post-quantum-migration
+      - type: authentication
+        status: none
+        sources:
+          - title: Red Hat guidance on accelerated post-quantum migration
+            url: https://access.redhat.com/kb/guidance-on-accelerated-post-quantum-migration
+  - id: packages
+    name: Package signatures (RPM)
+    aspects:
+      - type: authentication
+        status: supported
+        default: false
+        since: "9.7"
+        conditions: DNF needs the multisig plugin to check post-quantum signatures.
+        sources:
+          - title: Red Hat guidance on accelerated post-quantum migration
+            url: https://access.redhat.com/kb/guidance-on-accelerated-post-quantum-migration

@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Red Hat Enterprise Linux
+kind: operating-system
+vendor: Red Hat
+homepage: https://www.redhat.com/en/technologies/linux-platforms/enterprise-linux
+aliases: [red-hat, redhat]
+summary: >-
+  The answer depends on the release. RHEL 10.1 and later use hybrid post-quantum key exchange by
+  default for TLS and SSH. RHEL 9.7 and later support it, but an administrator must turn it on.
