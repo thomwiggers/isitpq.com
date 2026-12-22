@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Postfix
+kind: tool
+homepage: https://www.postfix.org/
+depends_on: [openssl]
+summary: >-
+  Postfix takes its post-quantum support from OpenSSL. Built with OpenSSL 3.5 or later, it supports
+  hybrid post-quantum key exchange by default for sending and receiving mail.
+last_verified: "2026-12-22"
+components:
+  - id: smtp
+    name: SMTP over TLS
+    aspects:
+      - type: confidentiality
+        status: partial
+        default: true
+        algorithms: [X25519MLKEM768]
+        conditions: Built with OpenSSL 3.5 or later, over TLS 1.3, when the other mail server supports it.
+        notes: |
+          When Postfix sends mail, it uses post-quantum key exchange only if the receiving server asks
+          for it. Some mail servers cannot handle the larger first message. A custom
+          `tls_eecdh_auto_curves` list replaces the default.
+        sources:
+          - title: "Postfix manual: tls_eecdh_auto_curves"
+            url: https://www.postfix.org/postconf.5.html#tls_eecdh_auto_curves
+          - title: Postfix 3.11.0 announcement
+            url: https://www.postfix.org/announcements/postfix-3.11.0.html
+      - type: authentication
+        status: unknown
