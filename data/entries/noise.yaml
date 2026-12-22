@@ -6,9 +6,11 @@ homepage: https://noiseprotocol.org/
 summary: >-
   The Noise specification uses only classical Diffie-Hellman (Curve25519 and Curve448). The
   Hybrid Forward Secrecy extension adds a post-quantum KEM to the key exchange, but it is an
-  unofficial, unstable draft. Only a pre-shared key protects authentication against a quantum
+  unofficial, unstable draft. A newer draft from the Noise maintainers replaces Diffie-Hellman
+  with ML-KEM for both the key exchange and static keys, but it is still changing. Under the
+  current specification, only a pre-shared key protects authentication against a quantum
   computer.
-last_verified: "2026-12-04"
+last_verified: "2026-12-11"
 components:
   - id: handshake
     name: Noise handshake
@@ -50,3 +52,41 @@ components:
         sources:
           - title: The Noise Protocol Framework, revision 34, sections 7, 9, 12 and 14
             url: https://noiseprotocol.org/noise.html
+  - id: mlkem
+    name: Noise handshake with the `mlkem` modifier (draft)
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        algorithms: [MLKEM768, MLKEM1024]
+        standards: [NoiseMLKEM draft]
+        conditions: Only in handshakes that use the `mlkem` modifier.
+        notes: |
+          This is a draft from the Noise maintainers, first published 2026-12-07. It has no
+          revision number and still changes. It is not part of the Noise specification.
+
+          Both sides need software that supports the draft. It defines 13 base patterns and drops
+          patterns with `ss`. ML-KEM can run alone or combined with a Diffie-Hellman function such
+          as `448`, for example `MLKEM768+448`.
+
+          Like the Hybrid Forward Secrecy extension, the draft mixes only the KEM shared secret
+          into the session keys. It hashes the KEM ciphertext into the transcript, but not into the
+          keys.
+        sources:
+          - title: MLKEM for Noise (draft, 2026-12-11)
+            url: https://github.com/noiseprotocol/noise_update/blob/10c739fd65b4492fd78fb3823957d6a3e35a6cd2/NoiseMLKEM.md
+      - type: authentication
+        status: supported
+        default: false
+        algorithms: [MLKEM768, MLKEM1024]
+        standards: [NoiseMLKEM draft]
+        conditions: Only in handshakes that use the `mlkem` modifier with ML-KEM static keys.
+        notes: |
+          Static keys are ML-KEM keys, optionally combined with a Diffie-Hellman key. Only the
+          holder of a static key can decapsulate the KEM ciphertext sent to it and derive the
+          session keys. Every party needs a new static key that contains an ML-KEM key.
+
+          This is a draft that still changes. It is not part of the Noise specification.
+        sources:
+          - title: MLKEM for Noise (draft, 2026-12-11)
+            url: https://github.com/noiseprotocol/noise_update/blob/10c739fd65b4492fd78fb3823957d6a3e35a6cd2/NoiseMLKEM.md
