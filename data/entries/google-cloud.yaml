@@ -1,0 +1,70 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Google Cloud
+kind: cloud-service
+vendor: Google
+homepage: https://cloud.google.com/
+aliases: [gcp]
+summary: >-
+  Google Cloud load balancers use hybrid post-quantum key exchange with visitors by default since
+  October 2026. Cloud KMS offers post-quantum keys.
+last_verified: "2026-12-22"
+components:
+  - id: load-balancers
+    name: Application and proxy Network Load Balancers (visitors)
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        since_date: "2026-10"
+        algorithms: [X25519MLKEM768]
+        notes: |
+          An SSL policy set to `DEFERRED` turns it off until October 2027. Connections from the load
+          balancer to your backends do not support it.
+        sources:
+          - title: "Google Cloud docs: Post-quantum TLS"
+            url: https://docs.cloud.google.com/load-balancing/docs/post-quantum-tls
+      - type: authentication
+        status: unknown
+  - id: internal
+    name: Traffic between Google services (ALTS)
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [ML-KEM]
+        sources:
+          - title: "Google Cloud docs: Encryption in transit"
+            url: https://docs.cloud.google.com/docs/security/encryption-in-transit
+      - type: authentication
+        status: unknown
+  - id: kms
+    name: Keys in Cloud KMS
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        algorithms: [ML-KEM-768, ML-KEM-1024, X-Wing]
+        conditions: Only for keys you create with one of these algorithms.
+        notes: Symmetric keys use AES-256, which is quantum-safe.
+        sources:
+          - title: "Cloud KMS docs: Key purposes and algorithms"
+            url: https://docs.cloud.google.com/kms/docs/algorithms
+          - title: "Cloud KMS docs: Key encapsulation mechanisms"
+            url: https://docs.cloud.google.com/kms/docs/key-encapsulation-mechanisms
+      - type: authentication
+        status: supported
+        default: false
+        algorithms: [ML-DSA, SLH-DSA]
+        conditions: Only for signing keys you create with one of these algorithms.
+        sources:
+          - title: "Cloud KMS docs: Key purposes and algorithms"
+            url: https://docs.cloud.google.com/kms/docs/algorithms
+  - id: api
+    name: Google Cloud APIs and console
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
