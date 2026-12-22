@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Alpine Linux
+kind: operating-system
+vendor: Alpine Linux
+homepage: https://alpinelinux.org/
+summary: >-
+  Every supported Alpine release uses hybrid post-quantum key exchange by default for TLS with
+  OpenSSL and for SSH. Alpine 3.25 can also use post-quantum SSH keys.

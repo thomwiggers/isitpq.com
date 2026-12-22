@@ -1,0 +1,132 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Alpine Linux 3.22
+kind: operating-system
+vendor: Alpine Linux
+homepage: https://alpinelinux.org/
+part_of: alpine
+depends_on: [openssl, openssh, golang, libssh]
+summary: >-
+  Alpine 3.22 uses hybrid post-quantum key exchange by default for TLS with OpenSSL and for SSH.
+  Programs that use GnuTLS have no post-quantum key exchange. Packages are signed with RSA. Versions
+  are those you get today with all updates installed.
+last_verified: "2026-12-22"
+end_of_life:
+  date: "2027-05-01"
+  source:
+    title: Alpine Linux releases
+    url: https://alpinelinux.org/releases/
+components:
+  - id: tls-openssl
+    name: TLS with OpenSSL
+    description: The system TLS library for most programs.
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        via: { entry: openssl, version: "3.5.10" }
+        notes: Programs that set their own TLS groups only get ML-KEM if they list it.
+        sources:
+          - title: "Alpine 3.22 package: openssl"
+            url: https://pkgs.alpinelinux.org/packages?name=openssl&branch=v3.22&repo=main&arch=x86_64
+          - title: OpenSSL 3.5 release notes
+            url: https://openssl-library.org/news/openssl-3.5-notes/
+      - type: authentication
+        status: supported
+        default: false
+        algorithms: [ML-DSA-44, ML-DSA-65, ML-DSA-87]
+        via: { entry: openssl, version: "3.5.10" }
+        notes: >-
+          Post-quantum only when the verifier requires ML-DSA certificates. A verifier that still
+          accepts classical certificates can be fooled with a forged one.
+        sources:
+          - title: "Alpine 3.22 package: openssl"
+            url: https://pkgs.alpinelinux.org/packages?name=openssl&branch=v3.22&repo=main&arch=x86_64
+          - title: OpenSSL 3.5 release notes
+            url: https://openssl-library.org/news/openssl-3.5-notes/
+  - id: ssh
+    name: OpenSSH
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [mlkem768x25519-sha256, sntrup761x25519-sha512]
+        via: { entry: openssh, version: "10.0" }
+        sources:
+          - title: "Alpine 3.22 package: openssh"
+            url: https://pkgs.alpinelinux.org/packages?name=openssh&branch=v3.22&repo=main&arch=x86_64
+          - title: OpenSSH release notes
+            url: https://www.openssh.org/releasenotes.html
+      - type: authentication
+        status: none
+        notes: Post-quantum host and user keys need OpenSSH 10.6.
+        sources:
+          - title: "Alpine 3.22 package: openssh"
+            url: https://pkgs.alpinelinux.org/packages?name=openssh&branch=v3.22&repo=main&arch=x86_64
+          - title: OpenSSH release notes
+            url: https://www.openssh.org/releasenotes.html
+  - id: tls-gnutls
+    name: TLS with GnuTLS
+    aspects:
+      - type: confidentiality
+        status: none
+        notes: GnuTLS needs leancrypto for post-quantum algorithms. Alpine builds it without.
+        sources:
+          - title: Alpine 3.22 build recipe for GnuTLS
+            url: https://github.com/alpinelinux/aports/blob/3.22-stable/main/gnutls/APKBUILD
+          - title: GnuTLS 3.8.14 NEWS
+            url: https://gitlab.com/gnutls/gnutls/-/blob/3.8.14/NEWS
+      - type: authentication
+        status: none
+        sources:
+          - title: Alpine 3.22 build recipe for GnuTLS
+            url: https://github.com/alpinelinux/aports/blob/3.22-stable/main/gnutls/APKBUILD
+          - title: GnuTLS 3.8.14 NEWS
+            url: https://gitlab.com/gnutls/gnutls/-/blob/3.8.14/NEWS
+  - id: go
+    name: Go toolchain
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        via: { entry: golang, version: "1.24" }
+        sources:
+          - title: "Alpine 3.22 package: go"
+            url: https://pkgs.alpinelinux.org/packages?name=go&branch=v3.22&repo=community&arch=x86_64
+          - title: Go 1.24 release notes
+            url: https://go.dev/doc/go1.24
+      - type: authentication
+        status: none
+        notes: ML-DSA certificates need Go 1.27.
+        sources:
+          - title: "Alpine 3.22 package: go"
+            url: https://pkgs.alpinelinux.org/packages?name=go&branch=v3.22&repo=community&arch=x86_64
+          - title: Go 1.27 release notes
+            url: https://go.dev/doc/go1.27
+  - id: libssh
+    name: libssh
+    description: SSH library used by programs other than OpenSSH.
+    aspects:
+      - type: confidentiality
+        status: none
+        notes: Post-quantum key exchange needs libssh 0.12.
+        sources:
+          - title: "Alpine 3.22 package: libssh"
+            url: https://pkgs.alpinelinux.org/packages?name=libssh&branch=v3.22&repo=community&arch=x86_64
+          - title: libssh 0.12.0 change log
+            url: https://gitlab.com/libssh/libssh-mirror/-/blob/libssh-0.12.0/CHANGELOG
+  - id: packages
+    name: Package signatures (apk)
+    aspects:
+      - type: authentication
+        status: none
+        algorithms: [RSA]
+        sources:
+          - title: "apk-tools: package format"
+            url: https://github.com/alpinelinux/apk-tools/blob/master/doc/apk-v2.5.scd
+          - title: Measured 2026-12-22
+            url: https://dl-cdn.alpinelinux.org/alpine/v3.22/main/x86_64/APKINDEX.tar.gz
