@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: PyPI
+kind: service
+vendor: Python Software Foundation
+homepage: https://pypi.org/
+summary: Package attestations on PyPI use ECDSA, which is not post-quantum. TLS is not confirmed.
+last_verified: "2026-12-22"
+components:
+  - id: attestations
+    name: Package attestations
+    primary: true
+    aspects:
+      - type: authentication
+        status: none
+        algorithms: [ECDSA P-256]
+        sources:
+          - title: "PEP 740: Index support for digital attestations"
+            url: https://peps.python.org/pep-0740/
+          - title: "PyPI Docs: Attestations"
+            url: https://docs.pypi.org/attestations/
+  - id: tls
+    name: Website and downloads (TLS)
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
