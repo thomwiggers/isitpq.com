@@ -11,7 +11,7 @@ summary: >-
   for SSH, and in Go programs. NSS supports it but sends no ML-KEM key share by default.
   GnuTLS, libssh and strongSwan have no post-quantum key exchange. The package archive is
   signed with RSA and EdDSA. Versions are those you get today with all updates installed.
-last_verified: "2026-12-03"
+last_verified: "2026-12-22"
 end_of_life:
   date: "2030-06-30"
   note: |
@@ -29,7 +29,7 @@ components:
         status: supported
         default: true
         algorithms: [X25519MLKEM768]
-        via: { entry: openssl, version: "3.5.9" }
+        via: { entry: openssl, version: "3.5.10" }
         notes: |
           Debian keeps OpenSSL's default key shares. Programs that set their own TLS groups
           only get ML-KEM if they list it.
@@ -44,7 +44,7 @@ components:
         status: supported
         default: false
         algorithms: [ML-DSA-44, ML-DSA-65, ML-DSA-87]
-        via: { entry: openssl, version: "3.5.9" }
+        via: { entry: openssl, version: "3.5.10" }
         notes: Post-quantum only with ML-DSA certificates.
         sources:
           - title: OpenSSL 3.5 release notes
@@ -150,7 +150,7 @@ components:
         status: supported
         default: true
         algorithms: [X25519MLKEM768]
-        via: { entry: openssl, version: "3.5.9" }
+        via: { entry: openssl, version: "3.5.10" }
         conditions: Only when the configuration sets no `tls-groups` and both peers use OpenSSL 3.5 or later.
         sources:
           - title: OpenVPN 2.6.14 sets TLS groups only when `tls-groups` is configured (src/openvpn/ssl.c)
@@ -230,9 +230,9 @@ components:
           The main archive's release file carries two RSA signatures and one EdDSA signature.
           The security archive's release file carries two RSA signatures.
         sources:
-          - title: Measured 2026-12-03
+          - title: Measured 2026-12-22
             url: http://deb.debian.org/debian/dists/trixie/InRelease
-          - title: Measured 2026-12-03
+          - title: Measured 2026-12-22
             url: http://security.debian.org/debian-security/dists/trixie-security/InRelease
   - id: secure-boot
     name: Secure Boot and kernel signing
