@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: MariaDB
+kind: tool
+vendor: MariaDB Foundation
+homepage: https://mariadb.org/
+depends_on: [openssl]
+summary: >-
+  MariaDB uses hybrid post-quantum key exchange by default when it runs with OpenSSL 3.5 or later. Older OpenSSL versions only give classical key exchange.
+last_verified: "2026-12-22"
+components:
+  - id: tls
+    name: TLS
+    aspects:
+      - type: confidentiality
+        status: partial
+        default: true
+        algorithms: [X25519MLKEM768]
+        conditions: With OpenSSL 3.5 or later and TLS 1.3 enabled.
+        sources:
+          - title: "MariaDB docs: Post-Quantum Cryptography in MariaDB TLS"
+            url: https://mariadb.com/docs/server/security/encryption/data-in-transit-encryption/post-quantum-cryptography-in-mariadb-tls
+          - title: "OpenSSL 3.5 release notes"
+            url: https://openssl-library.org/news/openssl-3.5-notes/
+      - type: authentication
+        status: unknown
