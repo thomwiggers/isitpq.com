@@ -1,0 +1,84 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: iOS
+kind: operating-system
+vendor: Apple
+homepage: https://www.apple.com/ios/
+aliases: [ipados]
+summary: >-
+  Since iOS 26, apps that use Apple's networking frameworks use hybrid post-quantum key exchange
+  by default. The built-in VPN client and the connection to Apple Watch also support it. The same
+  holds for iPadOS 26.
+last_verified: "2026-12-22"
+components:
+  - id: tls
+    name: TLS for apps and system services
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        since: "26"
+        algorithms: [X25519MLKEM768]
+        conditions: Apps that use the URLSession or Network frameworks.
+        notes: Apps that bring their own TLS library depend on that library.
+        sources:
+          - title: "Apple Support: Prepare your network for quantum-secure encryption in TLS"
+            url: https://support.apple.com/en-us/122756
+          - title: "Apple Platform Security: Quantum-secure cryptography in Apple operating systems"
+            url: https://support.apple.com/guide/security/quantum-secure-cryptography-apple-devices-secc7c82e533/web
+          - title: "Apple Platform Security: TLS security"
+            url: https://support.apple.com/guide/security/tls-security-sec100a75d12/web
+      - type: authentication
+        status: unknown
+  - id: vpn
+    name: Built-in VPN client (IKEv2)
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        since: "26"
+        conditions: Only when the VPN server supports it too.
+        sources:
+          - title: "Apple Platform Security: Quantum-secure cryptography in Apple operating systems"
+            url: https://support.apple.com/guide/security/quantum-secure-cryptography-apple-devices-secc7c82e533/web
+      - type: authentication
+        status: unknown
+  - id: watch
+    name: Connection to Apple Watch
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        since: "26"
+        algorithms: [ML-KEM-1024, ML-KEM-768]
+        conditions: The watch needs watchOS 26 or later.
+        sources:
+          - title: "Apple Platform Security: System security for watchOS"
+            url: https://support.apple.com/guide/security/system-security-for-watchos-secc7d85209d/web
+      - type: authentication
+        status: unknown
+  - id: crypto
+    name: Cryptography API for apps (CryptoKit)
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        since: "26"
+        algorithms: [ML-KEM-768, ML-KEM-1024]
+        sources:
+          - title: "Apple Platform Security: Quantum-secure cryptography in Apple operating systems"
+            url: https://support.apple.com/guide/security/quantum-secure-cryptography-apple-devices-secc7c82e533/web
+      - type: authentication
+        status: supported
+        default: false
+        since: "26"
+        algorithms: [ML-DSA-65, ML-DSA-87]
+        sources:
+          - title: "Apple Platform Security: Quantum-secure cryptography in Apple operating systems"
+            url: https://support.apple.com/guide/security/quantum-secure-cryptography-apple-devices-secc7c82e533/web
+  - id: updates
+    name: Software updates and app signatures
+    aspects:
+      - type: authentication
+        status: unknown
