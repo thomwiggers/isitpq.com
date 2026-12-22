@@ -6,9 +6,9 @@ vendor: Signal Messenger, LLC
 homepage: https://signal.org/
 summary: >-
   Messages are protected against a future quantum computer: Signal sets up chats with PQXDH
-  and mixes ML-KEM into the ongoing ratchet. Some parts still rely on classical key
-  exchange: the TLS connection from the apps to Signal's servers, sealed sender and linking
-  a new device. Public-key authentication is classical: identity keys, key verification and
+  and mixes ML-KEM into the ongoing ratchet. Current apps also use post-quantum TLS to
+  reach Signal's servers. Sealed sender and linking a new device still rely on classical
+  key exchange. Public-key authentication is classical: identity keys, key verification and
   the certificates Signal signs. Backups use symmetric encryption and HMAC.
 last_verified: "2026-12-03"
 components:
@@ -131,7 +131,11 @@ components:
           The existing device sends the account's keys to the new device, encrypted with `X25519`
           only. These include the identity private keys and the account entropy pool, from which
           the backup key comes.
+
+          libsignal 0.110.0 adds a post-quantum way to link devices. The apps do not use it yet.
         sources:
+          - title: libsignal v0.110.0 release notes
+            url: https://github.com/signalapp/libsignal/blob/v0.110.0/RELEASE_NOTES.md
           - title: "libsignal v0.108.8 source: provisioning/src/lib.rs"
             url: https://github.com/signalapp/libsignal/blob/v0.108.8/rust/provisioning/src/lib.rs
           - title: "Signal Android source: Provisioning.proto"
@@ -205,23 +209,28 @@ components:
     description: The TLS connection the apps use to reach `chat.signal.org`.
     aspects:
       - type: confidentiality
-        status: none
-        notes: |
-          The server accepts `X25519MLKEM768`, but the apps offer only `X25519`, `P-256` and `P-384`.
-
-          libsignal 0.109.0, released 2026-12-03, offers `X25519MLKEM768` first. The Android, iOS
-          and desktop apps still build with libsignal 0.108.8.
+        status: supported
+        default: true
+        since_date: "2026-12-18"
+        algorithms: [X25519MLKEM768]
+        conditions: Only with Signal 8.39 or later on Android and desktop, or 8.41 or later on iOS.
+        notes: Older app versions offer only `X25519`, `P-256` and `P-384`. Update the app on every device.
+        history:
+          - date: "2026-12-03"
+            note: libsignal v0.109.0 offers `X25519MLKEM768` first.
         sources:
           - title: "libsignal v0.108.8 source: net/infra/src/tcp_ssl.rs"
             url: https://github.com/signalapp/libsignal/blob/v0.108.8/rust/net/infra/src/tcp_ssl.rs
           - title: "libsignal v0.109.0 source: net/infra/src/tcp_ssl.rs"
             url: https://github.com/signalapp/libsignal/blob/v0.109.0/rust/net/infra/src/tcp_ssl.rs#L239
-          - title: "Signal Android source: libsignal version, libs.versions.toml"
-            url: https://github.com/signalapp/Signal-Android/blob/a9e65a59fbe7780966d2d3cf15623e9d2a0c2541/gradle/libs.versions.toml#L31
-          - title: "Signal iOS source: libsignal version, BinaryDependencies/Package.swift"
-            url: https://github.com/signalapp/Signal-iOS/blob/bfac545b7c9c0797bed7ef56a6ead8c44fdf6e2d/BinaryDependencies/Package.swift#L30
-          - title: "Signal Desktop source: libsignal version, package.json"
-            url: https://github.com/signalapp/Signal-Desktop/blob/c1bd1e308ca5339577d55b7380f183ab3040bdcc/package.json#L134
+          - title: "libsignal v0.109.2 source: net/infra/src/tcp_ssl.rs"
+            url: https://github.com/signalapp/libsignal/blob/v0.109.2/rust/net/infra/src/tcp_ssl.rs#L241
+          - title: "Signal Android 8.39.5 source: libsignal 0.109.2, libs.versions.toml"
+            url: https://github.com/signalapp/Signal-Android/blob/v8.39.5/gradle/libs.versions.toml#L31
+          - title: "Signal iOS 8.41.0 source: libsignal 0.109.2, BinaryDependencies/Package.swift"
+            url: https://github.com/signalapp/Signal-iOS/blob/8.41.0.2075/BinaryDependencies/Package.swift#L30
+          - title: "Signal Desktop 8.39.0 source: libsignal 0.109.3, package.json"
+            url: https://github.com/signalapp/Signal-Desktop/blob/v8.39.0/package.json#L134
           - title: Measured 2026-12-03
             url: https://chat.signal.org
       - type: authentication

@@ -1,0 +1,70 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: HPKE (Hybrid Public Key Encryption)
+kind: protocol
+homepage: https://datatracker.ietf.org/wg/hpke/about/
+aliases: [rfc9180]
+summary: >-
+  HPKE encrypts data to a recipient's public key. TLS Encrypted Client Hello, MLS and
+  Oblivious HTTP use it. The published standard has only classical key exchange. A
+  working group draft adds ML-KEM and hybrid ML-KEM, and these already have code points.
+  Only recipients with a post-quantum key get post-quantum protection.
+last_verified: "2026-12-09"
+components:
+  - id: hpke
+    name: HPKE encryption
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        algorithms: [ML-KEM-512, ML-KEM-768, ML-KEM-1024, MLKEM768-X25519, MLKEM768-P256, MLKEM1024-P384]
+        standards: [RFC 9180, draft-ietf-hpke-hpke, draft-ietf-hpke-pq]
+        conditions: Only when the recipient has an ML-KEM or hybrid ML-KEM key.
+        notes: |
+          RFC 9180 defines only classical Diffie-Hellman KEMs. Its update
+          (`draft-ietf-hpke-hpke`) is approved and waiting for publication as an RFC. It
+          adds no post-quantum KEMs.
+
+          The post-quantum KEMs are in `draft-ietf-hpke-pq`, a working group draft. IANA
+          lists the ML-KEM code points from an earlier individual draft. It lists
+          `MLKEM768-X25519` (0x647A) as X-Wing. The working group draft asks IANA to rename
+          it.
+
+          Data encrypted to a classical recipient key stays at risk. Applications that use
+          HPKE choose the KEM. Check the application, not only the library.
+        sources:
+          - title: "RFC 9180: Hybrid Public Key Encryption, section 7.1"
+            url: https://www.rfc-editor.org/rfc/rfc9180.html#section-7.1
+          - title: "draft-ietf-hpke-hpke: Hybrid Public Key Encryption"
+            url: https://datatracker.ietf.org/doc/draft-ietf-hpke-hpke/
+          - title: "draft-ietf-hpke-pq: Post-Quantum and Post-Quantum/Traditional Hybrid Algorithms for HPKE"
+            url: https://datatracker.ietf.org/doc/draft-ietf-hpke-pq/
+          - title: "IANA: HPKE KEM Identifiers registry"
+            url: https://www.iana.org/assignments/hpke/hpke.xhtml#hpke-kem-ids
+          - title: "RFC 9849: TLS Encrypted Client Hello, section 4"
+            url: https://www.rfc-editor.org/rfc/rfc9849.html#section-4
+          - title: "RFC 9420: The Messaging Layer Security (MLS) Protocol"
+            url: https://www.rfc-editor.org/rfc/rfc9420.html
+          - title: "RFC 9458: Oblivious HTTP, section 4"
+            url: https://www.rfc-editor.org/rfc/rfc9458.html#section-4
+      - type: authentication
+        status: supported
+        default: false
+        mechanism: pre-shared-key
+        standards: [RFC 9180, draft-ietf-hpke-hpke]
+        conditions: Only in PSK mode (`mode_psk`), with a pre-shared key that only sender and recipient hold.
+        notes: |
+          The base mode does not authenticate the sender.
+
+          The Auth and AuthPSK modes of RFC 9180 authenticate the sender with a classical
+          Diffie-Hellman key. The post-quantum KEMs do not support them. The update to HPKE
+          no longer specifies these modes. Use PSK mode or a post-quantum signature instead.
+        sources:
+          - title: "RFC 9180: Hybrid Public Key Encryption, section 5.1.2: Authentication Using a Pre-Shared Key"
+            url: https://www.rfc-editor.org/rfc/rfc9180.html#section-5.1.2
+          - title: "RFC 9180, section 5.1.3: Authentication Using an Asymmetric Key"
+            url: https://www.rfc-editor.org/rfc/rfc9180.html#section-5.1.3
+          - title: "draft-ietf-hpke-pq, section 7.2: Asymmetric-Key-Authenticated Modes of RFC9180"
+            url: https://datatracker.ietf.org/doc/draft-ietf-hpke-pq/
+          - title: "draft-ietf-hpke-hpke, Appendix A: Differences from RFC 9180"
+            url: https://datatracker.ietf.org/doc/draft-ietf-hpke-hpke/

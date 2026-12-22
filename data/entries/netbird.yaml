@@ -1,0 +1,123 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: NetBird
+kind: service
+vendor: NetBird GmbH
+homepage: https://netbird.io/
+depends_on: [golang]
+summary: >-
+  NetBird can protect tunnels between peers with a hybrid X25519 and ML-KEM-1024 key
+  exchange since v0.85.0. The feature is experimental and off by default. Without it,
+  peers use classical WireGuard. The older Rosenpass option is deprecated. Peer
+  authentication stays classical. The connections to NetBird's cloud servers use
+  post-quantum TLS.
+last_verified: "2026-12-11"
+components:
+  - id: tunnel-desktop
+    name: Peer-to-peer tunnel, desktop and server clients
+    primary: true
+    platforms: [windows, macos, linux, server, cli]
+    description: >-
+      WireGuard tunnels between peers. The clients agree on the WireGuard pre-shared key
+      through NetBird's Signal service and repeat the exchange about every two minutes.
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        since: "0.85.0"
+        since_date: "2026-12-07"
+        algorithms: [X25519+ML-KEM-1024]
+        conditions: >-
+          Only when both peers run v0.85.0 or later with ML-KEM turned on, by
+          `netbird up --enable-pq-mlkem`, an environment variable, MDM or the account
+          setting in NetBird Management.
+        notes: |
+          NetBird calls ML-KEM support experimental. Its settings may change.
+
+          In permissive mode, a peer still connects to peers without ML-KEM over classical
+          WireGuard. Strict mode blocks those connections. Turn it on only when every peer
+          runs ML-KEM.
+
+          The older Rosenpass option (`--enable-rosenpass`, since v0.25.4) also adds a
+          post-quantum pre-shared key. NetBird marks it deprecated since v0.82.0 and may
+          remove it.
+        history:
+          - version: "0.25.4"
+            note: Optional Rosenpass key exchange for the WireGuard pre-shared key.
+        sources:
+          - title: "NetBird Docs: Enable Quantum-Resistance"
+            url: https://docs.netbird.io/client/post-quantum-key-exchange
+          - title: NetBird v0.85.1 client/internal/pqkem/README.md
+            url: https://github.com/netbirdio/netbird/blob/v0.85.1/client/internal/pqkem/README.md
+          - title: NetBird v0.85.0 client/internal/pqkem/README.md
+            url: https://github.com/netbirdio/netbird/blob/v0.85.0/client/internal/pqkem/README.md
+      - type: authentication
+        status: none
+        notes: Peers authenticate with X25519 WireGuard keys, also during the ML-KEM exchange. An attacker who can break X25519 during the exchange can pose as a peer.
+        sources:
+          - title: "NetBird Docs: Enable Quantum-Resistance"
+            url: https://docs.netbird.io/client/post-quantum-key-exchange
+  - id: tunnel-mobile
+    name: Peer-to-peer tunnel, Android and iOS apps
+    primary: true
+    platforms: [android, ios]
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        conditions: Only with Rosenpass turned on under Settings → Advanced, on both peers.
+        notes: The mobile apps do not offer ML-KEM yet. Rosenpass is deprecated.
+        sources:
+          - title: "NetBird Docs: Enable Quantum-Resistance"
+            url: https://docs.netbird.io/client/post-quantum-key-exchange
+      - type: authentication
+        status: none
+        notes: Peers authenticate with X25519 WireGuard keys.
+        sources:
+          - title: "NetBird Docs: Enable Quantum-Resistance"
+            url: https://docs.netbird.io/client/post-quantum-key-exchange
+  - id: management
+    name: Management and Signal servers (api.netbird.io, signal.netbird.io)
+    description: >-
+      Clients get their configuration and peer list from Management and exchange
+      connection offers through Signal. NetBird runs both for its cloud service.
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        via: { entry: golang, version: "1.26" }
+        conditions: NetBird's cloud servers. Self-hosted servers depend on how you deploy them.
+        sources:
+          - title: Measured 2026-12-11
+            url: https://api.netbird.io
+          - title: Measured 2026-12-11
+            url: https://signal.netbird.io
+          - title: NetBird v0.85.1 go.mod
+            url: https://github.com/netbirdio/netbird/blob/v0.85.1/go.mod#L3-L7
+      - type: authentication
+        status: none
+        sources:
+          - title: Measured 2026-12-11
+            url: https://api.netbird.io
+          - title: Measured 2026-12-11
+            url: https://signal.netbird.io
+  - id: website
+    name: Website and dashboard (netbird.io, app.netbird.io)
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        sources:
+          - title: Measured 2026-12-11
+            url: https://netbird.io
+          - title: Measured 2026-12-11
+            url: https://app.netbird.io
+      - type: authentication
+        status: none
+        sources:
+          - title: Measured 2026-12-11
+            url: https://netbird.io
+          - title: Measured 2026-12-11
+            url: https://app.netbird.io

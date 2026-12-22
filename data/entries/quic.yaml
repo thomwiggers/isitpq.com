@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: QUIC and HTTP/3
+kind: protocol
+homepage: https://datatracker.ietf.org/wg/quic/about/
+aliases: [http3, http-3]
+depends_on: [tls]
+summary: >-
+  QUIC secures its connections with the TLS 1.3 handshake, and HTTP/3 runs over QUIC. Both
+  get the same post-quantum key exchange and certificates as TLS 1.3. QUIC never falls back
+  to TLS 1.2.
+last_verified: "2026-12-09"
+components:
+  - id: quic
+    name: QUIC handshake (TLS 1.3)
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        algorithms: [X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024]
+        standards: [RFC 9001, RFC 9000, RFC 9114, RFC 9954, RFC 10024]
+        conditions: Only when client and server both offer a post-quantum TLS group.
+        notes: |
+          QUIC requires TLS 1.3 or newer. Clients must not offer older versions, and either
+          side ends the connection if one is negotiated.
+
+          Post-quantum key shares are large: 1216 bytes for `X25519MLKEM768`. The first client
+          message can then span more than one QUIC packet.
+        sources:
+          - title: "RFC 9001: Using TLS to Secure QUIC, sections 4.2 and 4.3"
+            url: https://www.rfc-editor.org/rfc/rfc9001.html#section-4.2
+          - title: "RFC 9000: QUIC: A UDP-Based Multiplexed and Secure Transport"
+            url: https://www.rfc-editor.org/rfc/rfc9000.html
+          - title: "RFC 9114: HTTP/3"
+            url: https://www.rfc-editor.org/rfc/rfc9114.html
+          - title: "RFC 9954: Hybrid Key Exchange in TLS 1.3"
+            url: https://www.rfc-editor.org/rfc/rfc9954.html
+          - title: "RFC 10024: Post-Quantum Traditional (PQ/T) Hybrid Key Agreement Mechanisms for TLS 1.3"
+            url: https://www.rfc-editor.org/rfc/rfc10024.html
+      - type: authentication
+        status: supported
+        default: false
+        algorithms: [mldsa44, mldsa65, mldsa87]
+        standards: [RFC 9001, draft-ietf-tls-mldsa, RFC 9881]
+        conditions: Only with an ML-DSA certificate and a peer that accepts it.
+        notes: |
+          QUIC authenticates the server with its TLS 1.3 certificate. The ML-DSA specification
+          for TLS 1.3 is approved and waiting for publication as an RFC.
+        sources:
+          - title: "RFC 9001: Using TLS to Secure QUIC, section 4.4"
+            url: https://www.rfc-editor.org/rfc/rfc9001.html#section-4.4
+          - title: "draft-ietf-tls-mldsa: Use of ML-DSA in TLS 1.3"
+            url: https://datatracker.ietf.org/doc/draft-ietf-tls-mldsa/
+          - title: "RFC 9881: Algorithm Identifiers for ML-DSA in X.509 certificates"
+            url: https://www.rfc-editor.org/rfc/rfc9881.html
