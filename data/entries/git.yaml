@@ -1,0 +1,39 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Git
+kind: tool
+homepage: https://git-scm.com/
+depends_on: [openssh, gnupg, curl]
+summary: >-
+  Commit and tag signatures are classical by default. You can sign with a post-quantum SSH key if
+  you have OpenSSH 10.6 or later.
+last_verified: "2026-12-22"
+components:
+  - id: signing
+    name: Commit and tag signatures
+    aspects:
+      - type: authentication
+        status: supported
+        default: false
+        algorithms: [ssh-mldsa44-ed25519]
+        via: { entry: openssh, version: "10.6" }
+        conditions: Only with `gpg.format` set to `ssh` and a post-quantum SSH key.
+        notes: >-
+          The verifier needs OpenSSH 10.6 too, and must trust no classical key of the signer.
+          OpenPGP signatures made with GnuPG are classical.
+        sources:
+          - title: "Git docs: gpg.format"
+            url: https://git-scm.com/docs/git-config#Documentation/git-config.txt-gpgformat
+          - title: "Git docs: gitformat-signature"
+            url: https://git-scm.com/docs/gitformat-signature
+          - title: OpenSSH release notes
+            url: https://www.openssh.org/releasenotes.html
+  - id: transport
+    name: Clone, fetch and push
+    description: >-
+      Git uses your system's SSH client and curl for connections. Their protection decides yours.
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
