@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: KeePassXC
+kind: application
+homepage: https://keepassxc.org/
+summary: >-
+  KeePassXC encrypts its database with symmetric cryptography, which is quantum-safe. Passkeys stored
+  in it are classical.
+last_verified: "2026-12-22"
+components:
+  - id: database
+    name: Password database
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [AES-256]
+        sources:
+          - title: "KeePassXC 2.7.11 source: default database cipher"
+            url: https://github.com/keepassxreboot/keepassxc/blob/2.7.11/src/core/Database.h#L196
+  - id: passkeys
+    name: Passkeys
+    aspects:
+      - type: authentication
+        status: none
+        algorithms: [ECDSA P-256, Ed25519, RSA-2048]
+        sources:
+          - title: "KeePassXC 2.7.11 source: supported passkey algorithms"
+            url: https://github.com/keepassxreboot/keepassxc/blob/2.7.11/src/browser/BrowserPasskeys.cpp#L230-L231
