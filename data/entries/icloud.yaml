@@ -1,0 +1,38 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: iCloud
+kind: service
+vendor: Apple
+homepage: https://www.icloud.com/
+summary: >-
+  iCloud Keychain, which also carries the keys for end-to-end encrypted iCloud data, identifies your
+  devices with classical keys. Apple does not say which algorithms protect those keys while they
+  move between devices.
+last_verified: "2026-12-22"
+components:
+  - id: keychain
+    name: iCloud Keychain syncing
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: none
+        algorithms: [P-384, P-256]
+        notes: Your devices sign the list of devices they trust with these keys.
+        sources:
+          - title: "Apple Platform Security: Secure keychain syncing"
+            url: https://support.apple.com/guide/security/secure-keychain-syncing-sec0a319b35f/web
+  - id: data
+    name: Files, photos and backups
+    description: Data that iCloud stores for you, with or without Advanced Data Protection.
+    aspects:
+      - type: confidentiality
+        status: unknown
+  - id: website
+    name: iCloud.com and device connections (TLS)
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
