@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: GitLab (self-managed)
+kind: application
+vendor: GitLab
+homepage: https://about.gitlab.com/install/
+depends_on: [openssl, nginx, openssh]
+summary: >-
+  The web server in the GitLab Linux package uses hybrid post-quantum key exchange by default. Users
+  can add post-quantum SSH keys if the server runs OpenSSH 10.6 or later. Signed tokens use RSA.
+  GitLab.com has its own entry.
+last_verified: "2026-12-22"
+components:
+  - id: https
+    name: Website, API and Git over HTTPS (Linux package)
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        via: { entry: openssl, version: "3.5.9" }
+        conditions: Not in the FIPS packages. If a proxy or load balancer handles TLS, that decides.
+        sources:
+          - title: "GitLab 19.7 Linux package: bundled versions"
+            url: https://gitlab.com/gitlab-org/omnibus-gitlab/-/blob/19.7.0+ce.0/gitlab-ci-config/variables.yml
+          - title: "GitLab 19.7 Linux package: configuration template"
+            url: https://gitlab.com/gitlab-org/omnibus-gitlab/-/blob/19.7.0+ce.0/files/gitlab-config-template/gitlab.rb.template
+          - title: OpenSSL 3.5 release notes
+            url: https://openssl-library.org/news/openssl-3.5-notes/
+      - type: authentication
+        status: unknown
+  - id: ssh-keys
+    name: SSH keys of users
+    primary: true
+    aspects:
+      - type: authentication
+        status: supported
+        default: false
+        algorithms: [ssh-mldsa44-ed25519]
+        conditions: Only when the server runs OpenSSH 10.6 or later. Not in FIPS mode.
+        notes: >-
+          Accounts that also have a classical key stay vulnerable to a forged login with that key.
+        sources:
+          - title: "GitLab docs: Supported SSH key types"
+            url: https://docs.gitlab.com/user/ssh/#supported-ssh-key-types
+  - id: ssh
+    name: "Git over SSH: key exchange"
+    description: The package uses the SSH server of your operating system. Its version decides.
+    aspects:
+      - type: confidentiality
+        status: unknown
+  - id: tokens
+    name: ID tokens for CI/CD jobs
+    aspects:
+      - type: authentication
+        status: none
+        algorithms: [RS256]
+        sources:
+          - title: "GitLab docs: ID token authentication"
+            url: https://docs.gitlab.com/ci/secrets/id_token_authentication/
