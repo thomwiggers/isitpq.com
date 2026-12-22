@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: NuGet
+kind: service
+vendor: Microsoft
+homepage: https://www.nuget.org/
+summary: >-
+  NuGet package signatures need RSA certificates, which are not post-quantum. TLS is not confirmed.
+last_verified: "2026-12-22"
+components:
+  - id: signatures
+    name: Package signatures
+    primary: true
+    aspects:
+      - type: authentication
+        status: none
+        algorithms: [RSA]
+        sources:
+          - title: "Microsoft Learn: Signed packages"
+            url: https://learn.microsoft.com/en-us/nuget/reference/signed-packages-reference
+  - id: tls
+    name: Website and downloads (TLS)
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
