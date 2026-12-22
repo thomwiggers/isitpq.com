@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: OMEMO (XMPP)
+kind: protocol
+vendor: XMPP Standards Foundation
+homepage: https://xmpp.org/extensions/xep-0384.html
+aliases: [xmpp-omemo]
+summary: >-
+  OMEMO, the end-to-end encryption for XMPP chats, uses classical key exchange and signatures. A
+  future quantum computer could decrypt recorded chats.
+last_verified: "2026-12-22"
+components:
+  - id: e2ee
+    name: End-to-end encryption
+    aspects:
+      - type: confidentiality
+        status: none
+        algorithms: [X25519]
+        standards: [XEP-0384]
+        sources:
+          - title: "XEP-0384: OMEMO Encryption"
+            url: https://xmpp.org/extensions/xep-0384.html
+      - type: authentication
+        status: none
+        algorithms: [X25519, Ed25519]
+        standards: [XEP-0384]
+        sources:
+          - title: "XEP-0384: OMEMO Encryption"
+            url: https://xmpp.org/extensions/xep-0384.html
