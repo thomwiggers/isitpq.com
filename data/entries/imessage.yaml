@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: iMessage
+kind: application
+vendor: Apple
+homepage: https://support.apple.com/messages
+summary: >-
+  iMessage has used hybrid post-quantum encryption (PQ3) since iOS 17.4 and macOS 14.4, for the
+  first message and for later key updates. Senders are still authenticated with classical
+  signatures.
+last_verified: "2026-12-22"
+components:
+  - id: messages
+    name: End-to-end encryption (PQ3)
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [Kyber-1024, Kyber-768]
+        conditions: Every device in the conversation needs iOS 17.4, iPadOS 17.4, macOS 14.4 or watchOS 10.4 or later.
+        notes: |
+          PQ3 combines Kyber with classical P-256. It adds fresh post-quantum keys during the
+          conversation, but not with every message.
+        sources:
+          - title: "Apple Security Research: iMessage with PQ3"
+            url: https://security.apple.com/blog/imessage-pq3/
+          - title: "Apple Platform Security: Quantum-secure cryptography in Apple operating systems"
+            url: https://support.apple.com/guide/security/quantum-secure-cryptography-apple-devices-secc7c82e533/web
+      - type: authentication
+        status: none
+        algorithms: [ECDSA P-256]
+        notes: Each message is signed with a P-256 key from the sender's device.
+        sources:
+          - title: "Apple Security Research: iMessage with PQ3"
+            url: https://security.apple.com/blog/imessage-pq3/
+  - id: contact-key-verification
+    name: Contact Key Verification
+    aspects:
+      - type: authentication
+        status: none
+        notes: The account key that identifies a contact is classical.
+        sources:
+          - title: "Apple Security Research: iMessage with PQ3"
+            url: https://security.apple.com/blog/imessage-pq3/
+  - id: icloud
+    name: Messages in iCloud
+    aspects:
+      - type: confidentiality
+        status: unknown
