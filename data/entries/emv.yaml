@@ -1,0 +1,41 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: EMV payment cards
+kind: protocol
+vendor: EMVCo
+homepage: https://www.emvco.com/
+aliases: [payment-cards]
+summary: >-
+  Most card payments are approved online with symmetric cryptography. Offline checks, for example at
+  transit gates, use classical signatures.
+last_verified: "2026-12-22"
+components:
+  - id: online
+    name: Online payments
+    description: The bank checks a code that the card creates with a symmetric key.
+    primary: true
+    aspects:
+      - type: authentication
+        status: partial
+        default: true
+        algorithms: [AES]
+        conditions: Only cards that use AES. Others use Triple DES, which is weaker.
+        sources:
+          - title: "EMVCo: Quantum computing and EMV Chip"
+            url: https://www.emvco.com/knowledge-hub/quantum-computing-and-emv-chip-whats-the-threat/
+  - id: offline
+    name: Offline card authentication
+    description: The terminal checks the card itself, without a connection to the bank.
+    primary: true
+    aspects:
+      - type: authentication
+        status: none
+        algorithms: [RSA, ECC]
+        notes: >-
+          A quantum attacker could forge cards that pass this check. EMVCo is studying how to reduce
+          this risk.
+        sources:
+          - title: "EMVCo: Quantum computing and EMV Chip"
+            url: https://www.emvco.com/knowledge-hub/quantum-computing-and-emv-chip-whats-the-threat/
+          - title: "EMVCo: EMV Contact Chip"
+            url: https://www.emvco.com/emv-technologies/emv-contact-chip/
