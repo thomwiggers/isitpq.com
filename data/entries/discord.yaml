@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Discord
+kind: application
+vendor: Discord
+homepage: https://discord.com/
+summary: >-
+  End-to-end encrypted voice and video calls on Discord use classical key exchange. A future quantum
+  computer could decrypt recorded calls.
+last_verified: "2026-12-22"
+components:
+  - id: calls
+    name: End-to-end encrypted calls (DAVE)
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: none
+        algorithms: [ECDH P-256]
+        sources:
+          - title: "Discord DAVE protocol: MLS parameters"
+            url: https://github.com/discord/dave-protocol/blob/main/protocol.md
+      - type: authentication
+        status: none
+        algorithms: [ECDSA P-256]
+        sources:
+          - title: "Discord DAVE protocol: MLS parameters"
+            url: https://github.com/discord/dave-protocol/blob/main/protocol.md
+  - id: website
+    name: Text chat, website and apps (TLS)
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
