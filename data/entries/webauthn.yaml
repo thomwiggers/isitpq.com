@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: WebAuthn and passkeys
+kind: protocol
+vendor: W3C and FIDO Alliance
+homepage: https://www.w3.org/TR/webauthn-3/
+aliases: [passkeys]
+summary: >-
+  The standards allow post-quantum passkeys with ML-DSA. The website, the browser and your passkey
+  app or security key must all support them.
+last_verified: "2026-12-22"
+components:
+  - id: signatures
+    name: Passkey signatures
+    primary: true
+    aspects:
+      - type: authentication
+        status: supported
+        default: false
+        algorithms: [ML-DSA-44, ML-DSA-65, ML-DSA-87]
+        standards: [WebAuthn Level 3, RFC 9964]
+        conditions: Only when the website asks for ML-DSA and your authenticator supports it.
+        sources:
+          - title: "RFC 9964: ML-DSA for JOSE and COSE"
+            url: https://www.rfc-editor.org/rfc/rfc9964
+          - title: "W3C: Web Authentication Level 3"
+            url: https://www.w3.org/TR/webauthn-3/
+  - id: hybrid
+    name: Sign-in with a nearby phone and PIN entry (CTAP)
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
