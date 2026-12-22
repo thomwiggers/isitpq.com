@@ -5,11 +5,12 @@ kind: application
 vendor: Meta Platforms, Inc.
 homepage: https://www.whatsapp.com/
 summary: >-
-  Messages and calls are not protected against a future quantum computer. WhatsApp sets up
-  chats, groups, calls and linked devices with `Curve25519` only, and its connection to the
-  chat servers is classical too. Only the websites, including WhatsApp Web, use post-quantum
-  TLS. Public-key authentication is classical throughout. Backups protected with the 64-digit
-  encryption key use symmetric cryptography only. Backups protected with a password do not.
+  WhatsApp has started to add post-quantum protection to end-to-end encryption, first for
+  one-to-one messages on mobile and web. Meta plans to cover more in the first half of
+  2027. Groups, calls and linked devices still use `Curve25519` only. The apps' connection
+  to the chat servers is already post-quantum. Public-key authentication is classical throughout. Backups
+  protected with the 64-digit encryption key use symmetric cryptography only. Backups
+  protected with a password do not.
 last_verified: "2026-12-04"
 components:
   - id: session-setup
@@ -18,11 +19,17 @@ components:
     description: How two devices agree on the first keys of a one-to-one session.
     aspects:
       - type: confidentiality
-        status: none
+        status: partial
+        default: true
+        conditions: Meta is rolling this out, starting with one-to-one messages on mobile and web. You cannot see whether a chat has it.
         notes: |
+          Meta announced the rollout on 2026-12-21 and calls it hybrid post-quantum protection.
+          It has not published the protocol, the algorithms or app versions. Without it,
           WhatsApp derives the first keys from four `Curve25519` key agreements, as in Signal's
-          X3DH. It does not use PQXDH or another post-quantum key exchange.
+          X3DH.
         sources:
+          - title: "Engineering at Meta: Accelerating Meta's Migration to Post-Quantum Cryptography (2026-12-21)"
+            url: https://engineering.fb.com/2026/12/21/security/accelerating-metas-migration-to-post-quantum-cryptography/
           - title: WhatsApp Encryption Overview, version 10 (2026-10-30), "Initiating Session Setup"
             url: https://www.whatsapp.com/security/WhatsApp-Security-Whitepaper.pdf
           - title: WhatsApp Encryption Overview, version 10 (Wayback Machine snapshot 2026-12-04)
@@ -39,9 +46,13 @@ components:
     description: The Double Ratchet that gives each message a new key.
     aspects:
       - type: confidentiality
-        status: none
-        notes: New keys come from a `Curve25519` key agreement with each round trip.
+        status: unknown
+        notes: |
+          New keys come from a `Curve25519` key agreement with each round trip in the published
+          protocol. Meta has not said whether its post-quantum rollout changes this.
         sources:
+          - title: "Engineering at Meta: Accelerating Meta's Migration to Post-Quantum Cryptography (2026-12-21)"
+            url: https://engineering.fb.com/2026/12/21/security/accelerating-metas-migration-to-post-quantum-cryptography/
           - title: WhatsApp Encryption Overview, version 10 (2026-10-30), "Exchanging Messages"
             url: https://www.whatsapp.com/security/WhatsApp-Security-Whitepaper.pdf
   - id: groups
@@ -53,8 +64,13 @@ components:
     aspects:
       - type: confidentiality
         status: none
-        notes: Sender keys travel inside the one-to-one sessions, which are classical.
+        notes: |
+          Sender keys travel inside the one-to-one sessions. The published protocol uses only
+          `Curve25519` for these. Meta's post-quantum rollout starts with one-to-one messages,
+          and Meta has not said when groups follow.
         sources:
+          - title: "Engineering at Meta: Accelerating Meta's Migration to Post-Quantum Cryptography (2026-12-21)"
+            url: https://engineering.fb.com/2026/12/21/security/accelerating-metas-migration-to-post-quantum-cryptography/
           - title: WhatsApp Encryption Overview, version 10 (2026-10-30), "Group Messages" and "Statuses"
             url: https://www.whatsapp.com/security/WhatsApp-Security-Whitepaper.pdf
       - type: authentication
@@ -70,8 +86,13 @@ components:
     aspects:
       - type: confidentiality
         status: none
-        notes: The caller sends the SRTP keys inside the one-to-one sessions, which are classical.
+        notes: |
+          The caller sends the SRTP keys inside the one-to-one sessions. The published protocol
+          uses only `Curve25519` for these. Meta has not said when its post-quantum rollout
+          covers calls.
         sources:
+          - title: "Engineering at Meta: Accelerating Meta's Migration to Post-Quantum Cryptography (2026-12-21)"
+            url: https://engineering.fb.com/2026/12/21/security/accelerating-metas-migration-to-post-quantum-cryptography/
           - title: WhatsApp Encryption Overview, version 10 (2026-10-30), "Call Setup" and "Group Calling"
             url: https://www.whatsapp.com/security/WhatsApp-Security-Whitepaper.pdf
   - id: media
@@ -84,10 +105,14 @@ components:
       - type: confidentiality
         status: none
         notes: |
-          The keys travel inside the one-to-one sessions or group messages, which are classical.
+          The keys travel inside the one-to-one sessions or group messages. The published protocol
+          uses only `Curve25519` for these. Meta has not said whether its post-quantum rollout
+          covers attachments.
           The upload and download server `mmg.whatsapp.net` accepts `X25519MLKEM768`, but TLS
           protects only the transfer, not the keys.
         sources:
+          - title: "Engineering at Meta: Accelerating Meta's Migration to Post-Quantum Cryptography (2026-12-21)"
+            url: https://engineering.fb.com/2026/12/21/security/accelerating-metas-migration-to-post-quantum-cryptography/
           - title: WhatsApp Encryption Overview, version 10 (2026-10-30), "Transmitting Media and Other Attachments"
             url: https://www.whatsapp.com/security/WhatsApp-Security-Whitepaper.pdf
           - title: Measured 2026-12-04
@@ -102,7 +127,8 @@ components:
       - type: confidentiality
         status: none
         notes: |
-          The phone sends the message history in the classical one-to-one sessions. Linking with
+          The phone sends the message history in the one-to-one sessions, which use only
+          `Curve25519` in the published protocol. Linking with
           the 8-character code also uses a `Curve25519` key agreement.
         sources:
           - title: WhatsApp Encryption Overview, version 10 (2026-10-30), "Client Registration" and "Message History Syncing"
@@ -167,9 +193,15 @@ components:
     description: The Noise Pipes connection that apps use to reach WhatsApp's chat servers.
     aspects:
       - type: confidentiality
-        status: none
-        algorithms: [Curve25519]
+        status: supported
+        default: true
+        notes: |
+          Meta confirmed hybrid post-quantum protection for this connection on 2026-12-21. It did
+          not name the algorithms or a start date. The Encryption Overview of 2026-10-30 still
+          describes `Curve25519` only.
         sources:
+          - title: "Engineering at Meta: Accelerating Meta's Migration to Post-Quantum Cryptography (2026-12-21)"
+            url: https://engineering.fb.com/2026/12/21/security/accelerating-metas-migration-to-post-quantum-cryptography/
           - title: WhatsApp Encryption Overview, version 10 (2026-10-30), "Transport Security"
             url: https://www.whatsapp.com/security/WhatsApp-Security-Whitepaper.pdf
       - type: authentication
@@ -195,8 +227,8 @@ components:
         default: true
         algorithms: [X25519MLKEM768]
         notes: |
-          Messages you send from WhatsApp Web still use the classical end-to-end encryption
-          above.
+          This protects loading the sites. Messages you send from WhatsApp Web use the
+          end-to-end encryption above.
         sources:
           - title: Measured 2026-12-04
             url: https://www.whatsapp.com

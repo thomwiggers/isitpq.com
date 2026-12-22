@@ -5,7 +5,7 @@ kind: library
 homepage: https://github.com/rustls/rustls
 summary: >-
   rustls prefers hybrid ML-KEM key exchange by default with its default `aws-lc-rs` crypto provider.
-last_verified: "2026-12-03"
+last_verified: "2026-12-22"
 components:
   - id: tls
     name: TLS
@@ -17,15 +17,24 @@ components:
         algorithms: [X25519MLKEM768]
         conditions: With the `aws-lc-rs` crypto provider. The `ring` provider has no post-quantum key exchange.
         notes: |
-          Pure `MLKEM768` is available but not enabled by default.
+          `SecP256r1MLKEM768`, `SecP384r1MLKEM1024`, `MLKEM768` and `MLKEM1024` are available but
+          not enabled by default.
         history:
           - version: "0.23.22"
             note: Post-quantum key exchange moves from the `rustls-post-quantum` crate into rustls, enabled at low priority.
           - version: "0.23.27"
             note: "`prefer-post-quantum` becomes a default feature: `X25519MLKEM768` is preferred."
+          - version: "0.23.48"
+            date: "2026-12-03"
+            note: "`X25519MLKEM768` is always preferred, also without the `prefer-post-quantum` feature."
+          - version: "0.23.49"
+            date: "2026-12-11"
+            note: "`SecP384r1MLKEM1024` is available but not enabled by default."
         sources:
           - title: rustls releases
             url: https://github.com/rustls/rustls/releases
+          - title: rustls 0.23.49 default and available groups (rustls/src/crypto/aws_lc_rs/mod.rs)
+            url: https://github.com/rustls/rustls/blob/v/0.23.49/rustls/src/crypto/aws_lc_rs/mod.rs#L256-L275
           - title: rustls manual, defaults
             url: https://docs.rs/rustls/latest/rustls/manual/_05_defaults/index.html
       - type: authentication
