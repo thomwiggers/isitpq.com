@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Tarsnap
+kind: service
+homepage: https://www.tarsnap.com/
+summary: >-
+  Tarsnap encrypts the keys of every backup with RSA. Someone who copies your stored data today could
+  decrypt it with a future quantum computer.
+last_verified: "2026-12-22"
+components:
+  - id: archives
+    name: Stored archives
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: none
+        algorithms: [RSA-2048]
+        notes: |
+          The data uses AES-256, but the AES keys are encrypted with RSA and stored next to it.
+        sources:
+          - title: "Tarsnap: Cryptography"
+            url: https://www.tarsnap.com/crypto.html
+      - type: authentication
+        status: none
+        algorithms: [RSA-2048]
+        sources:
+          - title: "Tarsnap: Cryptography"
+            url: https://www.tarsnap.com/crypto.html
+  - id: connection
+    name: Connection to the Tarsnap server
+    aspects:
+      - type: confidentiality
+        status: none
+        algorithms: [DH group 14]
+        sources:
+          - title: "Tarsnap: Cryptography"
+            url: https://www.tarsnap.com/crypto.html
