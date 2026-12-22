@@ -7,8 +7,9 @@ homepage: https://gnupg.org/
 aliases: [gpg, gpg2, gnupg2]
 summary: >-
   GnuPG 2.5 and later can encrypt with post-quantum Kyber (ML-KEM) keys, but only if the recipient has created one.
-  New keys are still classical by default, and GnuPG has no post-quantum signatures.
-last_verified: "2026-12-03"
+  New keys are still classical by default, and OpenPGP signatures are classical only.
+  For S/MIME, `gpgsm` supports ML-KEM and ML-DSA certificates since 2.5.25.
+last_verified: "2026-12-22"
 components:
   - id: gpg
     name: OpenPGP encryption and signing (gpg)
@@ -18,7 +19,7 @@ components:
         default: false
         since: "2.5.1"
         since_date: "2024-09-12"
-        algorithms: [ky768_cv25519, ky1024_cv448, ky768_bp256, ky1024_bp384]
+        algorithms: [ky768_cv25519, ky1024_cv448, ky768_bp256, ky768_bp384, ky1024_bp384]
         notes: |
           New keys get a classical Ed25519 and X25519 key by default. To receive post-quantum encrypted
           messages, create a key with `gpg --quick-gen-key <user-id> pqc default` or add a Kyber subkey
@@ -53,8 +54,8 @@ components:
             url: https://www.gnupg.org/documentation/manuals/gnupg/GPG-Esoteric-Options.html
           - title: "GnuPG manual: OpenPGP key management"
             url: https://www.gnupg.org/documentation/manuals/gnupg/OpenPGP-Key-Management.html
-          - title: GnuPG 2.5.24 source, default key algorithms and Kyber variants (g10/keygen.c)
-            url: https://github.com/gpg/gnupg/blob/gnupg-2.5.24/g10/keygen.c
+          - title: GnuPG 2.5.25 source, default key algorithms and Kyber variants (g10/keygen.c)
+            url: https://github.com/gpg/gnupg/blob/gnupg-2.5.25/g10/keygen.c
           - title: GnuPG download page, end-of-life dates
             url: https://gnupg.org/download/index.html
       - type: authentication
@@ -65,14 +66,31 @@ components:
         sources:
           - title: "GnuPG manual: Compliance options"
             url: https://www.gnupg.org/documentation/manuals/gnupg/Compliance-Options.html
-          - title: GnuPG 2.5.24 source, default key algorithms (g10/keygen.c)
-            url: https://github.com/gpg/gnupg/blob/gnupg-2.5.24/g10/keygen.c
-          - title: GnuPG 2.5.24 source, supported public-key algorithms (g10/misc.c)
-            url: https://github.com/gpg/gnupg/blob/gnupg-2.5.24/g10/misc.c
+          - title: GnuPG 2.5.25 source, default key algorithms (g10/keygen.c)
+            url: https://github.com/gpg/gnupg/blob/gnupg-2.5.25/g10/keygen.c
+          - title: GnuPG 2.5.25 source, supported public-key algorithms (g10/misc.c)
+            url: https://github.com/gpg/gnupg/blob/gnupg-2.5.25/g10/misc.c
   - id: gpgsm
     name: S/MIME and X.509 (gpgsm)
     aspects:
       - type: confidentiality
-        status: unknown
+        status: supported
+        default: false
+        since: "2.5.25"
+        since_date: "2026-12-09"
+        algorithms: [ML-KEM with ECC]
+        conditions: Only when the recipient has a certificate that combines ML-KEM with an elliptic curve.
+        notes: The GnuPG developers say this is not well tested. Do not use it in production yet.
+        sources:
+          - title: GnuPG 2.5.25 announcement
+            url: https://lists.gnupg.org/pipermail/gnupg-announce/2026q4/000518.html
       - type: authentication
-        status: unknown
+        status: supported
+        default: false
+        since: "2.5.25"
+        since_date: "2026-12-09"
+        algorithms: [ML-DSA]
+        conditions: Only with an ML-DSA certificate.
+        sources:
+          - title: GnuPG 2.5.25 announcement
+            url: https://lists.gnupg.org/pipermail/gnupg-announce/2026q4/000518.html
