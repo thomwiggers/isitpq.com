@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: libssh
+kind: library
+homepage: https://www.libssh.org/
+summary: >-
+  libssh prefers hybrid post-quantum key exchange by default since 0.12.0. Host keys and user keys
+  are classical. This is a different library from libssh2.
+last_verified: "2026-12-22"
+components:
+  - id: ssh
+    name: SSH client and server
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        since: "0.12.0"
+        since_date: "2026-02-10"
+        algorithms: [mlkem768x25519-sha256, mlkem768nistp256-sha256, mlkem1024nistp384-sha384, sntrup761x25519-sha512]
+        notes: "`mlkem1024nistp384-sha384` needs a build with OpenSSL 3.5 or later, or with libgcrypt."
+        sources:
+          - title: libssh 0.12.0 change log
+            url: https://gitlab.com/libssh/libssh-mirror/-/blob/libssh-0.12.0/CHANGELOG
+          - title: "libssh 0.12.0 source: default key exchange list, kex.c"
+            url: https://gitlab.com/libssh/libssh-mirror/-/blob/libssh-0.12.0/src/kex.c
+      - type: authentication
+        status: none
+        notes: libssh supports Ed25519, ECDSA and RSA keys.
+        sources:
+          - title: "libssh 0.12.2 source: host key algorithms, kex.c"
+            url: https://gitlab.com/libssh/libssh-mirror/-/blob/libssh-0.12.2/src/kex.c
