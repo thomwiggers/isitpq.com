@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: MLS (Messaging Layer Security)
+kind: protocol
+homepage: https://datatracker.ietf.org/wg/mls/about/
+aliases: [messaging-layer-security, rfc9420]
+summary: >-
+  MLS is a standard for end-to-end encrypted group messaging. The published standard is
+  classical only. A specification for post-quantum cipher suites with ML-KEM, and some
+  with ML-DSA signatures, is under review by the IESG and has no code points yet. Only groups
+  that use such a cipher suite are post-quantum.
+last_verified: "2026-12-09"
+components:
+  - id: mls
+    name: MLS group key exchange and signatures
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        algorithms: [MLKEM768-X25519, MLKEM768-P256, MLKEM1024-P384, ML-KEM-768, ML-KEM-1024]
+        standards: [RFC 9420, draft-ietf-mls-pq-ciphersuites, draft-ietf-hpke-pq]
+        conditions: Only in groups that use one of the post-quantum cipher suites.
+        notes: |
+          The specification is under review by the IESG. IANA has not assigned the cipher
+          suite values yet. It relies on the post-quantum KEMs for HPKE, which are still a
+          working group draft.
+
+          Eight of the new cipher suites combine ML-KEM with classical Ed25519 or ECDSA
+          signatures. They protect only against attackers who record traffic now and
+          decrypt it later. An attacker who can forge the classical signatures can inject
+          group changes and read later messages.
+
+          The cipher suite every MLS client must implement,
+          `MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519`, is classical.
+        sources:
+          - title: "draft-ietf-mls-pq-ciphersuites: ML-KEM and Hybrid Cipher Suites for Messaging Layer Security"
+            url: https://datatracker.ietf.org/doc/draft-ietf-mls-pq-ciphersuites/
+          - title: "IANA: MLS Cipher Suites registry"
+            url: https://www.iana.org/assignments/mls/mls.xhtml#mls-ciphersuites
+          - title: "RFC 9420: The Messaging Layer Security (MLS) Protocol, section 17.1"
+            url: https://www.rfc-editor.org/rfc/rfc9420.html#section-17.1
+          - title: "draft-ietf-hpke-pq: Post-Quantum and Post-Quantum/Traditional Hybrid Algorithms for HPKE"
+            url: https://datatracker.ietf.org/doc/draft-ietf-hpke-pq/
+      - type: authentication
+        status: supported
+        default: false
+        algorithms: [mldsa44, mldsa65, mldsa87]
+        standards: [RFC 9420, draft-ietf-mls-pq-ciphersuites, draft-ietf-tls-mldsa]
+        conditions: Only in groups that use one of the three cipher suites with ML-DSA.
+        notes: |
+          The specification is under review by the IESG. IANA has not assigned the cipher
+          suite values yet.
+
+          MLS credentials bind a member's identity to their signing key. An attacker who
+          can forge a credential can still pose as a member. With X.509 credentials, the
+          certificates need post-quantum signatures too.
+        sources:
+          - title: "IANA: MLS Cipher Suites registry"
+            url: https://www.iana.org/assignments/mls/mls.xhtml#mls-ciphersuites
+          - title: "draft-ietf-mls-pq-ciphersuites: ML-KEM and Hybrid Cipher Suites for Messaging Layer Security, sections 2 and 4"
+            url: https://datatracker.ietf.org/doc/draft-ietf-mls-pq-ciphersuites/
+          - title: "RFC 9420: The Messaging Layer Security (MLS) Protocol, section 5.3"
+            url: https://www.rfc-editor.org/rfc/rfc9420.html#section-5.3
