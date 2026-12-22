@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Safari
+kind: browser
+vendor: Apple
+homepage: https://www.apple.com/safari/
+summary: >-
+  Safari uses hybrid post-quantum key exchange by default on iOS 26, iPadOS 26, macOS 26 and later.
+  Website certificates are still classical.
+last_verified: "2026-12-22"
+components:
+  - id: browsing
+    name: Web browsing over TLS 1.3
+    platforms: [macos, ios]
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        conditions: On iOS 26, iPadOS 26, macOS 26 and later.
+        notes: Safari uses the operating system's TLS, so the system version decides, not the Safari version.
+        sources:
+          - title: "Apple Support: Prepare your network for quantum-secure encryption in TLS"
+            url: https://support.apple.com/en-us/122756
+          - title: "Apple Platform Security: Quantum-secure cryptography in Apple operating systems"
+            url: https://support.apple.com/guide/security/quantum-secure-cryptography-apple-devices-secc7c82e533/web
+      - type: authentication
+        status: none
+        notes: No publicly trusted certificate authority issues post-quantum certificates yet.
+        sources:
+          - title: "Mozilla blog: Accelerating our post-quantum transition (2026-12-03)"
+            url: https://blog.mozilla.org/en/mozilla/post-quantum-transition/
