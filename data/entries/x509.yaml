@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: X.509 and the Web PKI
+kind: protocol
+vendor: IETF
+homepage: https://www.rfc-editor.org/rfc/rfc5280
+aliases: [web-pki]
+summary: >-
+  X.509 certificates can carry post-quantum keys and signatures. The public certificates that
+  websites use cannot: the rules for certificate authorities only allow RSA and ECDSA.
+last_verified: "2026-12-22"
+components:
+  - id: web-pki
+    name: Public website certificates (Web PKI)
+    primary: true
+    aspects:
+      - type: authentication
+        status: none
+        algorithms: [RSA, ECDSA]
+        notes: >-
+          Public certificate authorities must follow the CA/Browser Forum rules, so they cannot
+          issue ML-DSA certificates.
+        sources:
+          - title: CA/Browser Forum Baseline Requirements 2.3.2, section 7.1.3.1
+            url: https://cabforum.org/working-groups/server/baseline-requirements/requirements/
+  - id: format
+    name: X.509 certificate format
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        algorithms: [ML-KEM-512, ML-KEM-768, ML-KEM-1024]
+        standards: [RFC 9935]
+        sources:
+          - title: "RFC 9935: ML-KEM in X.509"
+            url: https://www.rfc-editor.org/rfc/rfc9935
+      - type: authentication
+        status: supported
+        default: false
+        algorithms: [ML-DSA, SLH-DSA]
+        standards: [RFC 9881, RFC 9909]
+        notes: >-
+          Useful in private networks. Post-quantum only when the verifier rejects classical
+          certificates.
+        sources:
+          - title: "RFC 9881: ML-DSA in X.509"
+            url: https://www.rfc-editor.org/rfc/rfc9881
+          - title: "RFC 9909: SLH-DSA in X.509"
+            url: https://www.rfc-editor.org/rfc/rfc9909
