@@ -1,0 +1,141 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: NixOS 26.11
+kind: operating-system
+vendor: NixOS
+homepage: https://nixos.org/
+part_of: nixos
+depends_on: [openssl, openssh, golang, libssh]
+summary: >-
+  NixOS 26.11 uses hybrid post-quantum key exchange by default for TLS with OpenSSL and for SSH. You
+  can create post-quantum SSH keys. Programs that use GnuTLS have no post-quantum key exchange. The
+  binary cache signs packages with Ed25519.
+last_verified: "2026-12-22"
+components:
+  - id: tls-openssl
+    name: TLS with OpenSSL
+    description: The system TLS library for most programs.
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        via: { entry: openssl, version: "3.5.9" }
+        notes: Programs that set their own TLS groups only get ML-KEM if they list it.
+        sources:
+          - title: "nixpkgs 26.11: OpenSSL package"
+            url: https://github.com/NixOS/nixpkgs/blob/nixos-26.11/pkgs/development/libraries/openssl/default.nix
+          - title: OpenSSL 3.5 release notes
+            url: https://openssl-library.org/news/openssl-3.5-notes/
+      - type: authentication
+        status: supported
+        default: false
+        algorithms: [ML-DSA-44, ML-DSA-65, ML-DSA-87]
+        via: { entry: openssl, version: "3.5.9" }
+        notes: >-
+          Post-quantum only when the verifier requires ML-DSA certificates. A verifier that still
+          accepts classical certificates can be fooled with a forged one.
+        sources:
+          - title: "nixpkgs 26.11: OpenSSL package"
+            url: https://github.com/NixOS/nixpkgs/blob/nixos-26.11/pkgs/development/libraries/openssl/default.nix
+          - title: OpenSSL 3.5 release notes
+            url: https://openssl-library.org/news/openssl-3.5-notes/
+  - id: ssh
+    name: OpenSSH
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [mlkem768x25519-sha256, sntrup761x25519-sha512]
+        via: { entry: openssh, version: "10.6" }
+        sources:
+          - title: "nixpkgs 26.11: OpenSSH package"
+            url: https://github.com/NixOS/nixpkgs/blob/nixos-26.11/pkgs/tools/networking/openssh/default.nix
+          - title: "nixpkgs 26.11: SSH server module"
+            url: https://github.com/NixOS/nixpkgs/blob/nixos-26.11/nixos/modules/services/networking/ssh/sshd.nix
+          - title: OpenSSH release notes
+            url: https://www.openssh.org/releasenotes.html
+      - type: authentication
+        status: supported
+        default: false
+        algorithms: [ssh-mldsa44-ed25519]
+        via: { entry: openssh, version: "10.6" }
+        notes: >-
+          You must create post-quantum keys yourself. You are only protected when the verifier
+          trusts no classical key for that host or user.
+        sources:
+          - title: "nixpkgs 26.11: OpenSSH package"
+            url: https://github.com/NixOS/nixpkgs/blob/nixos-26.11/pkgs/tools/networking/openssh/default.nix
+          - title: OpenSSH release notes
+            url: https://www.openssh.org/releasenotes.html
+  - id: tls-gnutls
+    name: TLS with GnuTLS
+    aspects:
+      - type: confidentiality
+        status: none
+        notes: GnuTLS needs leancrypto for post-quantum algorithms. NixOS builds it without.
+        sources:
+          - title: "nixpkgs 26.11: GnuTLS package"
+            url: https://github.com/NixOS/nixpkgs/blob/nixos-26.11/pkgs/by-name/gn/gnutls/package.nix
+          - title: GnuTLS 3.8.14 NEWS
+            url: https://gitlab.com/gnutls/gnutls/-/blob/3.8.14/NEWS
+      - type: authentication
+        status: none
+        sources:
+          - title: "nixpkgs 26.11: GnuTLS package"
+            url: https://github.com/NixOS/nixpkgs/blob/nixos-26.11/pkgs/by-name/gn/gnutls/package.nix
+          - title: GnuTLS 3.8.14 NEWS
+            url: https://gitlab.com/gnutls/gnutls/-/blob/3.8.14/NEWS
+  - id: go
+    name: Go toolchain
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        via: { entry: golang, version: "1.27" }
+        sources:
+          - title: "nixpkgs 26.11: default Go version"
+            url: https://github.com/NixOS/nixpkgs/blob/nixos-26.11/pkgs/top-level/all-packages.nix
+          - title: Go 1.24 release notes
+            url: https://go.dev/doc/go1.24
+      - type: authentication
+        status: supported
+        default: false
+        algorithms: [ML-DSA-44, ML-DSA-65, ML-DSA-87]
+        via: { entry: golang, version: "1.27" }
+        notes: >-
+          Post-quantum only when the verifier requires ML-DSA certificates. A verifier that still
+          accepts classical certificates can be fooled with a forged one.
+        sources:
+          - title: "nixpkgs 26.11: default Go version"
+            url: https://github.com/NixOS/nixpkgs/blob/nixos-26.11/pkgs/top-level/all-packages.nix
+          - title: Go 1.27 release notes
+            url: https://go.dev/doc/go1.27
+  - id: libssh
+    name: libssh
+    description: SSH library used by programs other than OpenSSH.
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [mlkem768x25519-sha256]
+        via: { entry: libssh, version: "0.12.2" }
+        sources:
+          - title: "nixpkgs 26.11: libssh package"
+            url: https://github.com/NixOS/nixpkgs/blob/nixos-26.11/pkgs/by-name/li/libssh/package.nix
+          - title: libssh 0.12.0 change log
+            url: https://gitlab.com/libssh/libssh-mirror/-/blob/libssh-0.12.0/CHANGELOG
+  - id: packages
+    name: Binary cache signatures
+    aspects:
+      - type: authentication
+        status: none
+        algorithms: [Ed25519]
+        sources:
+          - title: "nixpkgs 26.11: Nix module"
+            url: https://github.com/NixOS/nixpkgs/blob/nixos-26.11/nixos/modules/config/nix.nix
+          - title: "Nix manual: nix key generate-secret"
+            url: https://nix.dev/manual/nix/stable/command-ref/new-cli/nix3-key-generate-secret.html
