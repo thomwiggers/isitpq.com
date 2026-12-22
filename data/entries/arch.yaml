@@ -1,0 +1,150 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Arch Linux
+kind: operating-system
+vendor: Arch Linux
+homepage: https://archlinux.org/
+aliases: [archlinux]
+depends_on: [openssl, openssh, gnutls, golang, libssh]
+summary: >-
+  Arch uses hybrid post-quantum key exchange by default for TLS with OpenSSL and for SSH. You can
+  create post-quantum SSH keys. Packages carry classical OpenPGP signatures. Versions are those you
+  get today with all updates installed.
+last_verified: "2026-12-22"
+components:
+  - id: tls-openssl
+    name: TLS with OpenSSL
+    description: The system TLS library for most programs.
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        via: { entry: openssl, version: "4.1.1" }
+        notes: Programs that set their own TLS groups only get ML-KEM if they list it.
+        sources:
+          - title: "Arch Linux package: openssl"
+            url: https://archlinux.org/packages/core/x86_64/openssl/
+          - title: OpenSSL 3.5 release notes
+            url: https://openssl-library.org/news/openssl-3.5-notes/
+      - type: authentication
+        status: supported
+        default: false
+        algorithms: [ML-DSA-44, ML-DSA-65, ML-DSA-87]
+        via: { entry: openssl, version: "4.1.1" }
+        notes: >-
+          Post-quantum only when the verifier requires ML-DSA certificates. A verifier that still
+          accepts classical certificates can be fooled with a forged one.
+        sources:
+          - title: "Arch Linux package: openssl"
+            url: https://archlinux.org/packages/core/x86_64/openssl/
+          - title: OpenSSL 3.5 release notes
+            url: https://openssl-library.org/news/openssl-3.5-notes/
+  - id: ssh
+    name: OpenSSH
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [mlkem768x25519-sha256, sntrup761x25519-sha512]
+        via: { entry: openssh, version: "10.6" }
+        sources:
+          - title: "Arch Linux package: openssh"
+            url: https://archlinux.org/packages/core/x86_64/openssh/
+          - title: OpenSSH release notes
+            url: https://www.openssh.org/releasenotes.html
+      - type: authentication
+        status: supported
+        default: false
+        algorithms: [ssh-mldsa44-ed25519]
+        via: { entry: openssh, version: "10.6" }
+        notes: >-
+          You must create post-quantum keys yourself. You are only protected when the verifier
+          trusts no classical key for that host or user.
+        sources:
+          - title: "Arch Linux package: openssh"
+            url: https://archlinux.org/packages/core/x86_64/openssh/
+          - title: OpenSSH release notes
+            url: https://www.openssh.org/releasenotes.html
+  - id: tls-gnutls
+    name: TLS with GnuTLS
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        algorithms: [X25519-MLKEM768]
+        via: { entry: gnutls, version: "3.8.14" }
+        notes: The program must add the post-quantum groups to its priority string.
+        sources:
+          - title: Arch Linux build recipe for GnuTLS
+            url: https://gitlab.archlinux.org/archlinux/packaging/packages/gnutls/-/blob/main/PKGBUILD
+          - title: GnuTLS 3.8.14 NEWS
+            url: https://gitlab.com/gnutls/gnutls/-/blob/3.8.14/NEWS
+      - type: authentication
+        status: supported
+        default: false
+        algorithms: [ML-DSA]
+        via: { entry: gnutls, version: "3.8.14" }
+        notes: >-
+          Post-quantum only when the verifier requires ML-DSA certificates. A verifier that still
+          accepts classical certificates can be fooled with a forged one.
+        sources:
+          - title: Arch Linux build recipe for GnuTLS
+            url: https://gitlab.archlinux.org/archlinux/packaging/packages/gnutls/-/blob/main/PKGBUILD
+          - title: GnuTLS 3.8.14 NEWS
+            url: https://gitlab.com/gnutls/gnutls/-/blob/3.8.14/NEWS
+  - id: go
+    name: Go toolchain
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        via: { entry: golang, version: "1.27" }
+        sources:
+          - title: "Arch Linux package: go"
+            url: https://archlinux.org/packages/extra/x86_64/go/
+          - title: Go 1.24 release notes
+            url: https://go.dev/doc/go1.24
+      - type: authentication
+        status: supported
+        default: false
+        algorithms: [ML-DSA-44, ML-DSA-65, ML-DSA-87]
+        via: { entry: golang, version: "1.27" }
+        notes: >-
+          Post-quantum only when the verifier requires ML-DSA certificates. A verifier that still
+          accepts classical certificates can be fooled with a forged one.
+        sources:
+          - title: "Arch Linux package: go"
+            url: https://archlinux.org/packages/extra/x86_64/go/
+          - title: Go 1.27 release notes
+            url: https://go.dev/doc/go1.27
+  - id: libssh
+    name: libssh
+    description: SSH library used by programs other than OpenSSH.
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [mlkem768x25519-sha256]
+        via: { entry: libssh, version: "0.12.2" }
+        sources:
+          - title: "Arch Linux package: libssh"
+            url: https://archlinux.org/packages/extra/x86_64/libssh/
+          - title: libssh 0.12.0 change log
+            url: https://gitlab.com/libssh/libssh-mirror/-/blob/libssh-0.12.0/CHANGELOG
+  - id: packages
+    name: Package signatures (pacman)
+    aspects:
+      - type: authentication
+        status: none
+        algorithms: [EdDSA, RSA]
+        sources:
+          - title: Arch Linux package database, measured 2026-12-22
+            url: https://geo.mirror.pkgbuild.com/core/os/x86_64/core.db
+          - title: "Arch Linux wiki: Package signing"
+            url: https://wiki.archlinux.org/title/Pacman/Package_signing
+          - title: Arch Linux master signing keys
+            url: https://archlinux.org/master-keys/
