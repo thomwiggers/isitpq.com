@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Tuta
+kind: service
+vendor: Tutao
+homepage: https://tuta.com/
+aliases: [tutanota]
+summary: >-
+  Tuta encrypts mail between Tuta users with hybrid post-quantum encryption by default. Senders are
+  still authenticated with classical cryptography.
+last_verified: "2026-12-22"
+components:
+  - id: email
+    name: End-to-end encrypted email, calendars and contacts (TutaCrypt)
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        since_date: "2024-03-11"
+        algorithms: [Kyber-1024]
+        conditions: Only between Tuta users.
+        notes: |
+          TutaCrypt combines Kyber-1024 with classical X25519.
+        history:
+          - date: "2024-03-11"
+            note: On by default for new accounts.
+          - date: "2026-03"
+            note: Rolled out to all accounts.
+        sources:
+          - title: "Tuta blog: TutaCrypt, post-quantum cryptography for email"
+            url: https://tuta.com/blog/post-quantum-cryptography
+          - title: "Tuta: Encryption"
+            url: https://tuta.com/encryption
+      - type: authentication
+        status: none
+        sources:
+          - title: "Tuta blog: TutaCrypt, post-quantum cryptography for email"
+            url: https://tuta.com/blog/post-quantum-cryptography
+  - id: external-email
+    name: Password-protected email to other providers
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [AES-256]
+        mechanism: pre-shared-key
+        conditions: You and the recipient must share a password first.
+        sources:
+          - title: "Tuta: Encryption"
+            url: https://tuta.com/encryption
+  - id: website
+    name: Website and apps (TLS)
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
