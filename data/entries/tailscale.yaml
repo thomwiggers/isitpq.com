@@ -7,8 +7,9 @@ homepage: https://tailscale.com/
 summary: >-
   Traffic between two devices that both run Tailscale v1.106 or later uses a hybrid
   post-quantum WireGuard handshake with ML-KEM-768. Devices on older versions fall back to
-  classical WireGuard. The connection from each device to Tailscale's coordination server
-  still uses classical X25519. The website, admin console, API, DERP relays and Funnel use
+  classical WireGuard. Since v1.106.5, devices also prefer post-quantum TLS to reach
+  Tailscale's coordination server, but fall back to classical key exchange if
+  that fails. The website, admin console, API, DERP relays and Funnel use
   post-quantum TLS. Node keys, Tailnet Lock signatures and certificates are classical.
   Webhook signatures use symmetric HMAC.
 depends_on: [golang]
@@ -65,13 +66,20 @@ components:
     description: Devices fetch keys, peer lists and access policies from the coordination server.
     aspects:
       - type: confidentiality
-        status: none
+        status: supported
+        default: true
+        since: "1.106.5"
+        since_date: "2026-12-11"
+        algorithms: [X25519MLKEM768]
+        conditions: Only on devices with v1.106.5 or later that can reach port 443 without interference.
         notes: |
-          The connection uses a Noise IK protocol with X25519. Clients use plain HTTP on port 80
-          when they can and fall back to TLS on port 443, so the post-quantum TLS on port 443
-          does not protect every connection. Tailscale says it is working on post-quantum key
-          exchange for this connection.
+          The connection uses a Noise IK protocol with classical X25519. Devices now run it
+          inside TLS 1.3 with a post-quantum key exchange. If that fails, they fall back to Noise
+          over plain HTTP on port 80, which is classical. An attacker who blocks port 443 can
+          force this. Tailscale is working on post-quantum key exchange in the protocol itself.
         sources:
+          - title: tailscale/tailscale control/controlhttp/client.go at v1.106.5
+            url: https://github.com/tailscale/tailscale/blob/v1.106.5/control/controlhttp/client.go#L22-L29
           - title: "Tailscale Docs: Post-quantum cryptography"
             url: https://tailscale.com/docs/concepts/post-quantum-cryptography
           - title: "Tailscale Docs: Tailscale encryption"
