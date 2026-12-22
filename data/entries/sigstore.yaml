@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Sigstore
+kind: tool
+vendor: OpenSSF
+homepage: https://www.sigstore.dev/
+aliases: [cosign]
+summary: >-
+  Sigstore signs with ECDSA, which is not post-quantum. ML-DSA support is experimental and does not
+  fully work yet.
+last_verified: "2026-12-22"
+components:
+  - id: signing
+    name: Artifact signatures (Cosign)
+    primary: true
+    aspects:
+      - type: authentication
+        status: none
+        algorithms: [ECDSA P-256]
+        sources:
+          - title: Cosign README
+            url: https://github.com/sigstore/cosign/blob/main/README.md
+          - title: Sigstore algorithm registry
+            url: https://github.com/sigstore/architecture-docs/blob/main/algorithm-registry.md
+  - id: tls
+    name: Fulcio and Rekor (TLS)
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
