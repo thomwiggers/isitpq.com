@@ -1,6 +1,6 @@
 /** Turn aspect statuses into the short answers shown on the site. */
 
-import type { Aspect, AspectType, Component, EntryData, Mechanism } from "./model.ts";
+import type { Aspect, AspectType, Component, EntryData, Mechanism, Source } from "./model.ts";
 
 export const ASPECT_LABELS: Record<AspectType, string> = {
   confidentiality: "Confidentiality",
@@ -101,6 +101,12 @@ export function aspectSummary(entry: EntryData): Map<AspectType, Answer> {
 /** True when the entry's end-of-life date has passed (judged at build time). */
 export function isEndOfLife(entry: EntryData, today = new Date()): boolean {
   return !!entry.end_of_life && entry.end_of_life.date <= today.toISOString().slice(0, 10);
+}
+
+/** The sources of the end-of-life date and note, from `source` and `sources`. */
+export function endOfLifeSources(entry: EntryData): Source[] {
+  const { source, sources = [] } = entry.end_of_life ?? {};
+  return source ? [source, ...sources] : sources;
 }
 
 /** A stub entry has no components yet: a placeholder that asks for contributions. */

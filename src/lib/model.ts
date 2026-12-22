@@ -24,7 +24,9 @@ export interface Via {
 export interface EndOfLife {
   date: string;
   note?: string;
-  source: Source;
+  /** An entry has `source`, `sources` or both. */
+  source?: Source;
+  sources?: Source[];
 }
 
 /** How post-quantum protection works when it is not a post-quantum algorithm. */

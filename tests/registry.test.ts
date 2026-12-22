@@ -199,6 +199,17 @@ describe("versions", () => {
 });
 
 describe("format extensions", () => {
+  it("accepts one or several sources for end_of_life", () => {
+    const load = (eol: string) =>
+      loadEntry(writeEntry(tmp(), "- { type: confidentiality, status: unknown }", "a.yaml", eol));
+    const src = (n: number) => `{ url: "https://example.org/${n}" }`;
+    const one = load(`end_of_life: { date: "2030-01-01", source: ${src(1)} }\n`);
+    expect(v.endOfLifeSources(one.data).map((s) => s.url)).toEqual(["https://example.org/1"]);
+    const two = load(`end_of_life: { date: "2030-01-01", sources: [${src(1)}, ${src(2)}] }\n`);
+    expect(v.endOfLifeSources(two.data)).toHaveLength(2);
+    expect(errorsOf(() => load('end_of_life: { date: "2030-01-01" }\n'))).toMatch(/source/);
+  });
+
   const stub = (name: string, extra = "") =>
     `schema_version: 1\nname: ${name}\nkind: service\n${extra}`;
 
