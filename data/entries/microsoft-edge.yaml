@@ -1,0 +1,39 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Microsoft Edge
+kind: browser
+vendor: Microsoft
+homepage: https://www.microsoft.com/edge
+aliases: [edge]
+summary: >-
+  Edge uses hybrid post-quantum key exchange by default on Windows, macOS and Android. Website
+  certificates are still classical.
+last_verified: "2026-12-22"
+components:
+  - id: browsing
+    name: Web browsing over TLS
+    platforms: [windows, macos, android]
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        notes: |
+          Since Edge 147, administrators can no longer turn it off. In older versions, the policy
+          `PostQuantumKeyAgreementEnabled` can.
+        sources:
+          - title: "Microsoft Edge policies: PostQuantumKeyAgreementEnabled"
+            url: https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/postquantumkeyagreementenabled
+      - type: authentication
+        status: none
+        notes: No publicly trusted certificate authority issues post-quantum certificates yet.
+        sources:
+          - title: "Mozilla blog: Accelerating our post-quantum transition (2026-12-03)"
+            url: https://blog.mozilla.org/en/mozilla/post-quantum-transition/
+  - id: ios
+    name: Edge for iOS
+    platforms: [ios]
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
