@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: 5G mobile networks
+kind: protocol
+vendor: 3GPP
+homepage: https://www.3gpp.org/
+summary: >-
+  5G encrypts traffic between your phone and the network with symmetric cryptography, which is
+  quantum-safe. The protection of your subscriber identity uses classical public-key cryptography.
+last_verified: "2026-12-22"
+components:
+  - id: radio
+    name: Encryption between phone and network
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [128-NEA1, 128-NEA2, 128-NEA3]
+        standards: [3GPP TS 33.501]
+        notes: The network can also select no encryption (NEA0).
+        sources:
+          - title: "ETSI TS 133 501 v18.9.0: 5G security architecture"
+            url: https://www.etsi.org/deliver/etsi_ts/133500_133599/133501/18.09.00_60/ts_133501v180900p.pdf
+  - id: identity
+    name: Subscriber identity (SUCI)
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: none
+        algorithms: [X25519, P-256]
+        standards: [3GPP TS 33.501]
+        notes: >-
+          A future quantum computer could reveal the subscriber identity in recorded connections.
+        sources:
+          - title: "ETSI TS 133 501 v18.9.0: 5G security architecture"
+            url: https://www.etsi.org/deliver/etsi_ts/133500_133599/133501/18.09.00_60/ts_133501v180900p.pdf
+  - id: core
+    name: Connections inside and between operator networks
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
