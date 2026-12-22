@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Dashlane
+kind: application
+vendor: Dashlane
+homepage: https://www.dashlane.com/
+summary: >-
+  Vault contents use symmetric encryption, which is quantum-safe. Sharing uses RSA and adding a
+  device uses X25519. Both are classical.
+last_verified: "2026-12-22"
+components:
+  - id: vault
+    name: Vault contents
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [AES-256-CBC]
+        sources:
+          - title: Dashlane security white paper
+            url: https://www.dashlane.com/download/whitepaper-en.pdf
+  - id: sharing
+    name: Sharing
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: none
+        algorithms: [RSA-2048]
+        sources:
+          - title: Dashlane security white paper
+            url: https://www.dashlane.com/download/whitepaper-en.pdf
+      - type: authentication
+        status: none
+        algorithms: [RSA]
+        sources:
+          - title: Dashlane security white paper
+            url: https://www.dashlane.com/download/whitepaper-en.pdf
+  - id: devices
+    name: Adding a device
+    aspects:
+      - type: confidentiality
+        status: none
+        algorithms: [X25519]
+        sources:
+          - title: Dashlane security white paper
+            url: https://www.dashlane.com/download/whitepaper-en.pdf
+  - id: website
+    name: Website and apps (TLS)
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
