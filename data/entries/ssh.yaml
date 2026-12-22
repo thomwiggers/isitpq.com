@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: SSH
+kind: protocol
+homepage: https://datatracker.ietf.org/wg/sshm/about/
+aliases: [secure-shell]
+summary: >-
+  SSH offers hybrid post-quantum key exchange with `mlkem768x25519-sha256` and
+  `sntrup761x25519-sha512`. Both are published as RFCs. Post-quantum host and user keys
+  with ML-DSA are still drafts. Client and server must both support a method before
+  they use it.
+last_verified: "2026-12-09"
+components:
+  - id: kex
+    name: SSH key exchange
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        algorithms:
+          [mlkem768x25519-sha256, mlkem768nistp256-sha256, mlkem1024nistp384-sha384, sntrup761x25519-sha512]
+        standards: [RFC 10042, RFC 9941, RFC 9142]
+        conditions: Only when client and server both offer a post-quantum key exchange method.
+        notes: |
+          The SSH standard requires only classical key exchange. The method every
+          implementation must support, `diffie-hellman-group14-sha256`, is classical.
+
+          The IANA registry lists the three ML-KEM methods and `sntrup761x25519-sha512` as
+          SHOULD implement. Methods with ML-KEM alone (`mlkem768-sha256` and others) are
+          only in an individual draft.
+        sources:
+          - title: "RFC 10042: Post-Quantum/Traditional Hybrid Key Exchange with ML-KEM for Use in SSH"
+            url: https://www.rfc-editor.org/rfc/rfc10042.html
+          - title: "RFC 9941: SSH Key Exchange Method Using Hybrid Streamlined NTRU Prime sntrup761 and X25519 with SHA-512"
+            url: https://www.rfc-editor.org/rfc/rfc9941.html
+          - title: "RFC 9142: Key Exchange (KEX) Method Updates and Recommendations for Secure Shell (SSH)"
+            url: https://www.rfc-editor.org/rfc/rfc9142.html
+          - title: "IANA: SSH Key Exchange Method Names registry"
+            url: https://www.iana.org/assignments/ssh-parameters/ssh-parameters.xhtml#ssh-parameters-16
+          - title: "draft-harrison-sshm-mlkem: Module-Lattice Key Exchange in SSH"
+            url: https://datatracker.ietf.org/doc/draft-harrison-sshm-mlkem/
+  - id: keys
+    name: SSH host and user keys
+    aspects:
+      - type: authentication
+        status: supported
+        default: false
+        algorithms: [ssh-mldsa-44, ssh-mldsa-65, ssh-mldsa-87, ssh-mldsa44-ed25519, ssh-mldsa87-p384]
+        standards: [draft-sfluhrer-ssh-mldsa, draft-ietf-sshm-composite-sigs]
+        conditions: Only with an ML-DSA host or user key, and a peer that accepts it.
+        notes: |
+          Both specifications are drafts. ML-DSA keys (`ssh-mldsa-44` and others) come from
+          an individual draft. Hybrid keys that combine ML-DSA with Ed25519 or P-384 come
+          from a working group draft that also covers SSH certificates. All five have IANA
+          code points.
+
+          Host keys and user keys stay classical until you replace them. Existing
+          `ssh-ed25519`, `ecdsa-sha2-*` and `ssh-rsa` keys are not post-quantum.
+        sources:
+          - title: "draft-sfluhrer-ssh-mldsa: SSH Support of ML-DSA"
+            url: https://datatracker.ietf.org/doc/draft-sfluhrer-ssh-mldsa/
+          - title: "draft-ietf-sshm-composite-sigs: Post-Quantum Composite Signatures in SSH"
+            url: https://datatracker.ietf.org/doc/draft-ietf-sshm-composite-sigs/
+          - title: "IANA: SSH Public Key Algorithm Names registry"
+            url: https://www.iana.org/assignments/ssh-parameters/ssh-parameters.xhtml#ssh-parameters-19
