@@ -1,0 +1,41 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Netlify
+kind: cloud-service
+vendor: Netlify
+homepage: https://www.netlify.com/
+summary: >-
+  Sites on Netlify and the Netlify API use hybrid post-quantum key exchange by default. Certificates
+  are still classical.
+last_verified: "2026-12-22"
+components:
+  - id: visitor
+    name: Visitors to sites on Netlify
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        notes: If Netlify proxies to your own server, that server must support it too.
+        sources:
+          - title: "Netlify blog: Netlify's post-quantum posture"
+            url: https://www.netlify.com/blog/netlify-post-quantum-posture/
+      - type: authentication
+        status: none
+        notes: |
+          Netlify plans to use post-quantum certificates when Let's Encrypt issues them.
+        sources:
+          - title: "Netlify blog: Netlify's post-quantum posture"
+            url: https://www.netlify.com/blog/netlify-post-quantum-posture/
+  - id: api
+    name: API (api.netlify.com)
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        sources:
+          - title: "Netlify blog: Netlify's post-quantum posture"
+            url: https://www.netlify.com/blog/netlify-post-quantum-posture/
+      - type: authentication
+        status: unknown
