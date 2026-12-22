@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Vercel
+kind: cloud-service
+vendor: Vercel
+homepage: https://vercel.com/
+summary: >-
+  Sites on Vercel use hybrid post-quantum key exchange with visitors by default.
+last_verified: "2026-12-22"
+components:
+  - id: visitor
+    name: Visitors to sites on Vercel
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        conditions: Only over TLS 1.3.
+        sources:
+          - title: "Vercel docs: Encryption and TLS"
+            url: https://vercel.com/docs/cdn-security/encryption
+      - type: authentication
+        status: unknown
+  - id: outbound
+    name: Connections from functions and rewrites
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
