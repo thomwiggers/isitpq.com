@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Rocky Linux 10
+kind: operating-system
+vendor: Rocky Enterprise Software Foundation
+homepage: https://rockylinux.org/
+part_of: rocky
+depends_on: [openssl, gnutls, openssh, libssh]
+summary: >-
+  Rocky Linux 10 uses hybrid post-quantum key exchange by default for TLS and SSH. Packages are
+  signed with RSA. Versions are those you get today with all updates installed.
+last_verified: "2026-12-22"
+components:
+  - id: tls
+    name: TLS with OpenSSL and GnuTLS
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024]
+        notes: >-
+          The system-wide `DEFAULT` policy enables and prefers it. A custom policy can turn it off.
+        sources:
+          - title: Measured 2026-12-22
+            url: https://dl.rockylinux.org/pub/rocky/10.3/BaseOS/x86_64/os/Packages/c/
+          - title: "Rocky Linux packages: OpenSSL"
+            url: https://dl.rockylinux.org/pub/rocky/10.3/BaseOS/x86_64/os/Packages/o/
+      - type: authentication
+        status: supported
+        default: false
+        algorithms: [ML-DSA-44, ML-DSA-65, ML-DSA-87]
+        conditions: With OpenSSL.
+        notes: >-
+          Post-quantum only when the verifier requires ML-DSA certificates. A verifier that still
+          accepts classical certificates can be fooled with a forged one.
+        sources:
+          - title: Measured 2026-12-22
+            url: https://dl.rockylinux.org/pub/rocky/10.3/BaseOS/x86_64/os/Packages/c/
+          - title: OpenSSL 3.5 release notes
+            url: https://openssl-library.org/news/openssl-3.5-notes/
+  - id: ssh
+    name: OpenSSH and libssh
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [mlkem768x25519-sha256, mlkem768nistp256-sha256, mlkem1024nistp384-sha384]
+        sources:
+          - title: Measured 2026-12-22
+            url: https://dl.rockylinux.org/pub/rocky/10.3/BaseOS/x86_64/os/Packages/c/
+          - title: "Rocky Linux packages: OpenSSL"
+            url: https://dl.rockylinux.org/pub/rocky/10.3/BaseOS/x86_64/os/Packages/o/
+      - type: authentication
+        status: none
+        notes: Post-quantum host and user keys need OpenSSH 10.6. Rocky Linux 10 ships 9.9.
+        sources:
+          - title: "Rocky Linux packages: OpenSSL"
+            url: https://dl.rockylinux.org/pub/rocky/10.3/BaseOS/x86_64/os/Packages/o/
+          - title: OpenSSH release notes
+            url: https://www.openssh.org/releasenotes.html
+  - id: packages
+    name: Package signatures (RPM)
+    aspects:
+      - type: authentication
+        status: none
+        algorithms: [RSA]
+        sources:
+          - title: Rocky Linux 10 package signing key
+            url: https://dl.rockylinux.org/pub/rocky/RPM-GPG-KEY-Rocky-10
