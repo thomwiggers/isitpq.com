@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Nextcloud
+kind: application
+vendor: Nextcloud
+homepage: https://nextcloud.com/
+summary: >-
+  Nextcloud protects file keys with RSA, both in end-to-end encryption and in server-side
+  encryption. RSA is not post-quantum. TLS depends on your web server.
+last_verified: "2026-12-22"
+components:
+  - id: e2ee
+    name: End-to-end encrypted folders
+    description: Optional. Your devices encrypt the files.
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: none
+        algorithms: [RSA]
+        notes: File contents use AES-128. RSA protects the keys to them.
+        sources:
+          - title: Nextcloud end-to-end encryption RFC
+            url: https://github.com/nextcloud/end_to_end_encryption_rfc/blob/master/RFC.md
+      - type: authentication
+        status: none
+        algorithms: [RSA]
+        sources:
+          - title: Nextcloud end-to-end encryption RFC
+            url: https://github.com/nextcloud/end_to_end_encryption_rfc/blob/master/RFC.md
+  - id: server-side
+    name: Server-side encryption
+    description: Optional. The server encrypts files before it stores them.
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: none
+        algorithms: [RSA]
+        notes: An attacker needs access to the storage to use this weakness.
+        sources:
+          - title: "Nextcloud docs: Server-side encryption details"
+            url: https://docs.nextcloud.com/server/latest/admin_manual/configuration_files/encryption_details.html
+  - id: website
+    name: Website and sync clients (TLS)
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
