@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Zoom
+kind: application
+vendor: Zoom
+homepage: https://www.zoom.com/
+summary: >-
+  End-to-end encrypted Zoom meetings use hybrid post-quantum encryption. Participants are still
+  authenticated with classical signatures.
+warning: >-
+  Not every meeting is end-to-end encrypted. In meetings with "enhanced encryption", Zoom's servers
+  have the meeting key.
+last_verified: "2026-12-22"
+components:
+  - id: e2ee-meetings
+    name: End-to-end encrypted meetings
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [Kyber-768]
+        conditions: Only when end-to-end encryption is on for the meeting.
+        notes: Zoom combines Kyber-768 with classical X25519.
+        sources:
+          - title: Zoom Cryptography Whitepaper 4.7
+            url: https://github.com/zoom/zoom-e2e-whitepaper/blob/master/zoom_e2e.pdf
+      - type: authentication
+        status: none
+        algorithms: [Ed25519]
+        sources:
+          - title: Zoom Cryptography Whitepaper 4.7
+            url: https://github.com/zoom/zoom-e2e-whitepaper/blob/master/zoom_e2e.pdf
+  - id: mail
+    name: Zoom Mail and other data under device-managed keys
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        since: "6.3.0"
+        algorithms: [Kyber-768]
+        notes: Backup keys made before client 6.3.0 stay classical until you regenerate them.
+        sources:
+          - title: Zoom Cryptography Whitepaper 4.7
+            url: https://github.com/zoom/zoom-e2e-whitepaper/blob/master/zoom_e2e.pdf
+      - type: authentication
+        status: none
+        algorithms: [Ed25519]
+        sources:
+          - title: Zoom Cryptography Whitepaper 4.7
+            url: https://github.com/zoom/zoom-e2e-whitepaper/blob/master/zoom_e2e.pdf
+  - id: enhanced
+    name: Other meetings, website and apps (TLS)
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
