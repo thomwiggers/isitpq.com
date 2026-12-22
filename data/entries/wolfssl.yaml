@@ -51,7 +51,8 @@ components:
         algorithms: [ML-DSA-44, ML-DSA-65, ML-DSA-87, SLH-DSA]
         conditions: Needs a build with `--enable-mldsa` or `--enable-slhdsa`.
         notes: |
-          Authentication is post-quantum only when the peer presents a post-quantum certificate.
+          A verifier that still accepts classical signatures can be fooled with a forged classical certificate.
+          Authentication is post-quantum only when the verifier requires post-quantum signatures.
           Falcon is available too, but it is experimental and needs `--enable-experimental`.
         history:
           - version: "5.1.0"

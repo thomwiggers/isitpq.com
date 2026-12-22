@@ -161,6 +161,13 @@ backups that use ML-KEM once turned on are `default: true`. Say in `conditions` 
 feature is opt-in. An option that only adds post-quantum protection to something that
 works without it, such as a pre-shared key, is `default: false`.
 
+Authentication is post-quantum only where the verifier requires it. A verifier that
+accepts both post-quantum and classical signatures can be fooled by an attacker who forges
+a classical certificate or key. So support for ML-DSA certificates or keys is
+`default: false`, unless the verifier rejects classical signatures by default. Say in
+`conditions` or `notes` that the verifier must require post-quantum signatures, and how,
+if a source documents the setting.
+
 `since` is the first version in which the status holds. For `default: true` it is the
 first version where PQ is on by default. Record earlier steps under `history`.
 

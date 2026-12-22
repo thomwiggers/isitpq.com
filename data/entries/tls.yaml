@@ -46,7 +46,7 @@ components:
         default: false
         algorithms: [mldsa44, mldsa65, mldsa87]
         standards: [draft-ietf-tls-mldsa, RFC 9881]
-        conditions: Only with an ML-DSA certificate and a peer that accepts it.
+        conditions: Only with an ML-DSA certificate and a verifier that requires it.
         notes: |
           The ML-DSA specification for TLS 1.3 is approved and waiting for publication as an
           RFC. Hybrid certificates that combine ML-DSA with a classical signature are still a

@@ -7,7 +7,8 @@ homepage: https://strongswan.org/
 summary: >-
   strongSwan supports hybrid post-quantum key exchange with ML-KEM since 6.0 and ML-DSA
   certificates since 6.2. Both are off by default. You must add ML-KEM to the proposals
-  on both peers, and issue ML-DSA certificates to use post-quantum authentication.
+  on both peers. For post-quantum authentication, issue ML-DSA certificates and accept
+  only ML-DSA signatures from the other peer.
 last_verified: "2026-12-22"
 components:
   - id: ike
@@ -65,7 +66,9 @@ components:
         since: "6.2.0"
         since_date: "2026-12-07"
         algorithms: [ML-DSA-44, ML-DSA-65, ML-DSA-87]
-        conditions: Only with ML-DSA or composite ML-DSA certificates on both sides.
+        conditions: >-
+          Only with ML-DSA or composite ML-DSA certificates on both sides, and when each peer rejects
+          classical signatures.
         notes: |
           The `compsigs` plugin adds composite certificates that combine ML-DSA with a
           classical key (RFC 10073). Which combinations work depends on the loaded crypto

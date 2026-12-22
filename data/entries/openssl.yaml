@@ -32,8 +32,11 @@ components:
         algorithms: [ML-DSA-44, ML-DSA-65, ML-DSA-87]
         notes: |
           The default TLS signature algorithm list starts with the three ML-DSA variants.
-          Authentication is post-quantum only when the peer presents an ML-DSA certificate.
+          A verifier that still accepts classical signatures can be fooled with a forged classical certificate. Authentication is post-quantum only when the verifier requires ML-DSA.
+          To require it, limit the signature algorithms to ML-DSA (`SignatureAlgorithms` in the OpenSSL configuration, or `SSL_CTX_set1_sigalgs_list`) and trust only ML-DSA root certificates.
         sources:
+          - title: OpenSSL 3.5 SSL_CTX_set1_sigalgs
+            url: https://docs.openssl.org/3.5/man3/SSL_CTX_set1_sigalgs/
           - title: OpenSSL 3.5 CHANGES.md
             url: https://github.com/openssl/openssl/blob/openssl-3.5/CHANGES.md
   - id: libcrypto

@@ -45,7 +45,9 @@ components:
         default: false
         algorithms: [ML-DSA-44, ML-DSA-65, ML-DSA-87]
         via: { entry: openssl, version: "3.5.10" }
-        notes: Post-quantum only with ML-DSA certificates.
+        notes: |
+          Post-quantum only when the verifier requires ML-DSA certificates. A verifier that still
+          accepts classical certificates can be fooled with a forged one.
         sources:
           - title: OpenSSL 3.5 release notes
             url: https://openssl-library.org/news/openssl-3.5-notes/

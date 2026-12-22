@@ -43,7 +43,8 @@ components:
         since: "0.23.44"
         algorithms: [ML-DSA]
         conditions: With the `aws-lc-rs` crypto provider.
-        notes: ML-DSA certificates are enabled by default. Authentication is post-quantum only when the peer uses one.
+        notes: |
+          ML-DSA certificates are enabled by default. A verifier that still accepts classical signatures can be fooled with a forged classical certificate. Authentication is post-quantum only when the verifier requires ML-DSA.
         sources:
           - title: rustls releases
             url: https://github.com/rustls/rustls/releases

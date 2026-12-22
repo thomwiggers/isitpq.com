@@ -51,7 +51,7 @@ components:
         since_date: "2026-05-28"
         algorithms: [ML-DSA-44, ML-DSA-65, ML-DSA-87]
         notes: |
-          AWS-LC accepts ML-DSA signatures in TLS 1.3 by default. Authentication is post-quantum only when the peer presents an ML-DSA certificate.
+          AWS-LC accepts ML-DSA signatures in TLS 1.3 by default. A verifier that still accepts classical signatures can be fooled with a forged classical certificate. Authentication is post-quantum only when the verifier requires ML-DSA.
         sources:
           - title: "AWS-LC #3251: ML-DSA support as a TLS 1.3 signature scheme"
             url: https://github.com/aws/aws-lc/pull/3251

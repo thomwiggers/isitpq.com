@@ -34,7 +34,7 @@ components:
           On Linux with OpenSSL 3.5 or later. Clients accept ML-DSA server certificates. Servers need
           .NET 10 to load an ML-DSA certificate and key.
         notes: |
-          Authentication is post-quantum only when the peer presents an ML-DSA certificate.
+          A verifier that still accepts classical signatures can be fooled with a forged classical certificate. Authentication is post-quantum only when the verifier requires ML-DSA.
         sources:
           - title: What's new in the .NET libraries for .NET 10
             url: https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-10/libraries

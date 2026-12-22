@@ -19,7 +19,7 @@ components:
         default: false
         algorithms: [ML-DSA-44, ML-DSA-65, ML-DSA-87]
         standards: [RFC 9964, RFC 7515, RFC 7518]
-        conditions: Only when the issuer signs with an ML-DSA key and the verifier accepts it.
+        conditions: Only when the issuer signs with an ML-DSA key and the verifier accepts nothing classical.
         notes: |
           JWS requires only `HS256`. The common public-key algorithms, such as `RS256` and
           `ES256`, are classical. A verifier that still accepts them stays at risk.

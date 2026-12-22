@@ -33,7 +33,7 @@ components:
         status: supported
         default: false
         standards: [RFC 8484, RFC 2818]
-        conditions: Only when the DoH server has a post-quantum TLS certificate.
+        conditions: Only when the DoH server has a post-quantum TLS certificate and the client requires one.
         notes: |
           DoH always authenticates the server with its HTTPS certificate. The DoH server is
           only as well protected as that certificate.
@@ -62,8 +62,8 @@ components:
         default: false
         standards: [RFC 8310]
         conditions: >-
-          Only with the Strict Privacy profile and a resolver with a post-quantum TLS
-          certificate.
+          Only with the Strict Privacy profile, a resolver with a post-quantum TLS certificate,
+          and a client that requires one.
         notes: |
           With the Opportunistic Privacy profile, a client may accept a resolver it cannot
           authenticate, or fall back to unencrypted DNS. Use the Strict Privacy profile.
@@ -92,8 +92,8 @@ components:
         default: false
         standards: [RFC 9250, RFC 8310]
         conditions: >-
-          Only with the Strict Privacy profile and a resolver with a post-quantum TLS
-          certificate.
+          Only with the Strict Privacy profile, a resolver with a post-quantum TLS certificate,
+          and a client that requires one.
         notes: |
           DoQ uses the same Strict and Opportunistic profiles as DoT. With the Opportunistic
           profile, a client may accept a resolver it cannot authenticate.
