@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Cloudflare WARP
+kind: application
+vendor: Cloudflare
+homepage: https://one.one.one.one/
+part_of: cloudflare
+aliases: [warp, cloudflare-one-client]
+summary: >-
+  The Cloudflare One Client, formerly WARP, uses hybrid post-quantum key exchange for its tunnel to
+  Cloudflare when it runs the MASQUE protocol. The mobile apps still use a draft version of Kyber.
+last_verified: "2026-12-22"
+components:
+  - id: masque-desktop
+    name: MASQUE tunnel (desktop)
+    platforms: [windows, macos, linux]
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        history:
+          - version: "2026.10"
+            note: Switch from `P256Kyber768Draft00`, a draft version of ML-KEM, to `X25519MLKEM768`.
+        sources:
+          - title: "Cloudflare docs: Post-quantum cryptography in Cloudflare products"
+            url: https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-cloudflare-products/
+          - title: "Cloudflare docs: PQC and Cloudflare One"
+            url: https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-and-zero-trust/
+      - type: authentication
+        status: none
+        sources:
+          - title: "Cloudflare docs: Post-quantum cryptography in Cloudflare products"
+            url: https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-cloudflare-products/
+  - id: masque-mobile
+    name: MASQUE tunnel (mobile)
+    platforms: [ios, android]
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [P256Kyber768Draft00]
+        notes: This is a draft version of ML-KEM. The ChromeOS client uses it too.
+        sources:
+          - title: "Cloudflare docs: Post-quantum cryptography in Cloudflare products"
+            url: https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-cloudflare-products/
+          - title: "Cloudflare docs: PQC and Cloudflare One"
+            url: https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-and-zero-trust/
+      - type: authentication
+        status: none
+        sources:
+          - title: "Cloudflare docs: Post-quantum cryptography in Cloudflare products"
+            url: https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-cloudflare-products/
+  - id: wireguard
+    name: WireGuard tunnel
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
