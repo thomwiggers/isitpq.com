@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Node.js
+kind: language
+vendor: OpenJS Foundation
+homepage: https://nodejs.org/
+aliases: [node]
+depends_on: [openssl]
+summary: >-
+  Node.js uses hybrid ML-KEM key exchange in TLS by default since 24.5.0 and 22.20.0, which bundle
+  OpenSSL 3.5. `node:crypto` offers ML-KEM, ML-DSA and SLH-DSA since 24.7.0.
+last_verified: "2026-12-22"
+components:
+  - id: tls
+    name: TLS (node:tls, node:https)
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        since: "24.5.0"
+        since_date: "2025-07-31"
+        algorithms: [X25519MLKEM768]
+        conditions: >-
+          Applies to official builds, which bundle OpenSSL, and when `ecdhCurve` is left at `auto`.
+          Builds linked to a system OpenSSL need OpenSSL 3.5 or later.
+        history:
+          - version: "22.20.0"
+            date: "2025-09-24"
+            note: The 22.x LTS line also moves to OpenSSL 3.5.
+        sources:
+          - title: Node.js 24.5.0 release notes
+            url: https://github.com/nodejs/node/blob/main/doc/changelogs/CHANGELOG_V24.md#24.5.0
+          - title: Node.js 22.20.0 release notes
+            url: https://github.com/nodejs/node/blob/main/doc/changelogs/CHANGELOG_V22.md#22.20.0
+          - title: Node.js 24.5.0 lib/tls.js (default ECDH curve)
+            url: https://github.com/nodejs/node/blob/v24.5.0/lib/tls.js
+          - title: Node.js 24.5.0 src/crypto/crypto_context.cc
+            url: https://github.com/nodejs/node/blob/v24.5.0/src/crypto/crypto_context.cc
+      - type: authentication
+        status: unknown
+  - id: crypto
+    name: node:crypto
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        since: "24.7.0"
+        since_date: "2025-08-27"
+        algorithms: [ML-KEM]
+        sources:
+          - title: Node.js 24.7.0 release notes
+            url: https://github.com/nodejs/node/blob/main/doc/changelogs/CHANGELOG_V24.md#24.7.0
+      - type: authentication
+        status: supported
+        default: false
+        since: "24.7.0"
+        since_date: "2025-08-27"
+        algorithms: [ML-DSA, SLH-DSA]
+        history:
+          - version: "24.8.0"
+            date: "2025-09-10"
+            note: Adds SLH-DSA.
+        sources:
+          - title: Node.js 24.7.0 release notes
+            url: https://github.com/nodejs/node/blob/main/doc/changelogs/CHANGELOG_V24.md#24.7.0
+          - title: Node.js 24.8.0 release notes
+            url: https://github.com/nodejs/node/blob/main/doc/changelogs/CHANGELOG_V24.md#24.8.0
