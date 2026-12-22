@@ -1,0 +1,41 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: F-Droid
+kind: service
+vendor: F-Droid
+homepage: https://f-droid.org/
+summary: >-
+  F-Droid signs its app index and the apps it builds with RSA, which is not post-quantum. TLS is not
+  confirmed.
+last_verified: "2026-12-22"
+components:
+  - id: index
+    name: App index signature
+    primary: true
+    aspects:
+      - type: authentication
+        status: none
+        algorithms: [RSA]
+        sources:
+          - title: "F-Droid docs: Security model"
+            url: https://f-droid.org/en/docs/Security_Model/
+          - title: F-Droid index, measured 2026-12-22
+            url: https://f-droid.org/repo/entry.jar
+  - id: apps
+    name: App signatures (APK)
+    primary: true
+    aspects:
+      - type: authentication
+        status: none
+        algorithms: [RSA]
+        conditions: For apps that F-Droid signs. Some developers sign their own apps.
+        sources:
+          - title: "F-Droid server tools: signing key generation"
+            url: https://gitlab.com/fdroid/fdroidserver/-/blob/master/fdroidserver/common.py
+  - id: tls
+    name: Website and downloads (TLS)
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
