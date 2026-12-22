@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: FileVault
+kind: tool
+vendor: Apple
+homepage: https://support.apple.com/guide/mac-help/mh11785/mac
+summary: >-
+  FileVault encrypts the disk of a Mac with symmetric cryptography, which is quantum-safe.
+last_verified: "2026-12-22"
+components:
+  - id: disk
+    name: Disk encryption
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [AES-XTS]
+        sources:
+          - title: "Apple Platform Security: Volume encryption with FileVault"
+            url: https://support.apple.com/guide/security/volume-encryption-with-filevault-sec4c6dc1b6e/web
