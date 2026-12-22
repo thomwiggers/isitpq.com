@@ -1,0 +1,77 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: NetBSD 11
+kind: operating-system
+vendor: The NetBSD Project
+homepage: https://www.netbsd.org/
+part_of: netbsd
+depends_on: [openssl, openssh]
+summary: >-
+  NetBSD 11 uses hybrid post-quantum key exchange by default for TLS and SSH. Release 11.1 can also
+  use post-quantum SSH keys.
+last_verified: "2026-12-22"
+components:
+  - id: tls
+    name: TLS with OpenSSL (base system)
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        since: "11.0"
+        algorithms: [X25519MLKEM768]
+        via: { entry: openssl, version: "3.5.7" }
+        sources:
+          - title: NetBSD 11.0 release notes
+            url: https://www.netbsd.org/releases/formal-11/NetBSD-11.0.html
+          - title: OpenSSL 3.5 release notes
+            url: https://openssl-library.org/news/openssl-3.5-notes/
+      - type: authentication
+        status: supported
+        default: false
+        since: "11.0"
+        algorithms: [ML-DSA-44, ML-DSA-65, ML-DSA-87]
+        via: { entry: openssl, version: "3.5.7" }
+        notes: >-
+          Post-quantum only when the verifier requires ML-DSA certificates. A verifier that still
+          accepts classical certificates can be fooled with a forged one.
+        sources:
+          - title: NetBSD 11.0 release notes
+            url: https://www.netbsd.org/releases/formal-11/NetBSD-11.0.html
+          - title: OpenSSL 3.5 release notes
+            url: https://openssl-library.org/news/openssl-3.5-notes/
+  - id: ssh
+    name: OpenSSH (base system)
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [mlkem768x25519-sha256]
+        via: { entry: openssh, version: "10.6" }
+        sources:
+          - title: NetBSD 11.1 release notes
+            url: https://www.netbsd.org/releases/formal-11/NetBSD-11.1.html
+          - title: OpenSSH default algorithms in NetBSD 11 (myproposal.h)
+            url: https://github.com/NetBSD/src/blob/netbsd-11/crypto/external/bsd/openssh/dist/myproposal.h
+      - type: authentication
+        status: supported
+        default: false
+        since: "11.1"
+        algorithms: [ssh-mldsa44-ed25519]
+        via: { entry: openssh, version: "10.6" }
+        notes: >-
+          You must create post-quantum keys yourself. You are only protected when the verifier
+          trusts no classical key for that host or user.
+        sources:
+          - title: NetBSD 11.1 release notes
+            url: https://www.netbsd.org/releases/formal-11/NetBSD-11.1.html
+          - title: OpenSSH default algorithms in NetBSD 11 (myproposal.h)
+            url: https://github.com/NetBSD/src/blob/netbsd-11/crypto/external/bsd/openssh/dist/myproposal.h
+          - title: OpenSSH release notes
+            url: https://www.openssh.org/releasenotes.html
+  - id: packages
+    name: Packages (pkgsrc)
+    aspects:
+      - type: authentication
+        status: unknown
