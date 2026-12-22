@@ -4,7 +4,6 @@ name: OpenSSH
 kind: tool
 vendor: OpenBSD Project
 homepage: https://www.openssh.org/
-aliases: [ssh]
 summary: >-
   OpenSSH has used hybrid post-quantum key exchange by default since 9.0 (2022), and ML-KEM by default since 10.0.
   Hybrid ML-DSA signatures for keys arrived in 10.6.
