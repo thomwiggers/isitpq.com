@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: ring
+kind: library
+homepage: https://github.com/briansmith/ring
+summary: >-
+  The Rust crate ring has no post-quantum algorithms. rustls with its ring provider has no
+  post-quantum key exchange.
+last_verified: "2026-12-22"
+components:
+  - id: crypto
+    name: Cryptographic primitives
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: none
+        sources:
+          - title: ring 0.17.14 agreement module
+            url: https://docs.rs/ring/0.17.14/ring/agreement/index.html
+      - type: authentication
+        status: none
+        sources:
+          - title: ring 0.17.14 signature module
+            url: https://docs.rs/ring/0.17.14/ring/signature/index.html

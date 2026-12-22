@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: aws-lc-rs
+kind: library
+vendor: Amazon Web Services
+homepage: https://github.com/aws/aws-lc-rs
+depends_on: [aws-lc]
+summary: >-
+  The Rust crate aws-lc-rs offers ML-KEM since 1.12.0 and ML-DSA since 1.18.0. It is the default
+  crypto provider of rustls.
+last_verified: "2026-12-22"
+components:
+  - id: crypto
+    name: Cryptographic primitives
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        since: "1.12.0"
+        since_date: "2024-12-17"
+        algorithms: [ML-KEM-512, ML-KEM-768, ML-KEM-1024]
+        history:
+          - version: "1.10.0"
+            date: "2024-10-03"
+            note: ML-KEM is available behind the `unstable` feature.
+        sources:
+          - title: "aws-lc-rs #628: Stabilize ML-KEM & KDFs; bump to v1.12.0"
+            url: https://github.com/aws/aws-lc-rs/pull/628
+          - title: aws-lc-rs 1.12.0 src/kem.rs
+            url: https://github.com/aws/aws-lc-rs/blob/v1.12.0/aws-lc-rs/src/kem.rs
+      - type: authentication
+        status: supported
+        default: false
+        since: "1.18.0"
+        since_date: "2026-08-07"
+        algorithms: [ML-DSA-44, ML-DSA-65, ML-DSA-87]
+        notes: |
+          Earlier versions offer ML-DSA only behind the `unstable` feature.
+        sources:
+          - title: aws-lc-rs 1.18.0 src/signature.rs
+            url: https://github.com/aws/aws-lc-rs/blob/v1.18.0/aws-lc-rs/src/signature.rs
+          - title: aws-lc-rs 1.20.0 src/unstable/signature.rs (deprecated aliases)
+            url: https://github.com/aws/aws-lc-rs/blob/v1.20.0/aws-lc-rs/src/unstable/signature.rs
