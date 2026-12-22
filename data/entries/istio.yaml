@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Istio
+kind: tool
+vendor: Istio
+homepage: https://istio.io/
+depends_on: [envoy]
+summary: >-
+  Istio can enforce hybrid post-quantum key exchange for all TLS traffic. You must turn on an
+  experimental policy.
+last_verified: "2026-12-22"
+components:
+  - id: mesh
+    name: Mesh and gateway traffic (TLS)
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        since: "1.27"
+        algorithms: [X25519MLKEM768]
+        conditions: Only with `COMPLIANCE_POLICY` set to `pqc`.
+        notes: >-
+          Istio calls this policy experimental. With the policy on, clients without TLS 1.3 and
+          `X25519MLKEM768` cannot connect.
+        sources:
+          - title: "Istio docs: COMPLIANCE_POLICY"
+            url: https://istio.io/latest/docs/reference/commands/pilot-discovery/
+          - title: Istio 1.27 change notes
+            url: https://istio.io/latest/news/releases/1.27.x/announcing-1.27/change-notes/
+      - type: authentication
+        status: unknown
