@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: NetBSD
+kind: operating-system
+vendor: The NetBSD Project
+homepage: https://www.netbsd.org/
+summary: >-
+  The answer depends on the release. NetBSD 11 uses hybrid post-quantum key exchange by default for
+  TLS and SSH. NetBSD 10 only does so for SSH.

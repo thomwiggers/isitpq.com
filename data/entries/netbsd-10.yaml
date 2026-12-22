@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: NetBSD 10
+kind: operating-system
+vendor: The NetBSD Project
+homepage: https://www.netbsd.org/
+part_of: netbsd
+depends_on: [openssh]
+summary: >-
+  NetBSD 10 uses hybrid post-quantum key exchange by default for SSH. TLS with the base system is
+  classical. Upgrade to NetBSD 11 for post-quantum TLS.
+last_verified: "2026-12-22"
+components:
+  - id: tls
+    name: TLS with OpenSSL (base system)
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: none
+        notes: NetBSD 10 ships OpenSSL 3.0. Post-quantum algorithms need OpenSSL 3.5.
+        sources:
+          - title: NetBSD 10.2 release notes
+            url: https://www.netbsd.org/releases/formal-10/NetBSD-10.2.html
+          - title: OpenSSL 3.5 release notes
+            url: https://openssl-library.org/news/openssl-3.5-notes/
+      - type: authentication
+        status: none
+        sources:
+          - title: NetBSD 10.2 release notes
+            url: https://www.netbsd.org/releases/formal-10/NetBSD-10.2.html
+          - title: OpenSSL 3.5 release notes
+            url: https://openssl-library.org/news/openssl-3.5-notes/
+  - id: ssh
+    name: OpenSSH (base system)
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [sntrup761x25519-sha512]
+        via: { entry: openssh, version: "9.6" }
+        sources:
+          - title: OpenSSH default algorithms in NetBSD 10 (myproposal.h)
+            url: https://github.com/NetBSD/src/blob/netbsd-10/crypto/external/bsd/openssh/dist/myproposal.h
+      - type: authentication
+        status: none
+        sources:
+          - title: OpenSSH default algorithms in NetBSD 10 (myproposal.h)
+            url: https://github.com/NetBSD/src/blob/netbsd-10/crypto/external/bsd/openssh/dist/myproposal.h
+          - title: OpenSSH release notes
+            url: https://www.openssh.org/releasenotes.html
+  - id: packages
+    name: Packages (pkgsrc)
+    aspects:
+      - type: authentication
+        status: unknown
