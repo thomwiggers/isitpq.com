@@ -9,7 +9,7 @@ summary: >-
   signatures with ML-DSA since RFC 9964 (2026). JWE has no post-quantum public-key
   encryption. Only a symmetric key shared in advance protects JWE content against a
   quantum computer.
-last_verified: "2026-12-09"
+last_verified: "2026-12-22"
 components:
   - id: jws
     name: Signed tokens (JWS)
@@ -27,8 +27,8 @@ components:
           `HS256` and the other HMAC algorithms use a shared symmetric key and are
           quantum-safe. Everyone who can verify such a token can also create one.
 
-          ML-DSA public keys in a JWK set use the new key type `AKP`. SLH-DSA for JWS is under
-          review by the IESG. Hybrid signatures that combine ML-DSA with a classical
+          ML-DSA public keys in a JWK set use the new key type `AKP`. The IESG has
+          approved SLH-DSA for JWS, but it is not an RFC yet. Hybrid signatures that combine ML-DSA with a classical
           algorithm are a working group draft.
         sources:
           - title: "RFC 9964: ML-DSA for JSON Object Signing and Encryption (JOSE) and CBOR Object Signing and Encryption (COSE)"
