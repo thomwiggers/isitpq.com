@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Kerberos
+kind: protocol
+vendor: IETF
+homepage: https://web.mit.edu/kerberos/
+summary: >-
+  Kerberos with passwords uses symmetric encryption, which is quantum-safe. Sign-in with
+  certificates or smart cards (PKINIT) uses classical public-key cryptography.
+last_verified: "2026-12-22"
+components:
+  - id: tickets
+    name: Tickets and sessions with AES
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [AES-128, AES-256]
+        standards: [RFC 3962]
+        conditions: Only when RC4 and DES are off.
+        sources:
+          - title: "RFC 3962: AES encryption for Kerberos 5"
+            url: https://www.rfc-editor.org/rfc/rfc3962
+      - type: authentication
+        status: supported
+        default: true
+        algorithms: [AES-128, AES-256]
+        standards: [RFC 3962]
+        sources:
+          - title: "RFC 3962: AES encryption for Kerberos 5"
+            url: https://www.rfc-editor.org/rfc/rfc3962
+  - id: pkinit
+    name: Certificate and smart card sign-in (PKINIT)
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: none
+        algorithms: [Diffie-Hellman, RSA]
+        standards: [RFC 4556]
+        sources:
+          - title: "RFC 4556: Public key cryptography for initial authentication in Kerberos"
+            url: https://www.rfc-editor.org/rfc/rfc4556
+      - type: authentication
+        status: none
+        algorithms: [RSA]
+        standards: [RFC 4556]
+        sources:
+          - title: "RFC 4556: Public key cryptography for initial authentication in Kerberos"
+            url: https://www.rfc-editor.org/rfc/rfc4556
