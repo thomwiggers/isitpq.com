@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: FreeBSD 15
+kind: operating-system
+vendor: The FreeBSD Project
+homepage: https://www.freebsd.org/
+part_of: freebsd
+depends_on: [openssl, openssh]
+summary: >-
+  FreeBSD 15 uses hybrid post-quantum key exchange by default for TLS and SSH. Release 15.2 also
+  creates post-quantum SSH host keys.
+last_verified: "2026-12-22"
+components:
+  - id: tls
+    name: TLS with OpenSSL (base system)
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        since: "15.0"
+        algorithms: [X25519MLKEM768]
+        via: { entry: openssl, version: "3.5.9" }
+        sources:
+          - title: FreeBSD 15.0 release notes
+            url: https://www.freebsd.org/releases/15.0R/relnotes/
+          - title: FreeBSD 15.2 release notes
+            url: https://www.freebsd.org/releases/15.2R/relnotes/
+      - type: authentication
+        status: supported
+        default: false
+        since: "15.0"
+        algorithms: [ML-DSA-44, ML-DSA-65, ML-DSA-87]
+        via: { entry: openssl, version: "3.5.9" }
+        notes: |
+          Post-quantum only when the verifier requires ML-DSA certificates. A verifier that still
+          accepts classical certificates can be fooled with a forged one.
+        sources:
+          - title: FreeBSD 15.0 release notes
+            url: https://www.freebsd.org/releases/15.0R/relnotes/
+          - title: OpenSSL 3.5 release notes
+            url: https://openssl-library.org/news/openssl-3.5-notes/
+  - id: ssh
+    name: OpenSSH (base system)
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        since: "15.0"
+        algorithms: [mlkem768x25519-sha256]
+        via: { entry: openssh, version: "10.6" }
+        sources:
+          - title: FreeBSD 15.0 release notes
+            url: https://www.freebsd.org/releases/15.0R/relnotes/
+          - title: FreeBSD 15.2 release notes
+            url: https://www.freebsd.org/releases/15.2R/relnotes/
+      - type: authentication
+        status: supported
+        default: false
+        since: "15.2"
+        since_date: "2026-12-15"
+        algorithms: [ssh-mldsa44-ed25519]
+        via: { entry: openssh, version: "10.6" }
+        notes: |
+          FreeBSD 15.2 creates post-quantum host keys, next to classical ones. You are only protected
+          when the verifier trusts no classical key for that host or user.
+        sources:
+          - title: FreeBSD 15.2 release notes
+            url: https://www.freebsd.org/releases/15.2R/relnotes/
+  - id: updates
+    name: Updates and packages
+    aspects:
+      - type: authentication
+        status: unknown

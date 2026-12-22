@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: FreeBSD
+kind: operating-system
+vendor: The FreeBSD Project
+homepage: https://www.freebsd.org/
+summary: >-
+  The answer depends on the release. FreeBSD 15 uses hybrid post-quantum key exchange by default for
+  TLS and SSH. FreeBSD 14 only does so for SSH.
