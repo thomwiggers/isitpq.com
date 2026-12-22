@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Tor
+kind: protocol
+vendor: The Tor Project
+homepage: https://www.torproject.org/
+summary: >-
+  Tor's outer TLS layer uses hybrid post-quantum key exchange when both sides support it. The inner
+  encryption, which hides your traffic from the relays, is still classical.
+last_verified: "2026-12-22"
+components:
+  - id: tls
+    name: Connections between clients and relays (TLS)
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        since: "0.4.8.17"
+        algorithms: [X25519MLKEM768]
+        conditions: >-
+          Only when both sides run Tor with a TLS library that supports it, such as OpenSSL 3.5.
+        notes: In February 2026 about a third of the relays supported it.
+        sources:
+          - title: "Tor Project forum: Post-quantum cryptography in Tor's TLS layer (2026-02-27)"
+            url: https://forum.torproject.org/t/tor-relays-post-quantum-cryptography-in-tors-tls-layer-help-needed/21288
+      - type: authentication
+        status: unknown
+  - id: circuits
+    name: Encryption inside the Tor network
+    description: Hides your traffic and its destination from the relays.
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: none
+        algorithms: [ntor, ntor-v3]
+        notes: >-
+          Relays can record what passes through them and decrypt it once a quantum computer exists.
+        sources:
+          - title: "Tor specification: CREATE and CREATED cells"
+            url: https://spec.torproject.org/tor-spec/create-created-cells.html
+          - title: "Tor proposal 355: Options for postquantum circuit extension handshakes"
+            url: https://spec.torproject.org/proposals/355-revisiting-pq.html
+      - type: authentication
+        status: none
+        algorithms: [ntor, ntor-v3]
+        sources:
+          - title: "Tor specification: CREATE and CREATED cells"
+            url: https://spec.torproject.org/tor-spec/create-created-cells.html
+  - id: onion-services
+    name: Onion services
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
