@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Rocky Linux 9
+kind: operating-system
+vendor: Rocky Enterprise Software Foundation
+homepage: https://rockylinux.org/
+part_of: rocky
+depends_on: [openssl, openssh]
+summary: >-
+  Rocky Linux 9 does not use post-quantum key exchange by default. An administrator can turn it on
+  with a system-wide policy. Packages are signed with RSA.
+last_verified: "2026-12-22"
+components:
+  - id: tls
+    name: TLS with OpenSSL
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        conditions: Only after you set the system-wide policy to `DEFAULT:PQ` and restart.
+        sources:
+          - title: Measured 2026-12-22
+            url: https://dl.rockylinux.org/pub/rocky/9.9/BaseOS/x86_64/os/Packages/c/
+          - title: "Rocky Linux packages: OpenSSL"
+            url: https://dl.rockylinux.org/pub/rocky/9.9/BaseOS/x86_64/os/Packages/o/
+      - type: authentication
+        status: unknown
+  - id: ssh
+    name: OpenSSH
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        conditions: Only after you set the system-wide policy to `DEFAULT:PQ` and restart.
+        sources:
+          - title: Measured 2026-12-22
+            url: https://dl.rockylinux.org/pub/rocky/9.9/BaseOS/x86_64/os/Packages/c/
+          - title: "Rocky Linux packages: OpenSSL"
+            url: https://dl.rockylinux.org/pub/rocky/9.9/BaseOS/x86_64/os/Packages/o/
+      - type: authentication
+        status: none
+        sources:
+          - title: "Rocky Linux packages: OpenSSL"
+            url: https://dl.rockylinux.org/pub/rocky/9.9/BaseOS/x86_64/os/Packages/o/
+          - title: OpenSSH release notes
+            url: https://www.openssh.org/releasenotes.html
+  - id: packages
+    name: Package signatures (RPM)
+    aspects:
+      - type: authentication
+        status: none
+        algorithms: [RSA]
+        sources:
+          - title: Rocky Linux 9 package signing key
+            url: https://dl.rockylinux.org/pub/rocky/RPM-GPG-KEY-Rocky-9

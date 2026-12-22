@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Rocky Linux
+kind: operating-system
+vendor: Rocky Enterprise Software Foundation
+homepage: https://rockylinux.org/
+aliases: [rocky-linux]
+summary: >-
+  The answer depends on the release. Rocky Linux 10 uses hybrid post-quantum key exchange by default
+  for TLS and SSH. In Rocky Linux 9 an administrator must turn it on.
