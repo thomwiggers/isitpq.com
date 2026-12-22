@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: FreeBSD 14
+kind: operating-system
+vendor: The FreeBSD Project
+homepage: https://www.freebsd.org/
+part_of: freebsd
+depends_on: [openssl, openssh]
+summary: >-
+  FreeBSD 14 uses hybrid post-quantum key exchange by default for SSH, but not for TLS. Its OpenSSL
+  version has no post-quantum support.
+last_verified: "2026-12-22"
+end_of_life:
+  date: "2028-11-30"
+  source:
+    title: FreeBSD supported releases
+    url: https://www.freebsd.org/security/
+components:
+  - id: tls
+    name: TLS with OpenSSL (base system)
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: none
+        via: { entry: openssl, version: "3.0.21" }
+        sources:
+          - title: FreeBSD 14.5 release notes
+            url: https://www.freebsd.org/releases/14.5R/relnotes/
+          - title: OpenSSL 3.5 release notes
+            url: https://openssl-library.org/news/openssl-3.5-notes/
+      - type: authentication
+        status: none
+        via: { entry: openssl, version: "3.0.21" }
+        sources:
+          - title: FreeBSD 14.5 release notes
+            url: https://www.freebsd.org/releases/14.5R/relnotes/
+          - title: OpenSSL 3.5 release notes
+            url: https://openssl-library.org/news/openssl-3.5-notes/
+  - id: ssh
+    name: OpenSSH (base system)
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [mlkem768x25519-sha256]
+        via: { entry: openssh, version: "10.0" }
+        sources:
+          - title: FreeBSD 14.4 release notes
+            url: https://www.freebsd.org/releases/14.4R/relnotes/
+      - type: authentication
+        status: none
+        via: { entry: openssh, version: "10.0" }
+        sources:
+          - title: FreeBSD 14.4 release notes
+            url: https://www.freebsd.org/releases/14.4R/relnotes/
+          - title: OpenSSH release notes
+            url: https://www.openssh.org/releasenotes.html
+  - id: updates
+    name: Updates and packages
+    aspects:
+      - type: authentication
+        status: unknown
