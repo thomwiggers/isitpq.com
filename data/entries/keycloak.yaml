@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Keycloak
+kind: application
+vendor: Keycloak
+homepage: https://www.keycloak.org/
+summary: >-
+  Keycloak signs tokens with RSA by default, which is not post-quantum. TLS depends on your Java
+  version or on the proxy in front of Keycloak.
+last_verified: "2026-12-22"
+components:
+  - id: tokens
+    name: Signed tokens (OIDC and SAML)
+    primary: true
+    aspects:
+      - type: authentication
+        status: none
+        algorithms: [RS256]
+        sources:
+          - title: "Keycloak 26.8.4 source: default signature algorithm"
+            url: https://github.com/keycloak/keycloak/blob/26.8.4/server-spi-private/src/main/java/org/keycloak/models/Constants.java
+          - title: "Keycloak 26.8.4 source: key providers"
+            url: https://github.com/keycloak/keycloak/tree/26.8.4/services/src/main/java/org/keycloak/keys
+  - id: tls
+    name: Website and API (TLS)
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
