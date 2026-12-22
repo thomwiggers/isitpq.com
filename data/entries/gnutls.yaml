@@ -6,7 +6,7 @@ homepage: https://gnutls.org/
 summary: >-
   GnuTLS offers hybrid ML-KEM key exchange and ML-DSA certificates only when built with leancrypto.
   Its default priorities leave ML-KEM off.
-last_verified: "2026-12-11"
+last_verified: "2026-12-22"
 components:
   - id: tls
     name: TLS
@@ -23,6 +23,9 @@ components:
         notes: |
           Distributions decide whether to build with leancrypto and may change the default priorities.
         history:
+          - version: "3.8.7"
+            date: "2024-08-15"
+            note: "`X25519Kyber768Draft00`, a forerunner of `X25519-MLKEM768`, is experimental and needs liboqs."
           - version: "3.8.8"
             note: "`X25519-MLKEM768` and `SECP256R1-MLKEM768` are experimental and need liboqs."
           - version: "3.8.9"

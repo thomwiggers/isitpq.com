@@ -7,7 +7,7 @@ homepage: https://www.bouncycastle.org/
 summary: >-
   Bouncy Castle for Java prefers hybrid ML-KEM key exchange in its TLS provider since 1.87 and
   offers ML-KEM, ML-DSA and SLH-DSA.
-last_verified: "2026-12-11"
+last_verified: "2026-12-22"
 components:
   - id: tls
     name: TLS provider (BCJSSE)
@@ -58,6 +58,19 @@ components:
         since: "1.79"
         since_date: "2024-10-30"
         algorithms: [ML-KEM]
+        notes: |
+          Bouncy Castle 1.87 deprecates Classic McEliece because it is now believed unsafe to use.
+          Move to ML-KEM.
+        history:
+          - version: "1.47"
+            date: "2012-03-30"
+            note: Adds NTRU encryption.
+          - version: "1.72"
+            date: "2022-09-25"
+            note: Adds Kyber, the candidate that became ML-KEM.
+          - version: "1.79"
+            date: "2024-10-30"
+            note: Adds the final ML-KEM standard.
         sources:
           - title: Bouncy Castle Java release notes
             url: https://github.com/bcgit/bc-java/blob/r1rv87/docs/releasenotes.md
@@ -67,6 +80,16 @@ components:
         since: "1.79"
         since_date: "2024-10-30"
         algorithms: [ML-DSA, SLH-DSA]
+        history:
+          - version: "1.55"
+            date: "2016-08-18"
+            note: Adds SPHINCS-256 signatures.
+          - version: "1.72"
+            date: "2022-09-25"
+            note: Adds Dilithium, the candidate that became ML-DSA.
+          - version: "1.79"
+            date: "2024-10-30"
+            note: Adds the final ML-DSA and SLH-DSA standards.
         sources:
           - title: Bouncy Castle Java release notes
             url: https://github.com/bcgit/bc-java/blob/r1rv87/docs/releasenotes.md
