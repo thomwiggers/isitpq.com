@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: BorgBackup
+kind: tool
+homepage: https://www.borgbackup.org/
+aliases: [borg]
+summary: >-
+  Borg encrypts backups with symmetric cryptography before they leave your machine. That is
+  quantum-safe.
+last_verified: "2026-12-22"
+components:
+  - id: repository
+    name: Encrypted backup repository
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [AES-256-CTR]
+        conditions: Only when you create the repository with encryption.
+        sources:
+          - title: "Borg docs: Security"
+            url: https://borgbackup.readthedocs.io/en/stable/internals/security.html
+      - type: authentication
+        status: supported
+        default: true
+        algorithms: [HMAC-SHA-256, BLAKE2b-256]
+        sources:
+          - title: "Borg docs: Security"
+            url: https://borgbackup.readthedocs.io/en/stable/internals/security.html
+  - id: remote
+    name: Remote repositories over SSH
+    description: Borg uses the SSH client of your system. See the [OpenSSH](/openssh/) entry.
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
