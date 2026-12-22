@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Tor Browser
+kind: browser
+vendor: The Tor Project
+homepage: https://www.torproject.org/download/
+summary: >-
+  Tor Browser connects to the Tor network with hybrid post-quantum key exchange if the first relay
+  supports it. The encryption inside Tor is classical.
+last_verified: "2026-12-22"
+components:
+  - id: tor-network
+    name: Connection to the Tor network
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        conditions: >-
+          Only on versions from September 2025 or later, and only when the first relay supports it.
+        sources:
+          - title: "Tor Project forum: Post-quantum cryptography in Tor's TLS layer (2026-02-27)"
+            url: https://forum.torproject.org/t/tor-relays-post-quantum-cryptography-in-tors-tls-layer-help-needed/21288
+      - type: authentication
+        status: unknown
+  - id: circuits
+    name: Encryption inside the Tor network
+    description: Hides your traffic and its destination from the relays.
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: none
+        algorithms: [ntor, ntor-v3]
+        notes: >-
+          Relays can record what passes through them and decrypt it once a quantum computer exists.
+        sources:
+          - title: "Tor specification: CREATE and CREATED cells"
+            url: https://spec.torproject.org/tor-spec/create-created-cells.html
+          - title: "Tor proposal 355: Options for postquantum circuit extension handshakes"
+            url: https://spec.torproject.org/proposals/355-revisiting-pq.html
+      - type: authentication
+        status: none
+        algorithms: [ntor, ntor-v3]
+        sources:
+          - title: "Tor specification: CREATE and CREATED cells"
+            url: https://spec.torproject.org/tor-spec/create-created-cells.html
+  - id: websites
+    name: Connections to websites (TLS)
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
