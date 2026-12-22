@@ -1,0 +1,152 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Amazon Web Services (AWS)
+kind: cloud-service
+vendor: Amazon
+homepage: https://aws.amazon.com/
+aliases: [amazon-web-services]
+summary: >-
+  Most AWS service endpoints and CloudFront use hybrid post-quantum key exchange by default. For your
+  own load balancers, API gateways and VPNs, you must choose a post-quantum policy.
+last_verified: "2026-12-22"
+components:
+  - id: api
+    name: Service endpoints (AWS APIs)
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: partial
+        default: true
+        conditions: Most services, including S3, KMS and Secrets Manager. Your SDK or tool must support it.
+        notes: |
+          AWS lists the status of each service. Endpoints use post-quantum key exchange with every
+          client that offers it.
+        sources:
+          - title: "AWS: Post-quantum key exchange support per service"
+            url: https://aws.amazon.com/security/post-quantum-cryptography/aws-pq-readiness-confidentiality/
+      - type: authentication
+        status: unknown
+  - id: request-signing
+    name: Signed API requests
+    aspects:
+      - type: authentication
+        status: partial
+        default: true
+        algorithms: [HMAC-SHA-256]
+        conditions: Only Signature Version 4. The multi-region variant SigV4a uses classical ECDSA.
+        sources:
+          - title: "AWS IAM docs: Signature Version 4"
+            url: https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_sigv.html
+          - title: "AWS IAM docs: Create a signed request"
+            url: https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_sigv-create-signed-request.html
+  - id: cloudfront
+    name: CloudFront (visitors)
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768, SecP256r1MLKEM768]
+        notes: Connections from CloudFront to your origin do not support it yet.
+        sources:
+          - title: "CloudFront docs: Supported protocols and ciphers"
+            url: https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/secure-connections-supported-viewer-protocols-ciphers.html
+          - title: "AWS: Post-quantum key exchange support per service"
+            url: https://aws.amazon.com/security/post-quantum-cryptography/aws-pq-readiness-confidentiality/
+      - type: authentication
+        status: unknown
+  - id: elb
+    name: Application and Network Load Balancers
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        algorithms: [X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024]
+        conditions: Only with a security policy that has `PQ` in its name.
+        notes: |
+          The console picks such a policy for new listeners. The command line, CloudFormation and
+          the CDK do not. Classic Load Balancers will not get it.
+        sources:
+          - title: "Elastic Load Balancing docs: Security policies"
+            url: https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html
+          - title: "AWS: Post-quantum key exchange support per service"
+            url: https://aws.amazon.com/security/post-quantum-cryptography/aws-pq-readiness-confidentiality/
+      - type: authentication
+        status: unknown
+  - id: api-gateway
+    name: API Gateway (REST APIs)
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        conditions: Only after you choose a post-quantum TLS policy.
+        sources:
+          - title: "AWS: Post-quantum key exchange support per service"
+            url: https://aws.amazon.com/security/post-quantum-cryptography/aws-pq-readiness-confidentiality/
+  - id: vpn
+    name: Site-to-Site VPN
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        algorithms: [ML-KEM-512, ML-KEM-768, ML-KEM-1024]
+        conditions: Only with IKEv2 and an extra ML-KEM key exchange in the tunnel options.
+        sources:
+          - title: "AWS: Post-quantum key exchange support per service"
+            url: https://aws.amazon.com/security/post-quantum-cryptography/aws-pq-readiness-confidentiality/
+      - type: authentication
+        status: unknown
+  - id: transfer
+    name: Transfer Family (SFTP)
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        algorithms: [mlkem768x25519-sha256, mlkem768nistp256-sha256, mlkem1024nistp384-sha384]
+        conditions: Only after you choose a post-quantum security policy for the server.
+        sources:
+          - title: "Transfer Family docs: Hybrid post-quantum key exchange"
+            url: https://docs.aws.amazon.com/transfer/latest/userguide/post-quantum-security-policies.html
+          - title: "AWS: Post-quantum key exchange support per service"
+            url: https://aws.amazon.com/security/post-quantum-cryptography/aws-pq-readiness-confidentiality/
+      - type: authentication
+        status: unknown
+  - id: kms
+    name: Keys in KMS
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [AES-256-GCM, ML-KEM-512, ML-KEM-768, ML-KEM-1024]
+        notes: |
+          The default key type is symmetric. For public-key encryption, choose ML-KEM. RSA and
+          elliptic-curve keys are classical.
+        sources:
+          - title: "KMS docs: Key specs"
+            url: https://docs.aws.amazon.com/kms/latest/developerguide/symm-asymm-choose-key-spec.html
+      - type: authentication
+        status: supported
+        default: false
+        since_date: "2025-06"
+        algorithms: [ML-DSA-44, ML-DSA-65, ML-DSA-87]
+        conditions: Only for signing keys you create with an ML-DSA key type.
+        sources:
+          - title: "AWS: KMS adds support for ML-DSA digital signatures"
+            url: https://aws.amazon.com/about-aws/whats-new/2025/06/aws-kms-post-quantum-ml-dsa-digital-signatures/
+          - title: "KMS docs: Key specs"
+            url: https://docs.aws.amazon.com/kms/latest/developerguide/symm-asymm-choose-key-spec.html
+  - id: private-ca
+    name: Private CA
+    aspects:
+      - type: authentication
+        status: supported
+        default: false
+        since_date: "2025-11"
+        algorithms: [ML-DSA-44, ML-DSA-65, ML-DSA-87]
+        conditions: Only for certificate authorities you create with an ML-DSA key.
+        notes: Systems that check these certificates must refuse classical ones to be protected.
+        sources:
+          - title: "AWS: Private CA supports post-quantum digital certificates"
+            url: https://aws.amazon.com/about-aws/whats-new/2025/11/aws-private-ca-post-quantum-digital-certificates/
+          - title: "Private CA docs: Supported algorithms"
+            url: https://docs.aws.amazon.com/privateca/latest/userguide/PcaWelcome.html
