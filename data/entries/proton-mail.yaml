@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Proton Mail
+kind: service
+vendor: Proton
+homepage: https://proton.me/mail
+aliases: [protonmail]
+depends_on: [openpgp]
+summary: >-
+  Proton Mail offers post-quantum encryption keys on all plans, including free. You must turn it on.
+  It protects new encrypted mail only.
+last_verified: "2026-12-22"
+components:
+  - id: email
+    name: End-to-end encrypted email
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        conditions: Only after you turn on post-quantum protection in the settings.
+        notes: |
+          Mail you received before you turned it on keeps its classical encryption. Proton plans to
+          re-encrypt it later.
+        sources:
+          - title: "Proton blog: Proton Mail now supports post-quantum encryption"
+            url: https://proton.me/blog/introducing-post-quantum-encryption
+      - type: authentication
+        status: unknown
+  - id: website
+    name: Website and apps (TLS)
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
