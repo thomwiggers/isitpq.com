@@ -6,9 +6,9 @@ vendor: Google
 homepage: https://www.google.com/chrome/
 aliases: [chrome]
 summary: >-
-  Chrome uses hybrid post-quantum key exchange by default on desktop for TLS 1.3 and QUIC.
+  Chrome uses hybrid post-quantum key exchange by default for TLS 1.3 and QUIC, on desktop and Android.
   Server certificates are still classical.
-last_verified: "2026-12-03"
+last_verified: "2026-12-22"
 components:
   - id: browsing
     name: Web browsing (TLS 1.3 and QUIC)
@@ -17,17 +17,18 @@ components:
         status: supported
         default: true
         since: "124"
-        conditions: Default on desktop platforms. Default on Android is not confirmed.
-        notes: |
-          Chrome 124 enabled the draft hybrid `X25519Kyber768` by default on all desktop platforms.
-          Chrome Platform Status records a switch to the standardized `X25519MLKEM768` in Chrome 131.
-          Chrome's release notes do not confirm it.
+        algorithms: [X25519MLKEM768]
+        conditions: On Windows, macOS, Linux and ChromeOS since Chrome 124, and on Android since Chrome 131.
         history:
           - version: "124"
             note: X25519Kyber768 (pre-standard Kyber draft) enabled by default on desktop.
           - version: "131"
-            note: Switch to the final ML-KEM standard, `X25519MLKEM768` (per Chrome Platform Status).
+            note: Switch to the final ML-KEM standard, `X25519MLKEM768`. Also on by default on Android.
         sources:
+          - title: "Chromium security quarterly updates: Q4 2024 (ML-KEM on desktop and Android)"
+            url: https://www.chromium.org/Home/chromium-security/quarterly-updates/
+          - title: "Chromium 159 source: default TLS groups, ssl_config_service.cc"
+            url: https://chromium.googlesource.com/chromium/src/+/refs/tags/159.0.8154.113/net/ssl/ssl_config_service.cc#24
           - title: "Chromium blog: Advancing our amazing bet on asymmetric cryptography (May 2024)"
             url: https://blog.google/chromium/advancing-our-amazing-bet-on-asymmetric/
           - title: "Chrome Platform Status: X25519Kyber768 key encapsulation for TLS"
@@ -35,9 +36,13 @@ components:
       - type: authentication
         status: none
         notes: |
-          Chrome accepts only classical certificates in the Web PKI. Google recommends against
-          standardizing ML-DSA in X.509 for the Web PKI right away and explores more efficient
-          designs such as Merkle Tree Certificates.
+          Publicly trusted website certificates are still classical. Google plans to move the web
+          to Merkle Tree Certificates, which are post-quantum. Chrome 159 has code to check them,
+          but it is off by default.
         sources:
+          - title: "Chromium security quarterly updates: Q3 2026 (Merkle Tree Certificates)"
+            url: https://www.chromium.org/Home/chromium-security/quarterly-updates/
+          - title: "Chromium 159 source: kVerifyMTCs disabled by default, features.cc"
+            url: https://chromium.googlesource.com/chromium/src/+/refs/tags/159.0.8154.113/net/base/features.cc#798
           - title: "Chromium blog: Advancing our amazing bet on asymmetric cryptography (May 2024)"
             url: https://blog.google/chromium/advancing-our-amazing-bet-on-asymmetric/
