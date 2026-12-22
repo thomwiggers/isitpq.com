@@ -1,0 +1,177 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Mullvad VPN
+kind: service
+vendor: Mullvad VPN AB
+homepage: https://mullvad.net/
+aliases: [mullvad]
+summary: >-
+  The Mullvad VPN app turns on quantum-resistant WireGuard tunnels by default on all
+  platforms. After connecting, the app agrees on a pre-shared key with the server using
+  ML-KEM-1024 and HQC-256. This protects recorded traffic. The tunnel is still
+  authenticated with classical WireGuard keys. The desktop and Android apps reach the Mullvad
+  API with classical key exchange in the current release.
+last_verified: "2026-12-11"
+components:
+  - id: tunnel-desktop
+    name: VPN tunnel, desktop app
+    primary: true
+    platforms: [windows, macos, linux]
+    description: >-
+      The app first connects with a normal WireGuard tunnel. Inside it, the app and the
+      server agree on a pre-shared key, and the app then switches to a new WireGuard
+      tunnel that uses this key.
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        since: "2025.1"
+        since_date: "2025-01-02"
+        algorithms: [ML-KEM-1024, HQC-256]
+        notes: |
+          An attacker must break both ML-KEM and HQC to learn the pre-shared key. The key
+          exchange runs inside a classical WireGuard tunnel. It protects against recording
+          traffic now and decrypting it later, not against an attacker with a quantum
+          computer who interferes while you connect.
+
+          You can turn the feature off under VPN settings. Since 2025.14 the setting is
+          only On or Off.
+        history:
+          - version: "2024.1"
+            date: "2024-03-21"
+            note: On by default on Linux.
+          - version: "2024.5"
+            date: "2024-09-03"
+            note: On by default on macOS.
+          - version: "2025.1"
+            date: "2025-01-02"
+            note: On by default on Windows. ML-KEM replaces the draft version of Kyber.
+          - version: "2025.7"
+            date: "2025-06-23"
+            note: HQC replaces Classic McEliece.
+        sources:
+          - title: "Mullvad blog: Quantum-resistant tunnels are now the default on desktop"
+            url: https://mullvad.net/en/blog/quantum-resistant-tunnels-are-now-the-default-on-desktop
+          - title: Mullvad VPN app CHANGELOG at 2026.6
+            url: https://github.com/mullvad/mullvadvpn-app/blob/2026.6/CHANGELOG.md
+          - title: Mullvad VPN app 2025.1 default setting (mullvad-types/src/wireguard.rs)
+            url: https://github.com/mullvad/mullvadvpn-app/blob/2025.1/mullvad-types/src/wireguard.rs#L13-L20
+          - title: Mullvad VPN app 2026.6 default setting (mullvad-types/src/wireguard.rs)
+            url: https://github.com/mullvad/mullvadvpn-app/blob/2026.6/mullvad-types/src/wireguard.rs#L13-L20
+          - title: Mullvad VPN app 2026.6 key exchange (talpid-tunnel-config-client/src/lib.rs)
+            url: https://github.com/mullvad/mullvadvpn-app/blob/2026.6/talpid-tunnel-config-client/src/lib.rs
+          - title: Mullvad ephemeral peer protocol at 2026.6 (talpid-tunnel-config-client/proto/ephemeralpeer.proto)
+            url: https://github.com/mullvad/mullvadvpn-app/blob/2026.6/talpid-tunnel-config-client/proto/ephemeralpeer.proto
+      - type: authentication
+        status: none
+        notes: The app and the server authenticate with X25519 WireGuard keys. The app gets the server keys from the Mullvad API.
+        sources:
+          - title: Mullvad ephemeral peer protocol at 2026.6 (talpid-tunnel-config-client/proto/ephemeralpeer.proto)
+            url: https://github.com/mullvad/mullvadvpn-app/blob/2026.6/talpid-tunnel-config-client/proto/ephemeralpeer.proto
+          - title: "WireGuard whitepaper, revision e2da747"
+            url: https://www.wireguard.com/papers/wireguard.pdf
+  - id: tunnel-android
+    name: VPN tunnel, Android app
+    primary: true
+    platforms: [android]
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        since: "2025.8"
+        since_date: "2025-09-22"
+        algorithms: [ML-KEM-1024, HQC-256]
+        notes: Uses the same key exchange as the desktop app, inside a classical WireGuard tunnel.
+        sources:
+          - title: Mullvad VPN Android CHANGELOG at 2026.6
+            url: https://github.com/mullvad/mullvadvpn-app/blob/2026.6/android/CHANGELOG.md
+          - title: Mullvad VPN app 2026.6 key exchange (talpid-tunnel-config-client/src/lib.rs)
+            url: https://github.com/mullvad/mullvadvpn-app/blob/2026.6/talpid-tunnel-config-client/src/lib.rs
+      - type: authentication
+        status: none
+        notes: The app and the server authenticate with X25519 WireGuard keys.
+        sources:
+          - title: "WireGuard whitepaper, revision e2da747"
+            url: https://www.wireguard.com/papers/wireguard.pdf
+  - id: tunnel-ios
+    name: VPN tunnel, iOS app
+    primary: true
+    platforms: [ios]
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        since: "2025.9"
+        since_date: "2025-11-24"
+        algorithms: [ML-KEM-1024, HQC-256]
+        notes: Uses the same key exchange as the desktop app, inside a classical WireGuard tunnel.
+        sources:
+          - title: Mullvad VPN iOS CHANGELOG at 2026.6
+            url: https://github.com/mullvad/mullvadvpn-app/blob/2026.6/ios/CHANGELOG.md
+          - title: Mullvad VPN iOS 2026.6 default setting (ios/MullvadSettings/TunnelSettingsV8.swift)
+            url: https://github.com/mullvad/mullvadvpn-app/blob/2026.6/ios/MullvadSettings/TunnelSettingsV8.swift
+      - type: authentication
+        status: none
+        notes: The app and the server authenticate with X25519 WireGuard keys.
+        sources:
+          - title: "WireGuard whitepaper, revision e2da747"
+            url: https://www.wireguard.com/papers/wireguard.pdf
+  - id: tunnel-manual
+    name: VPN tunnel, own WireGuard configuration
+    description: WireGuard configuration files from mullvad.net, used with the standard WireGuard apps.
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        algorithms: [Classic McEliece 460896, ML-KEM-1024]
+        conditions: Only after running Mullvad's `mullvad-upgrade-tunnel` tool on each connection.
+        notes: The tool agrees on a pre-shared key inside the tunnel and sets it on the WireGuard interface. Without it, the tunnel is classical.
+        sources:
+          - title: "Mullvad guide: Quantum-resistant tunnels with WireGuard"
+            url: https://mullvad.net/en/help/quantum-resistant-tunnels-with-wireguard
+          - title: mullvad/wgephemeralpeer README at v1.0.6
+            url: https://github.com/mullvad/wgephemeralpeer/blob/v1.0.6/README.md#key-encapsulation-methods
+      - type: authentication
+        status: none
+        notes: The client and the server authenticate with X25519 WireGuard keys.
+        sources:
+          - title: "WireGuard whitepaper, revision e2da747"
+            url: https://www.wireguard.com/papers/wireguard.pdf
+  - id: api-app
+    name: App connection to the Mullvad API, desktop and Android
+    platforms: [windows, macos, linux, android]
+    description: The app logs in, fetches the server list and registers its WireGuard key through api.mullvad.net.
+    aspects:
+      - type: confidentiality
+        status: none
+        notes: |
+          The 2026.6 desktop and Android apps use rustls with the `ring` provider, which has no post-quantum key
+          exchange. The server accepts `X25519MLKEM768`. The 2026.7 beta requires it.
+        sources:
+          - title: Mullvad VPN app 2026.6 API TLS setup (mullvad-api/src/tls_stream.rs)
+            url: https://github.com/mullvad/mullvadvpn-app/blob/2026.6/mullvad-api/src/tls_stream.rs#L28
+          - title: Mullvad VPN app CHANGELOG, 2026.7-beta1
+            url: https://github.com/mullvad/mullvadvpn-app/blob/2026.7-beta1/CHANGELOG.md
+          - title: Measured 2026-12-11
+            url: https://api.mullvad.net
+      - type: authentication
+        status: none
+        notes: The server uses a classical certificate. Clients log in with an account number, a symmetric secret that an attacker who breaks a recorded session learns.
+        sources:
+          - title: Measured 2026-12-11
+            url: https://api.mullvad.net
+  - id: website
+    name: Website (mullvad.net)
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        sources:
+          - title: Measured 2026-12-11
+            url: https://mullvad.net
+      - type: authentication
+        status: none
+        sources:
+          - title: Measured 2026-12-11
+            url: https://mullvad.net
