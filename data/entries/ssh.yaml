@@ -47,7 +47,9 @@ components:
         default: false
         algorithms: [ssh-mldsa-44, ssh-mldsa-65, ssh-mldsa-87, ssh-mldsa44-ed25519, ssh-mldsa87-p384]
         standards: [draft-sfluhrer-ssh-mldsa, draft-ietf-sshm-composite-sigs]
-        conditions: Only with an ML-DSA host or user key, and a peer that accepts it.
+        conditions: >-
+          Only with an ML-DSA host or user key, when the verifier trusts no classical key for that host
+          or user.
         notes: |
           Both specifications are drafts. ML-DSA keys (`ssh-mldsa-44` and others) come from
           an individual draft. Hybrid keys that combine ML-DSA with Ed25519 or P-384 come

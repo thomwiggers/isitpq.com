@@ -185,6 +185,12 @@ cd tools/pqprobe && go run . https://example.com https://api.example.com ssh://g
 - A feature that is either off or PQ counts as PQ: an opt-in backup that uses PQ once on
   is `default: true`, with the opt-in in `conditions`. An option that only adds PQ to
   something that works without it (a pre-shared key, a `-pq` flag) is `default: false`.
+- Authentication is PQ only where the verifier requires it. A verifier that accepts PQ and
+  classical signatures can be fooled with a forged classical certificate or key. So
+  accepting or presenting ML-DSA is `default: false`, unless the verifier rejects classical
+  signatures by default. Say in `conditions` or `notes` that the verifier must require it,
+  and how, if a source documents the setting. Never write "PQ when the peer presents an
+  ML-DSA certificate".
 - `since`: first version where the status holds (for `default: true`, where it became
   the default). Quote it: `"3.5.0"`. Services use `since_date`.
 - `history`: earlier steps, oldest first. "Will ship on" is a scheduled date, not a release.
@@ -205,5 +211,7 @@ cd tools/pqprobe && go run . https://example.com https://api.example.com ssh://g
 - Calling a messenger PQ because session setup is. Check the ratchet, groups, calls and backups.
 - Versions or dates from memory or search snippets. Open the source.
 - Recording "supports ML-KEM" as on by default.
+- Calling authentication PQ because the peer has an ML-DSA certificate, while the verifier
+  still accepts classical ones.
 - `none` without evidence. No evidence is `unknown`.
 - Unquoted versions; `status: yes` (YAML reads it as a boolean).

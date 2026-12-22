@@ -44,6 +44,7 @@ components:
         algorithms: [ML-DSA-44, ML-DSA-65, ML-DSA-87]
         notes: |
           ML-DSA is not in the default signature schemes. Applications must enable it and use an ML-DSA certificate.
+          A verifier that still accepts classical signatures can be fooled with a forged classical certificate. Authentication is post-quantum only when the verifier requires ML-DSA.
         sources:
           - title: Bouncy Castle Java release notes
             url: https://github.com/bcgit/bc-java/blob/r1rv87/docs/releasenotes.md

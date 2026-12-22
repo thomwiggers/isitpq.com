@@ -90,7 +90,7 @@ components:
         since: "2.5.25"
         since_date: "2026-12-09"
         algorithms: [ML-DSA]
-        conditions: Only with an ML-DSA certificate.
+        conditions: Only with an ML-DSA certificate, checked by a verifier that rejects classical signatures.
         sources:
           - title: GnuPG 2.5.25 announcement
             url: https://lists.gnupg.org/pipermail/gnupg-announce/2026q4/000518.html

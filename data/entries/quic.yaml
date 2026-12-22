@@ -42,7 +42,7 @@ components:
         default: false
         algorithms: [mldsa44, mldsa65, mldsa87]
         standards: [RFC 9001, draft-ietf-tls-mldsa, RFC 9881]
-        conditions: Only with an ML-DSA certificate and a peer that accepts it.
+        conditions: Only with an ML-DSA certificate and a client that requires it.
         notes: |
           QUIC authenticates the server with its TLS 1.3 certificate. The ML-DSA specification
           for TLS 1.3 is approved and waiting for publication as an RFC.

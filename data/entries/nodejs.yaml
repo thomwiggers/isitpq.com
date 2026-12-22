@@ -48,12 +48,16 @@ components:
           OpenSSL 3.5 or later.
         notes: |
           Servers can present ML-DSA certificates, and clients accept them without extra settings.
-          Authentication is post-quantum only when the peer presents an ML-DSA certificate.
+          A verifier that still accepts classical signatures can be fooled with a forged classical certificate. Authentication is post-quantum only when the verifier requires ML-DSA.
+          To require it, set the `sigalgs` option to ML-DSA only (`mldsa44:mldsa65:mldsa87`) and pass
+          only ML-DSA root certificates in `ca`.
         history:
           - version: "22.20.0"
             date: "2025-09-24"
             note: The 22.x LTS line also moves to OpenSSL 3.5.
         sources:
+          - title: "Node.js TLS: tls.createSecureContext() (sigalgs, ca)"
+            url: https://nodejs.org/api/tls.html#tlscreatesecurecontextoptions
           - title: Node.js 24.5.0 release notes
             url: https://github.com/nodejs/node/blob/main/doc/changelogs/CHANGELOG_V24.md#24.5.0
           - title: Node.js 22.20.0 release notes

@@ -45,7 +45,9 @@ components:
         default: false
         algorithms: [ML-DSA-44, ML-DSA-65, ML-DSA-87]
         via: { entry: openssl, version: "3.5.5" }
-        notes: Post-quantum only with ML-DSA certificates.
+        notes: |
+          Post-quantum only when the verifier requires ML-DSA certificates. A verifier that still
+          accepts classical certificates can be fooled with a forged one.
         sources:
           - title: "Ubuntu Discourse: Post Quantum Support in the upcoming 26.04 LTS"
             url: https://discourse.ubuntu.com/t/post-quantum-support-in-the-upcoming-26-04-lts/76840

@@ -41,6 +41,7 @@ components:
         algorithms: [ML-DSA-44, ML-DSA-65, ML-DSA-87]
         notes: |
           Applications must enable ML-DSA in their verification settings and use an ML-DSA certificate.
+          A verifier that still accepts classical signatures can be fooled with a forged classical certificate. Authentication is post-quantum only when the verifier requires ML-DSA.
         sources:
           - title: "BoringSSL commit 4a3cda4: Support ML-DSA in libssl"
             url: https://boringssl.googlesource.com/boringssl/+/4a3cda40b965bbda7cebf86e35c1ed6890ebcc34

@@ -57,7 +57,7 @@ components:
         conditions: TLS 1.3 only.
         notes: |
           The default signature algorithm list includes the three ML-DSA variants.
-          Authentication is post-quantum only when the peer presents an ML-DSA certificate.
+          A verifier that still accepts classical signatures can be fooled with a forged classical certificate. Authentication is post-quantum only when the verifier requires ML-DSA.
           NSS 3.134 adds ML-DSA to certificate chain validation in mozilla::pkix, the verifier
           Firefox uses.
         sources:

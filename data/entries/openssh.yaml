@@ -47,7 +47,8 @@ components:
         algorithms: [ssh-mldsa44-ed25519]
         notes: |
           Host and user authentication is post-quantum only with `ssh-mldsa44-ed25519` keys,
-          which you generate and deploy yourself. Ed25519, ECDSA and RSA keys remain classical.
+          which you generate and deploy yourself. The verifier must also trust no classical key
+          for that host or user. Ed25519, ECDSA and RSA keys remain classical.
           Keys from the experimental `@openssh.com` implementation (10.4) must be regenerated.
         history:
           - version: "10.4"
