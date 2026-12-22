@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Red Hat Enterprise Linux 10
+kind: operating-system
+vendor: Red Hat
+homepage: https://www.redhat.com/en/technologies/linux-platforms/enterprise-linux
+part_of: rhel
+depends_on: [openssl, gnutls, nss, openssh, golang]
+summary: >-
+  RHEL 10.1 and later use hybrid post-quantum key exchange by default for TLS and SSH. Red Hat has
+  also started to sign its packages with a hybrid ML-DSA key.
+last_verified: "2026-12-22"
+components:
+  - id: tls
+    name: TLS with OpenSSL, GnuTLS, NSS and Go
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        since: "10.1"
+        notes: The system-wide `DEFAULT` policy enables and prefers it. A custom policy can turn it off.
+        history:
+          - version: "10.0"
+            note: Technology preview. Needs an extra package and a policy change.
+        sources:
+          - title: "Red Hat blog: What is new in post-quantum cryptography in RHEL 10.1"
+            url: https://www.redhat.com/en/blog/whats-new-post-quantum-cryptography-rhel-101
+          - title: "Red Hat blog: Post-quantum cryptography in RHEL 10"
+            url: https://www.redhat.com/en/blog/post-quantum-cryptography-red-hat-enterprise-linux-10
+      - type: authentication
+        status: supported
+        default: false
+        since: "10.1"
+        algorithms: [ML-DSA]
+        conditions: With OpenSSL, GnuTLS and NSS.
+        notes: |
+          Post-quantum only when the verifier requires ML-DSA certificates. A verifier that still
+          accepts classical certificates can be fooled with a forged one.
+        sources:
+          - title: "Red Hat blog: What is new in post-quantum cryptography in RHEL 10.1"
+            url: https://www.redhat.com/en/blog/whats-new-post-quantum-cryptography-rhel-101
+  - id: ssh
+    name: OpenSSH
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        since: "10.1"
+        algorithms: [mlkem768x25519-sha256]
+        notes: |
+          FIPS mode needs RHEL 10.2, which adds `mlkem768nistp256-sha256` and
+          `mlkem1024nistp384-sha384`.
+        sources:
+          - title: "Red Hat blog: What is new in post-quantum cryptography in RHEL 10.1"
+            url: https://www.redhat.com/en/blog/whats-new-post-quantum-cryptography-rhel-101
+          - title: "Red Hat blog: Advancing post-quantum capabilities of SSH in RHEL"
+            url: https://www.redhat.com/en/blog/advancing-post-quantum-capabilities-ssh-red-hat-enterprise-linux
+      - type: authentication
+        status: none
+        notes: Red Hat is working on post-quantum host keys.
+        sources:
+          - title: "Red Hat blog: Advancing post-quantum capabilities of SSH in RHEL"
+            url: https://www.redhat.com/en/blog/advancing-post-quantum-capabilities-ssh-red-hat-enterprise-linux
+  - id: libssh
+    name: libssh
+    description: SSH library used by programs other than OpenSSH.
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        since: "10.2"
+        algorithms: [mlkem768x25519-sha256]
+        via: { entry: libssh, version: "0.12.0" }
+        sources:
+          - title: "Red Hat blog: Advancing post-quantum capabilities of SSH in RHEL"
+            url: https://www.redhat.com/en/blog/advancing-post-quantum-capabilities-ssh-red-hat-enterprise-linux
+  - id: packages
+    name: Package signatures (RPM)
+    aspects:
+      - type: authentication
+        status: partial
+        default: false
+        since: "10.1"
+        algorithms: [ML-DSA-87+Ed448]
+        conditions: Only for packages that Red Hat has signed with the new key.
+        notes: Post-quantum only if the system rejects packages that carry just a classical signature.
+        sources:
+          - title: "Red Hat blog: What is new in post-quantum cryptography in RHEL 10.1"
+            url: https://www.redhat.com/en/blog/whats-new-post-quantum-cryptography-rhel-101
+  - id: ipsec
+    name: IPsec
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
