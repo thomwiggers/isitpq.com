@@ -51,13 +51,16 @@ const examples = checkable.map((s) => s.version!);
           <ul class="version-components">
             {perComponent(type as AspectType).map((c) => (
               <li>
-                <Badge answer={c.answer} /> {c.name}
-                {c.via && (
-                  <span class="muted">
-                    {" "}
-                    · {names[c.via.entry] ?? c.via.entry} {c.via.version}
-                  </span>
-                )}
+                <Badge answer={c.answer} />
+                <span>
+                  {c.name}
+                  {c.via && (
+                    <span class="muted">
+                      {" "}
+                      · {names[c.via.entry] ?? c.via.entry} {c.via.version}
+                    </span>
+                  )}
+                </span>
               </li>
             ))}
           </ul>
@@ -131,9 +134,17 @@ const examples = checkable.map((s) => s.version!);
       for (const r of rows) {
         const ok = compareVersions(v, r.since) >= 0;
         const li = document.createElement("li");
+        const key = ok ? r.answer.key : "no";
         const badge = document.createElement("span");
-        badge.className = `badge badge-${ok ? r.answer.key : "no"}`;
-        badge.textContent = ok ? `${r.answer.icon} ${r.answer.label}` : "✘ No";
+        badge.className = `badge badge-${key}`;
+        const ns = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(ns, "svg");
+        svg.setAttribute("class", "mark");
+        svg.setAttribute("aria-hidden", "true");
+        const use = document.createElementNS(ns, "use");
+        use.setAttribute("href", `#m-${key}`);
+        svg.append(use);
+        badge.append(svg, ok ? r.answer.label : "No");
         li.append(
           `${r.label}: `,
           badge,
