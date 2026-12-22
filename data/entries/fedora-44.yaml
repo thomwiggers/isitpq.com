@@ -1,0 +1,124 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Fedora Linux 44
+kind: operating-system
+vendor: Fedora Project
+homepage: https://fedoraproject.org/
+part_of: fedora
+depends_on: [openssl, gnutls, openssh, libssh, golang]
+summary: >-
+  Fedora 44 uses hybrid post-quantum key exchange by default for TLS and SSH. Packages are signed
+  with RSA. Versions are those you get today with all updates installed.
+last_verified: "2026-12-22"
+end_of_life:
+  date: "2027-06-02"
+  source:
+    title: Fedora release data (Bodhi)
+    url: https://bodhi.fedoraproject.org/releases/F44
+components:
+  - id: tls-openssl
+    name: TLS with OpenSSL
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024]
+        via: { entry: openssl, version: "3.5.9" }
+        sources:
+          - title: "Fedora 44 crypto-policies: DEFAULT policy"
+            url: https://gitlab.com/redhat-crypto/fedora-crypto-policies/-/blob/19878fe/policies/DEFAULT.pol
+          - title: "Fedora 44 crypto-policies: resulting OpenSSL configuration"
+            url: https://gitlab.com/redhat-crypto/fedora-crypto-policies/-/blob/19878fe/tests/outputs/DEFAULT-opensslcnf.txt
+          - title: "Fedora packages: openssl"
+            url: https://packages.fedoraproject.org/pkgs/openssl/openssl/
+      - type: authentication
+        status: supported
+        default: false
+        algorithms: [ML-DSA-44, ML-DSA-65, ML-DSA-87]
+        via: { entry: openssl, version: "3.5.9" }
+        notes: |
+          Post-quantum only when the verifier requires ML-DSA certificates. A verifier that still
+          accepts classical certificates can be fooled with a forged one.
+        sources:
+          - title: "Fedora 44 crypto-policies: DEFAULT policy"
+            url: https://gitlab.com/redhat-crypto/fedora-crypto-policies/-/blob/19878fe/policies/DEFAULT.pol
+          - title: "Fedora 44 crypto-policies: resulting OpenSSL configuration"
+            url: https://gitlab.com/redhat-crypto/fedora-crypto-policies/-/blob/19878fe/tests/outputs/DEFAULT-opensslcnf.txt
+          - title: "Fedora packages: openssl"
+            url: https://packages.fedoraproject.org/pkgs/openssl/openssl/
+  - id: tls-gnutls
+    name: TLS with GnuTLS
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519-MLKEM768, SECP256R1-MLKEM768, SECP384R1-MLKEM1024]
+        via: { entry: gnutls, version: "3.8.14" }
+        notes: Fedora builds GnuTLS with leancrypto, which it needs for ML-KEM.
+        sources:
+          - title: "Fedora 44 crypto-policies: resulting GnuTLS configuration"
+            url: https://gitlab.com/redhat-crypto/fedora-crypto-policies/-/blob/19878fe/tests/outputs/DEFAULT-gnutls.txt
+          - title: "Fedora 44 gnutls packaging"
+            url: https://src.fedoraproject.org/rpms/gnutls/blob/f44/f/gnutls.spec
+          - title: "Fedora packages: gnutls"
+            url: https://packages.fedoraproject.org/pkgs/gnutls/gnutls/
+      - type: authentication
+        status: unknown
+  - id: ssh
+    name: OpenSSH
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [mlkem768x25519-sha256, mlkem768nistp256-sha256, mlkem1024nistp384-sha384]
+        via: { entry: openssh, version: "10.2p1" }
+        sources:
+          - title: "Fedora 44 crypto-policies: resulting OpenSSH configuration"
+            url: https://gitlab.com/redhat-crypto/fedora-crypto-policies/-/blob/19878fe/tests/outputs/DEFAULT-openssh.txt
+          - title: "Fedora packages: openssh"
+            url: https://packages.fedoraproject.org/pkgs/openssh/openssh/
+      - type: authentication
+        status: none
+        notes: OpenSSH 10.2 has no post-quantum signature algorithm.
+        sources:
+          - title: OpenSSH release notes
+            url: https://www.openssh.org/releasenotes.html
+  - id: libssh
+    name: libssh
+    description: SSH library used by programs other than OpenSSH.
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [mlkem768x25519-sha256, mlkem768nistp256-sha256, mlkem1024nistp384-sha384]
+        via: { entry: libssh, version: "0.12.2" }
+        sources:
+          - title: "Fedora 44 crypto-policies: resulting libssh configuration"
+            url: https://gitlab.com/redhat-crypto/fedora-crypto-policies/-/blob/19878fe/tests/outputs/DEFAULT-libssh.txt
+          - title: "Fedora packages: libssh"
+            url: https://packages.fedoraproject.org/pkgs/libssh/libssh/
+  - id: go
+    name: Go toolchain
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        via: { entry: golang, version: "1.26" }
+        sources:
+          - title: "Fedora packages: golang"
+            url: https://packages.fedoraproject.org/pkgs/golang/golang/
+          - title: Go 1.24 release notes
+            url: https://go.dev/doc/go1.24
+  - id: packages
+    name: Package signatures (RPM)
+    aspects:
+      - type: authentication
+        status: none
+        algorithms: [RSA-4096]
+        notes: A proposal for Fedora 48 would switch to a hybrid ML-DSA-87 and Ed448 key.
+        sources:
+          - title: Fedora package signing keys
+            url: https://fedoraproject.org/fedora.gpg
+          - title: "Fedora 48 change proposal: Post-Quantum Cryptography OpenPGP Signatures"
+            url: https://discussion.fedoraproject.org/t/f48-change-proposal-post-quantum-cryptography-openpgp-signatures-system-wide/208453

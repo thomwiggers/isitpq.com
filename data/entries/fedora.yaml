@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Fedora Linux
+kind: operating-system
+vendor: Fedora Project
+homepage: https://fedoraproject.org/
+aliases: [fedora-linux]
+summary: >-
+  Fedora 44 and Fedora 45 use hybrid post-quantum key exchange by default for TLS and SSH. Packages
+  are signed with RSA.
