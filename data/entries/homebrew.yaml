@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Homebrew
+kind: tool
+vendor: Homebrew
+homepage: https://brew.sh/
+summary: Homebrew signs its package data with RSA, which is not post-quantum. TLS is not confirmed.
+last_verified: "2026-12-22"
+components:
+  - id: api
+    name: Package data signature
+    primary: true
+    aspects:
+      - type: authentication
+        status: none
+        algorithms: [PS512]
+        notes: This signature covers the checksums of the packages you install.
+        sources:
+          - title: "Homebrew source: signature check"
+            url: https://github.com/Homebrew/brew/blob/main/Library/Homebrew/api/jws.rb
+          - title: "Homebrew source: public key"
+            url: https://github.com/Homebrew/brew/blob/main/Library/Homebrew/api/homebrew-1.pem
+  - id: tls
+    name: Downloads (TLS)
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
