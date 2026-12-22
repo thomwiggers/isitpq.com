@@ -46,13 +46,13 @@ components:
       - type: authentication
         status: supported
         default: false
-        since: "5.1.0"
-        since_date: "2021-12-27"
-        algorithms: [ML-DSA-44, ML-DSA-65, ML-DSA-87, SLH-DSA, Falcon]
-        conditions: Needs a build with `--enable-mldsa`, `--enable-slhdsa` or `--enable-falcon`.
+        since: "5.8.0"
+        since_date: "2025-04-24"
+        algorithms: [ML-DSA-44, ML-DSA-65, ML-DSA-87, SLH-DSA]
+        conditions: Needs a build with `--enable-mldsa` or `--enable-slhdsa`.
         notes: |
           Authentication is post-quantum only when the peer presents a post-quantum certificate.
-          Falcon is experimental and also needs `--enable-experimental`.
+          Falcon is available too, but it is experimental and needs `--enable-experimental`.
         history:
           - version: "5.1.0"
             date: "2021-12-27"
