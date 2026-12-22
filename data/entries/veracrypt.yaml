@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: VeraCrypt
+kind: tool
+vendor: AM Crypto
+homepage: https://veracrypt.io/
+summary: >-
+  VeraCrypt only uses symmetric cryptography to encrypt volumes, which is quantum-safe. Choose a
+  strong password.
+last_verified: "2026-12-22"
+components:
+  - id: volumes
+    name: Encrypted volumes
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [AES-256]
+        notes: All other ciphers VeraCrypt offers are symmetric too.
+        sources:
+          - title: "VeraCrypt docs: Encryption algorithms"
+            url: https://veracrypt.io/en/Encryption%20Algorithms.html
+          - title: "VeraCrypt docs: Header key derivation"
+            url: https://veracrypt.io/en/Header%20Key%20Derivation.html
