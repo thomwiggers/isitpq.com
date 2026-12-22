@@ -6,8 +6,8 @@ vendor: OpenBSD Project
 homepage: https://www.openssh.org/
 summary: >-
   OpenSSH has used hybrid post-quantum key exchange by default since 9.0 (2022), and ML-KEM by default since 10.0.
-  Hybrid ML-DSA signatures for keys arrived in 10.6.
-last_verified: "2026-12-03"
+  It has supported hybrid ML-DSA keys since 10.4, as an experiment until 10.6. You must generate them yourself.
+last_verified: "2026-12-22"
 components:
   - id: ssh
     name: SSH client and server
@@ -42,8 +42,8 @@ components:
       - type: authentication
         status: supported
         default: false
-        since: "10.6"
-        since_date: "2026-10-06"
+        since: "10.4"
+        since_date: "2026-07-06"
         algorithms: [ssh-mldsa44-ed25519]
         notes: |
           Host and user authentication is post-quantum only with `ssh-mldsa44-ed25519` keys,

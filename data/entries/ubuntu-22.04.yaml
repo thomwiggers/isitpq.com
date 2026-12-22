@@ -8,10 +8,11 @@ part_of: ubuntu
 depends_on: [openssl, openssh, golang]
 summary: >-
   Ubuntu 22.04 LTS ("Jammy Jellyfish") has no post-quantum cryptography on by default.
-  OpenSSH can use Streamlined NTRU Prime key exchange if you enable it. TLS through
+  OpenSSH can use Streamlined NTRU Prime key exchange if you enable it, and strongSwan can use
+  an old NTRU key exchange with an extra package. TLS through
   OpenSSL, GnuTLS or Go is classical.
   Versions are those you get today with all updates installed.
-last_verified: "2026-12-03"
+last_verified: "2026-12-22"
 end_of_life:
   date: "2027-06-01"
   note: Ubuntu Pro extends security updates until 2032-04-21.
@@ -126,9 +127,20 @@ components:
     name: IPsec (strongSwan)
     aspects:
       - type: confidentiality
-        status: none
-        notes: strongSwan added ML-KEM in 6.0; 22.04 ships 5.9.5.
+        status: supported
+        default: false
+        algorithms: [ntru128, ntru192, ntru256]
+        conditions: >-
+          Only when both peers install `libstrongswan-extra-plugins`, set `charon.send_vendor_id = yes`
+          and negotiate an NTRU key exchange.
+        notes: |
+          This is an old, non-standard NTRU key exchange that only strongSwan offers. strongSwan 6.0
+          removed it and added ML-KEM. 22.04 ships 5.9.5.
         sources:
+          - title: "Launchpad: strongswan 5.9.5-2ubuntu2.8 source package, built with the ntru plugin"
+            url: https://launchpad.net/ubuntu/+source/strongswan/5.9.5-2ubuntu2.8
+          - title: strongSwan 5.1.2 released, NTRU key exchange
+            url: https://strongswan.org/blog/2014/03/01/strongswan-5.1.2-released.html
           - title: strongSwan 6.0.0 released
             url: https://strongswan.org/blog/2024/12/03/strongswan-6.0.0-released.html
           - title: "Launchpad: strongswan package versions per Ubuntu release"
@@ -185,7 +197,7 @@ components:
         algorithms: [RSA]
         notes: The archive's release file carries a single RSA signature, so package authenticity rests on RSA.
         sources:
-          - title: Measured 2026-12-03
+          - title: Measured 2026-12-22
             url: http://archive.ubuntu.com/ubuntu/dists/jammy/InRelease
   - id: nss
     name: TLS with NSS
