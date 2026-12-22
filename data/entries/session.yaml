@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Session
+kind: application
+vendor: Session Technology Foundation
+homepage: https://getsession.org/
+summary: >-
+  Session encrypts messages with classical cryptography. A future quantum computer could decrypt
+  recorded messages. A new protocol with ML-KEM is in development.
+last_verified: "2026-12-22"
+components:
+  - id: messages
+    name: One-to-one messages
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: none
+        algorithms: [X25519]
+        notes: >-
+          Protocol v2 combines ML-KEM-768 with X25519. Session has not released it in its apps and
+          gives no date.
+        sources:
+          - title: "Session protocol: technical information"
+            url: https://getsession.org/session-protocol-technical-information
+          - title: "Session blog: An update on Protocol v2 (2026-10-13)"
+            url: https://getsession.org/blog/session-protocol-v2-update
+      - type: authentication
+        status: none
+        algorithms: [Ed25519]
+        sources:
+          - title: "Session protocol: technical information"
+            url: https://getsession.org/session-protocol-technical-information
+  - id: groups
+    name: Group messages
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
+  - id: calls
+    name: Calls
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
