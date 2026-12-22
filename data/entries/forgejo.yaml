@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Forgejo
+kind: application
+vendor: Forgejo
+homepage: https://forgejo.org/
+summary: >-
+  Forgejo's built-in SSH server prefers hybrid post-quantum key exchange by default. For HTTPS, the
+  web server in front of Forgejo often decides.
+last_verified: "2026-12-22"
+components:
+  - id: ssh
+    name: Built-in SSH server
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [mlkem768x25519-sha256]
+        conditions: >-
+          Only when Forgejo runs its own SSH server. The system SSH server follows its own settings.
+        sources:
+          - title: "Forgejo docs: Configuration cheat sheet"
+            url: https://forgejo.org/docs/latest/admin/config-cheat-sheet/
+      - type: authentication
+        status: unknown
+  - id: https
+    name: Built-in HTTPS server
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
+  - id: tokens
+    name: OAuth2 and OIDC tokens
+    aspects:
+      - type: authentication
+        status: none
+        algorithms: [RS256]
+        conditions: With the default settings.
+        sources:
+          - title: "Forgejo docs: Configuration cheat sheet"
+            url: https://forgejo.org/docs/latest/admin/config-cheat-sheet/
