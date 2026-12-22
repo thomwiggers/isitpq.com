@@ -214,6 +214,10 @@
           "$ref": "#/$defs/version",
           "description": "First version in which the current status holds (for 'default: true', the first version where it is the default)."
         },
+        "opt_in_since": {
+          "$ref": "#/$defs/version",
+          "description": "First version with post-quantum support that users had to turn on, when 'since' is the later version that made it the default. The version checker answers 'Opt-in' for the versions in between. Leave it out for experimental support."
+        },
         "since_date": {
           "$ref": "#/$defs/date"
         },

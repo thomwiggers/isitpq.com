@@ -149,6 +149,8 @@ export interface VersionMilestone {
   version?: string;
   /** A date such as "2025-09-17", if known. */
   date?: string;
+  /** The first version with opt-in support, before the one in `version`. */
+  optInVersion?: string;
   /** Markdown, e.g. that both ends need this version. */
   conditions?: string;
 }
@@ -167,10 +169,21 @@ export function milestones(entry: EntryData): VersionMilestone[] {
           answer: aspectAnswer(a),
           version: a.since,
           date: a.since_date,
+          optInVersion: a.opt_in_since,
           conditions: a.conditions,
         })),
     ),
   );
+}
+
+/** What the version checker says about one version of the product. */
+export function answerForVersion(
+  version: string,
+  row: { since: string; optInSince?: string; answer: Answer },
+): Answer {
+  if (compareVersions(version, row.since) >= 0) return row.answer;
+  if (row.optInSince && compareVersions(version, row.optInSince) >= 0) return OPT_IN;
+  return NO;
 }
 
 /**

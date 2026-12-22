@@ -35,6 +35,8 @@ export interface Aspect {
   status: Status;
   default?: boolean;
   since?: string;
+  /** First version with opt-in support, when `since` is where it became the default. */
+  opt_in_since?: string;
   since_date?: string;
   algorithms?: string[];
   conditions?: string;

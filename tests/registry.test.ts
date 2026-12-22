@@ -213,6 +213,16 @@ describe("versions", () => {
   });
 });
 
+describe("answerForVersion", () => {
+  const row = { since: "1.4.0", optInSince: "1.3.0", answer: v.YES };
+  it("answers opt-in between the first support and the default", () => {
+    expect(v.answerForVersion("1.4.1", row)).toBe(v.YES);
+    expect(v.answerForVersion("1.3.2", row)).toBe(v.OPT_IN);
+    expect(v.answerForVersion("1.2.1", row)).toBe(v.NO);
+    expect(v.answerForVersion("1.3.2", { ...row, optInSince: undefined })).toBe(v.NO);
+  });
+});
+
 describe("format extensions", () => {
   const stub = (name: string, extra = "") =>
     `schema_version: 1\nname: ${name}\nkind: service\n${extra}`;

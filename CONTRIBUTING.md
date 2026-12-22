@@ -169,7 +169,9 @@ a classical certificate or key. So support for ML-DSA certificates or keys is
 if a source documents the setting.
 
 `since` is the first version in which the status holds. For `default: true` it is the
-first version where PQ is on by default. Record earlier steps under `history`.
+first version where PQ is on by default. Record earlier steps under `history`. If users
+could turn on standardized support before that, put the first such version in
+`opt_in_since`.
 
 Keep `notes` for things that matter to a reader deciding whether they are protected:
 caveats, limits, deprecations, and what they must change. Leave out test commands, how

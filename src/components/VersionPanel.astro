@@ -41,6 +41,7 @@ const examples = checkable.map((s) => s.version!);
 const checkerRows = checkable.map((s) => ({
   label: `${s.component ? `${s.component}: ` : ""}${ASPECT_LABELS[s.aspect]}`,
   since: s.version,
+  optInSince: s.optInVersion,
   answer: s.answer,
   conditions: s.conditions && markdownInline(s.conditions),
 }));
@@ -117,7 +118,7 @@ const checkerRows = checkable.map((s) => ({
 )}
 
 <script>
-  import { compareVersions } from "../lib/verdict.ts";
+  import { answerForVersion, NO, type Answer } from "../lib/verdict.ts";
 
   const form = document.getElementById("version-check");
   if (form) {
@@ -126,7 +127,8 @@ const checkerRows = checkable.map((s) => ({
     const rows = JSON.parse(document.getElementById("version-data")!.textContent!) as {
       label: string;
       since: string;
-      answer: { key: string; label: string; icon: string };
+      optInSince?: string;
+      answer: Answer;
       /** HTML that markdown-it rendered at build time. */
       conditions?: string;
     }[];
@@ -135,9 +137,10 @@ const checkerRows = checkable.map((s) => ({
       out.replaceChildren();
       if (!/\d/.test(v)) return;
       for (const r of rows) {
-        const ok = compareVersions(v, r.since) >= 0;
+        const answer = answerForVersion(v, r);
+        const current = answer.key === r.answer.key;
         const li = document.createElement("li");
-        const key = ok ? r.answer.key : "no";
+        const key = answer.key;
         const badge = document.createElement("span");
         badge.className = `badge badge-${key}`;
         const ns = "http://www.w3.org/2000/svg";
@@ -147,13 +150,17 @@ const checkerRows = checkable.map((s) => ({
         const use = document.createElementNS(ns, "use");
         use.setAttribute("href", `#m-${key}`);
         svg.append(use);
-        badge.append(svg, ok ? r.answer.label : "No");
+        badge.append(svg, answer.label);
         li.append(
           `${r.label}: `,
           badge,
-          ok ? ` (since ${r.since})` : ` (needs ${r.since} or later; see the history below)`,
+          current
+            ? ` (since ${r.since})`
+            : answer === NO
+              ? ` (needs ${r.optInSince ?? r.since} or later; see the history below)`
+              : ` (since ${r.optInSince}; on by default since ${r.since})`,
         );
-        if (ok && r.conditions) {
+        if (answer !== NO && r.conditions) {
           const note = document.createElement("p");
           note.className = "version-condition";
           note.innerHTML = r.conditions;

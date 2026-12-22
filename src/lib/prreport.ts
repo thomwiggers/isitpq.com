@@ -68,6 +68,7 @@ function aspectDiff(b: Aspect, a: Aspect): string[] {
     "mechanism",
     "since",
     "since_date",
+    "opt_in_since",
     "conditions",
   ];
   for (const f of fields) {
@@ -98,6 +99,7 @@ const CLAIM_FIELDS: (keyof Aspect)[] = [
   "mechanism",
   "since",
   "since_date",
+  "opt_in_since",
   "algorithms",
 ];
 
