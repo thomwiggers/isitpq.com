@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Brave
+kind: browser
+vendor: Brave Software
+homepage: https://brave.com/
+depends_on: [googlechrome]
+summary: >-
+  Brave is built on Chromium and uses hybrid post-quantum key exchange by default. Server
+  certificates are still classical.
+last_verified: "2026-12-22"
+components:
+  - id: browsing
+    name: Web browsing (TLS 1.3 and QUIC)
+    platforms: [windows, macos, linux]
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        via: { entry: googlechrome, version: "131" }
+        sources:
+          - title: "Cloudflare docs: Post-quantum support in browsers"
+            url: https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-support/
+          - title: "Brave changelog: 1.73.89, Chromium 131"
+            url: https://github.com/brave/brave-browser/blob/master/CHANGELOG_DESKTOP.md
+      - type: authentication
+        status: none
+        notes: No publicly trusted certificate authority issues post-quantum certificates yet.
+        sources:
+          - title: "Mozilla blog: The post-quantum transition"
+            url: https://blog.mozilla.org/en/mozilla/post-quantum-transition/
