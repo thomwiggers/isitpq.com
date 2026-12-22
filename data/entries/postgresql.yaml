@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: PostgreSQL
+kind: tool
+vendor: PostgreSQL Global Development Group
+homepage: https://www.postgresql.org/
+aliases: [postgres]
+depends_on: [openssl]
+summary: >-
+  PostgreSQL uses classical key exchange by default. Since version 18 you can turn on hybrid
+  post-quantum key exchange with one setting.
+last_verified: "2026-12-22"
+components:
+  - id: tls
+    name: TLS server
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        since: "18"
+        algorithms: [X25519MLKEM768]
+        conditions: Needs OpenSSL 3.5 or later, and `X25519MLKEM768` in the `ssl_groups` setting.
+        notes: |
+          The default is `X25519:prime256v1`. Set it to `X25519MLKEM768:X25519:prime256v1` so that
+          older clients can still connect.
+        sources:
+          - title: "PostgreSQL 18 docs: ssl_groups"
+            url: https://www.postgresql.org/docs/18/runtime-config-connection.html#GUC-SSL-GROUPS
+          - title: PostgreSQL 18 release notes
+            url: https://www.postgresql.org/docs/18/release-18.html
+          - title: OpenSSL 3.5 release notes
+            url: https://openssl-library.org/news/openssl-3.5-notes/
+      - type: authentication
+        status: unknown
