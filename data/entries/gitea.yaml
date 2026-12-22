@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Gitea
+kind: application
+vendor: Gitea
+homepage: https://about.gitea.com/
+depends_on: [golang]
+summary: >-
+  Gitea uses hybrid post-quantum key exchange by default when it serves HTTPS or SSH itself. Many
+  installations use a separate web server or the system SSH server, which then decide.
+last_verified: "2026-12-22"
+components:
+  - id: https
+    name: Built-in HTTPS server
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        via: { entry: golang, version: "1.27" }
+        conditions: Only when `SSL_CURVE_PREFERENCES` is not set and Gitea serves HTTPS itself.
+        sources:
+          - title: "Gitea 28.5.0 source: HTTPS server"
+            url: https://github.com/go-gitea/gitea/blob/v28.5.0/cmd/web_https.go
+          - title: Gitea 28.5.0 go.mod
+            url: https://github.com/go-gitea/gitea/blob/v28.5.0/go.mod
+          - title: Go 1.24 release notes
+            url: https://go.dev/doc/go1.24
+      - type: authentication
+        status: unknown
+  - id: ssh
+    name: Built-in SSH server
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [mlkem768x25519-sha256]
+        conditions: >-
+          Only when `SSH_SERVER_KEY_EXCHANGES` is not set and Gitea runs its own SSH server.
+        sources:
+          - title: "Gitea 28.5.0 source: SSH server"
+            url: https://github.com/go-gitea/gitea/blob/v28.5.0/modules/ssh/ssh.go
+          - title: "Gitea 28.5.0 source: SSH settings"
+            url: https://github.com/go-gitea/gitea/blob/v28.5.0/modules/setting/ssh.go
+      - type: authentication
+        status: unknown
+  - id: tokens
+    name: OAuth2 and OIDC tokens
+    aspects:
+      - type: authentication
+        status: none
+        algorithms: [RS256]
+        conditions: With the default settings.
+        sources:
+          - title: "Gitea docs: Configuration cheat sheet"
+            url: https://docs.gitea.com/administration/config-cheat-sheet
