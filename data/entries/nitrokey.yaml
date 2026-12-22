@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Nitrokey 3
+kind: hardware
+vendor: Nitrokey
+homepage: https://www.nitrokey.com/products/nitrokeys
+aliases: [nitrokey-3]
+summary: >-
+  The Nitrokey 3 has no post-quantum support yet. Nitrokey is working on it, starting with FIDO2, and
+  has not given a date.
+last_verified: "2026-12-22"
+components:
+  - id: keys
+    name: Keys on the device (FIDO2, OpenPGP, PIV)
+    aspects:
+      - type: confidentiality
+        status: none
+        sources:
+          - title: "Nitrokey 3 FAQ: Post-quantum cryptography"
+            url: https://docs.nitrokey.com/nitrokeys/nitrokey3/faq
+      - type: authentication
+        status: none
+        sources:
+          - title: "Nitrokey 3 FAQ: Post-quantum cryptography"
+            url: https://docs.nitrokey.com/nitrokeys/nitrokey3/faq
