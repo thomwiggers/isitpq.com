@@ -1,0 +1,39 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: ZeroTier
+kind: service
+vendor: ZeroTier
+homepage: https://www.zerotier.com/
+summary: >-
+  ZeroTier uses classical key agreement between devices. A future quantum computer could decrypt
+  recorded traffic.
+last_verified: "2026-12-22"
+components:
+  - id: data-plane
+    name: Device-to-device traffic
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: none
+        algorithms: [X25519]
+        notes: >-
+          ZeroTier has no forward secrecy. An attacker who breaks one device key can decrypt all its
+          recorded traffic.
+        sources:
+          - title: "ZeroTier docs: Security"
+            url: https://docs.zerotier.com/security
+      - type: authentication
+        status: none
+        algorithms: [X25519, Ed25519]
+        sources:
+          - title: "ZeroTier docs: Security"
+            url: https://docs.zerotier.com/security
+          - title: "ZeroTier docs: Protocol"
+            url: https://docs.zerotier.com/protocol/
+  - id: website
+    name: Website and Central (TLS)
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
