@@ -17,8 +17,8 @@ components:
       - type: confidentiality
         status: supported
         default: false
-        since: "2.5.0"
-        since_date: "2024-07-05"
+        since: "2.5.1"
+        since_date: "2024-09-12"
         algorithms: [ky768_cv25519, ky1024_cv448, ky768_bp256, ky768_bp384, ky1024_bp384]
         notes: |
           New keys get a classical Ed25519 and X25519 key by default. To receive post-quantum encrypted
@@ -33,9 +33,6 @@ components:
           - version: "2.5.0"
             date: "2024-07-05"
             note: Experimental Kyber with elliptic-curve keys. GnuPG 2.5.1 no longer supports these keys.
-          - version: "2.5.1"
-            date: "2024-09-12"
-            note: Kyber keys in the format GnuPG uses today.
           - version: "2.5.16"
             date: "2025-12-30"
             note: The 2.5 series becomes the stable version of GnuPG.
