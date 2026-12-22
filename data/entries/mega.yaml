@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: MEGA
+kind: service
+vendor: MEGA
+homepage: https://mega.io/
+summary: >-
+  Your own files use symmetric encryption, which is quantum-safe. Sharing and chat use classical
+  public-key cryptography.
+last_verified: "2026-12-22"
+components:
+  - id: files
+    name: Stored files
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [AES-128]
+        sources:
+          - title: MEGA security white paper, third edition
+            url: https://mega.nz/SecurityWhitepaper.pdf
+  - id: sharing
+    name: Folders shared with contacts
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: none
+        algorithms: [RSA-2048]
+        sources:
+          - title: MEGA security white paper, third edition
+            url: https://mega.nz/SecurityWhitepaper.pdf
+      - type: authentication
+        status: none
+        algorithms: [Ed25519]
+        sources:
+          - title: MEGA security white paper, third edition
+            url: https://mega.nz/SecurityWhitepaper.pdf
+  - id: chat
+    name: Chat
+    aspects:
+      - type: confidentiality
+        status: none
+        algorithms: [X25519]
+        sources:
+          - title: MEGA security white paper, third edition
+            url: https://mega.nz/SecurityWhitepaper.pdf
+      - type: authentication
+        status: none
+        algorithms: [Ed25519]
+        sources:
+          - title: MEGA security white paper, third edition
+            url: https://mega.nz/SecurityWhitepaper.pdf
+  - id: website
+    name: Website and apps (TLS)
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
