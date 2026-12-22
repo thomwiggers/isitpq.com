@@ -83,7 +83,8 @@
     "end_of_life": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["date", "source"],
+      "required": ["date"],
+      "anyOf": [{ "required": ["source"] }, { "required": ["sources"] }],
       "properties": {
         "date": {
           "$ref": "#/$defs/date",
@@ -94,7 +95,16 @@
           "description": "Markdown, e.g. paid extended support after that date."
         },
         "source": {
-          "$ref": "#/$defs/source"
+          "$ref": "#/$defs/source",
+          "description": "Use this or 'sources'."
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/source"
+          },
+          "description": "Use this instead of 'source' when the date and the note need different sources."
         }
       },
       "description": "When a release stops getting security updates. Keep the entry after that date: the site then shows an end-of-life warning."

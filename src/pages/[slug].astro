@@ -11,6 +11,7 @@ import {
   ASPECT_LABELS,
   aspectSummary,
   combine,
+  endOfLifeSources,
   headline,
   headlineComponents,
   isEndOfLife,
@@ -55,6 +56,7 @@ const summary = aspectSummary(d);
 const others = otherComponents(d);
 const verdict = overview ? combine(parts.map((p) => overall(p.data))) : overall(d);
 const eol = d.end_of_life;
+const eolSources = endOfLifeSources(d);
 const ended = isEndOfLife(d);
 const stale = d.last_verified ? daysSince(d.last_verified) > STALE_AFTER_DAYS : false;
 const description = overview
@@ -115,7 +117,13 @@ const description = overview
         </p>
         {eol.note && <Fragment set:html={markdown(eol.note)} />}
         <p class="eol-source">
-          Source: <a href={eol.source.url}>{eol.source.title ?? eol.source.url}</a>
+          {eolSources.length > 1 ? "Sources: " : "Source: "}
+          {eolSources.map((s, i) => (
+            <>
+              {i > 0 && ", "}
+              <a href={s.url}>{s.title ?? s.url}</a>
+            </>
+          ))}
         </p>
       </div>
     )}
@@ -123,7 +131,15 @@ const description = overview
       <p class="eol-info">
         Gets security updates until <strong>{eol.date}</strong>.{" "}
         {eol.note && <Fragment set:html={markdownInline(eol.note)} />} (
-        <a href={eol.source.url}>source</a>)
+        {eolSources.map((s, i) => (
+          <>
+            {i > 0 && ", "}
+            <a href={s.url} title={s.title}>
+              {eolSources.length > 1 ? `source ${i + 1}` : "source"}
+            </a>
+          </>
+        ))}
+        )
       </p>
     )}
     {d.warning && (
