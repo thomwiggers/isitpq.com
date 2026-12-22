@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Okta
+kind: cloud-service
+vendor: Okta
+homepage: https://www.okta.com/
+summary: Okta signs its tokens with RSA, which is not post-quantum. TLS is not confirmed.
+last_verified: "2026-12-22"
+components:
+  - id: tokens
+    name: Signed tokens (OAuth and OIDC)
+    primary: true
+    aspects:
+      - type: authentication
+        status: none
+        algorithms: [RS256]
+        sources:
+          - title: "Okta API docs: OAuth 2.0 and OpenID Connect overview"
+            url: https://developer.okta.com/docs/api/openapi/okta-oauth/guides/overview/
+  - id: website
+    name: Sign-in pages and API (TLS)
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
+  - id: saml
+    name: SAML sign-in
+    aspects:
+      - type: authentication
+        status: unknown
+  - id: passkeys
+    name: Passkeys and security keys
+    aspects:
+      - type: authentication
+        status: unknown
