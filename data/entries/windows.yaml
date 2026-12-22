@@ -1,0 +1,82 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Windows 11
+kind: operating-system
+vendor: Microsoft
+homepage: https://www.microsoft.com/windows/
+aliases: [windows-11]
+summary: >-
+  Windows 11 can use hybrid post-quantum key exchange in TLS 1.3 since the updates of mid-2026,
+  but it is off by default. An administrator must enable it. Windows 10 has no TLS 1.3 and no
+  post-quantum TLS. Browsers such as Chrome, Edge and Firefox bring their own TLS.
+last_verified: "2026-12-22"
+components:
+  - id: tls
+    name: TLS (Schannel)
+    description: The system TLS library, used by Windows itself and by programs that rely on it.
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        since_date: "2026-05-26"
+        algorithms: [X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024, MLKEM768, MLKEM1024]
+        conditions: >-
+          Windows 11 24H2 and 25H2 with KB5089573 or later, or 26H1 with KB5095091 or later. TLS 1.3 only.
+        notes: |
+          Enable it with the Group Policy setting "ECC Curve Order" or with
+          `Enable-TlsEccCurve -Name "X25519_MLKEM768" -Position 0`. Put the hybrid group first, or
+          Windows might not negotiate it. Group Policy overrides the PowerShell setting.
+        history:
+          - date: "2026-05-26"
+            note: Hybrid ML-KEM groups added, off by default (KB5089573).
+          - date: "2026-08-27"
+            note: ML-KEM without a classical algorithm added, off by default (KB5120998).
+        sources:
+          - title: "Microsoft Learn: Implement TLS 1.3 with hybrid post-quantum key exchange"
+            url: https://learn.microsoft.com/en-us/security/saf/foundations/tls-1-3
+          - title: "Microsoft Learn: TLS supported groups in Windows 11 24H2 and later"
+            url: https://learn.microsoft.com/en-us/windows/win32/secauthn/tls-supported-groups-in-windows-11-24h2-and-later
+          - title: "Microsoft: Windows, TLS 1.3 and Post Quantum Crypto FAQ"
+            url: https://techcommunity.microsoft.com/blog/post-quantum-crypto-tech-blog/windows-tls-1-3-and-post-quantum-crypto-faq/4556389
+          - title: May 26, 2026 update KB5089573
+            url: https://support.microsoft.com/kb/5089573
+          - title: August 27, 2026 update KB5120998
+            url: https://support.microsoft.com/kb/5120998
+      - type: authentication
+        status: supported
+        default: false
+        since_date: "2026-10"
+        algorithms: [ML-DSA]
+        conditions: Windows 11 24H2 and later with the October 2026 security update. TLS 1.3 only.
+        notes: |
+          Post-quantum only when the verifier requires ML-DSA certificates. A verifier that still
+          accepts classical certificates can be fooled with a forged one.
+        sources:
+          - title: "Microsoft: Preparing for a Post-Quantum Future with TLS in Windows"
+            url: https://techcommunity.microsoft.com/blog/microsoft-security-blog/preparing-for-a-post-quantum-future-with-tls-in-windows/4572619
+          - title: "MS-TLSP: Windows support for ML-DSA authentication in TLS 1.3"
+            url: https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tlsp/55bb474d-3770-4037-8798-81b2fedf578a
+  - id: updates
+    name: Windows Update and code signing
+    aspects:
+      - type: authentication
+        status: unknown
+  - id: ipsec
+    name: IPsec and Wi-Fi
+    aspects:
+      - type: confidentiality
+        status: none
+        notes: Microsoft is working on post-quantum support for both.
+        sources:
+          - title: "Microsoft: Preparing for a Post-Quantum Future with TLS in Windows"
+            url: https://techcommunity.microsoft.com/blog/microsoft-security-blog/preparing-for-a-post-quantum-future-with-tls-in-windows/4572619
+      - type: authentication
+        status: unknown
+  - id: ssh
+    name: OpenSSH for Windows
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
