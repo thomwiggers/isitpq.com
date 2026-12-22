@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Bitwarden
+kind: application
+vendor: Bitwarden
+homepage: https://bitwarden.com/
+summary: >-
+  Vault contents use symmetric encryption, which is quantum-safe. Sharing and account recovery still
+  use RSA. Bitwarden plans to move them to ML-KEM.
+last_verified: "2026-12-22"
+components:
+  - id: vault
+    name: Vault contents
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [AES-256-CBC, XAES-256-GCM]
+        sources:
+          - title: "Bitwarden blog: Delivering post-quantum cryptography"
+            url: https://bitwarden.com/blog/delivering-post-quantum-cryptography/
+          - title: Bitwarden security white paper
+            url: https://bitwarden.com/help/bitwarden-security-white-paper/
+  - id: sharing
+    name: Organizations, emergency access, account recovery and device approval
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: none
+        algorithms: [RSA]
+        notes: Bitwarden plans a move to hybrid ML-KEM. It has not given a date.
+        sources:
+          - title: "Bitwarden blog: Delivering post-quantum cryptography"
+            url: https://bitwarden.com/blog/delivering-post-quantum-cryptography/
+      - type: authentication
+        status: partial
+        default: false
+        since: "2026.11.0"
+        algorithms: [ML-DSA-44]
+        conditions: Only accounts created since release 2026.11.0. Organizations follow in 2027.
+        sources:
+          - title: "Bitwarden blog: Delivering post-quantum cryptography"
+            url: https://bitwarden.com/blog/delivering-post-quantum-cryptography/
+          - title: Bitwarden security white paper
+            url: https://bitwarden.com/help/bitwarden-security-white-paper/
+  - id: cloud
+    name: Connections to the Bitwarden cloud (TLS)
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        conditions: Your browser or app must support it.
+        sources:
+          - title: "Bitwarden blog: Delivering post-quantum cryptography"
+            url: https://bitwarden.com/blog/delivering-post-quantum-cryptography/
+      - type: authentication
+        status: unknown
