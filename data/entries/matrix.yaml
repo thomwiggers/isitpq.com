@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Matrix (Olm and Megolm)
+kind: protocol
+vendor: Matrix.org Foundation
+homepage: https://matrix.org/
+aliases: [olm, megolm]
+summary: >-
+  End-to-end encryption in Matrix uses classical key exchange and signatures. A future quantum
+  computer could decrypt recorded chats.
+last_verified: "2026-12-22"
+components:
+  - id: e2ee
+    name: End-to-end encryption
+    aspects:
+      - type: confidentiality
+        status: none
+        algorithms: [X25519]
+        notes: |
+          Megolm encrypts room messages with symmetric keys, but Olm sends those keys to each device
+          with classical key exchange.
+        sources:
+          - title: "Matrix specification: Olm"
+            url: https://spec.matrix.org/latest/olm-megolm/olm/
+          - title: "Matrix specification: Megolm"
+            url: https://spec.matrix.org/latest/olm-megolm/megolm/
+      - type: authentication
+        status: none
+        algorithms: [X25519, Ed25519]
+        sources:
+          - title: "Matrix specification: Olm"
+            url: https://spec.matrix.org/latest/olm-megolm/olm/
+          - title: "Matrix specification: Megolm"
+            url: https://spec.matrix.org/latest/olm-megolm/megolm/
