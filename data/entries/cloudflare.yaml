@@ -1,0 +1,135 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Cloudflare
+kind: cloud-service
+vendor: Cloudflare
+homepage: https://www.cloudflare.com/
+summary: >-
+  Every website and API behind Cloudflare accepts hybrid post-quantum key exchange from visitors.
+  Cloudflare also uses it towards origin servers that support it. Website certificates are still
+  classical.
+last_verified: "2026-12-22"
+components:
+  - id: visitor
+    name: Visitor to Cloudflare
+    description: Websites, APIs, Workers, Pages, public R2 buckets, and Cloudflare's own dashboard and API.
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        conditions: Only over TLS 1.3 or HTTP/3, with a client that supports it.
+        sources:
+          - title: "Cloudflare docs: Post-quantum cryptography in Cloudflare products"
+            url: https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-cloudflare-products/
+          - title: "Cloudflare docs: Post-quantum cryptography"
+            url: https://developers.cloudflare.com/ssl/post-quantum-cryptography/
+      - type: authentication
+        status: none
+        notes: Cloudflare plans to use Merkle Tree Certificates here.
+        sources:
+          - title: "Cloudflare docs: Post-quantum cryptography in Cloudflare products"
+            url: https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-cloudflare-products/
+  - id: origin
+    name: Cloudflare to your origin server
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        conditions: Only when the origin server supports it.
+        notes: |
+          To rule out classical key exchange, let the origin accept only TLS 1.3 with hybrid groups,
+          or connect it through Cloudflare Tunnel.
+        sources:
+          - title: "Cloudflare docs: Post-quantum cryptography in Cloudflare products"
+            url: https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-cloudflare-products/
+          - title: "Cloudflare docs: Post-quantum between Cloudflare and origin servers"
+            url: https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-to-origin/
+      - type: authentication
+        status: supported
+        default: false
+        algorithms: [ML-DSA-44]
+        conditions: Needs your own ML-DSA certificate authority.
+        notes: |
+          Custom Origin Trust Store makes Cloudflare accept only origin certificates from the
+          authorities you upload. Authenticated Origin Pulls lets the origin require an ML-DSA
+          certificate from Cloudflare. Use both to cover both directions.
+        sources:
+          - title: "Cloudflare docs: Post-quantum between Cloudflare and origin servers"
+            url: https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-to-origin/
+  - id: internal
+    name: Cloudflare's internal network
+    aspects:
+      - type: confidentiality
+        status: partial
+        default: true
+        algorithms: [X25519MLKEM768]
+        conditions: Cloudflare has moved most internal connections, not all.
+        sources:
+          - title: "Cloudflare docs: Post-quantum cryptography in Cloudflare products"
+            url: https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-cloudflare-products/
+      - type: authentication
+        status: none
+        sources:
+          - title: "Cloudflare docs: Post-quantum cryptography in Cloudflare products"
+            url: https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-cloudflare-products/
+  - id: tunnel
+    name: Cloudflare Tunnel
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        sources:
+          - title: "Cloudflare docs: Post-quantum cryptography in Cloudflare products"
+            url: https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-cloudflare-products/
+          - title: "Cloudflare docs: Tunnel configuration"
+            url: https://developers.cloudflare.com/tunnel/configuration/
+      - type: authentication
+        status: supported
+        default: false
+        since: "2026.12.2"
+        algorithms: [ML-DSA-44]
+        conditions: Beta. Run `cloudflared` with `--pq`.
+        notes: |
+          With `--pq`, `cloudflared` also refuses classical key exchange. It still fetches the
+          ML-DSA trust anchor at startup over a connection with a classical certificate.
+        sources:
+          - title: "Cloudflare docs: Tunnel configuration"
+            url: https://developers.cloudflare.com/tunnel/configuration/
+  - id: ipsec
+    name: Cloudflare IPsec
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        algorithms: [ML-KEM-768, ML-KEM-1024]
+        conditions: Only when your router or firewall negotiates ML-KEM in IKEv2.
+        sources:
+          - title: "Cloudflare docs: Post-quantum cryptography in Cloudflare products"
+            url: https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-cloudflare-products/
+          - title: "Cloudflare docs: PQC and Cloudflare One"
+            url: https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-and-zero-trust/
+      - type: authentication
+        status: none
+        sources:
+          - title: "Cloudflare docs: Post-quantum cryptography in Cloudflare products"
+            url: https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-cloudflare-products/
+  - id: ssh
+    name: SSH proxy (Access for Infrastructure)
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [mlkem768x25519-sha256]
+        sources:
+          - title: "Cloudflare docs: Post-quantum cryptography in Cloudflare products"
+            url: https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-cloudflare-products/
+      - type: authentication
+        status: none
+        notes: Host keys and short-lived certificates are classical.
+        sources:
+          - title: "Cloudflare docs: Post-quantum cryptography in Cloudflare products"
+            url: https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-cloudflare-products/
