@@ -9,8 +9,9 @@ summary: >-
   The Mullvad VPN app turns on quantum-resistant WireGuard tunnels by default on all
   platforms. After connecting, the app agrees on a pre-shared key with the server using
   ML-KEM-1024 and HQC-256. This protects recorded traffic. The tunnel is still
-  authenticated with classical WireGuard keys. The desktop and Android apps reach the Mullvad
-  API with classical key exchange in the current release.
+  authenticated with classical WireGuard keys. The Android and iOS apps
+  require post-quantum key exchange to reach the Mullvad API. The current desktop app still
+  uses classical key exchange for this.
 last_verified: "2026-12-11"
 components:
   - id: tunnel-desktop
@@ -106,7 +107,7 @@ components:
         algorithms: [ML-KEM-1024, HQC-256]
         notes: Uses the same key exchange as the desktop app, inside a classical WireGuard tunnel.
         sources:
-          - title: Mullvad VPN iOS CHANGELOG at 2026.6
+          - title: Mullvad VPN iOS CHANGELOG, 2026.6 at 2026.6
             url: https://github.com/mullvad/mullvadvpn-app/blob/2026.6/ios/CHANGELOG.md
           - title: Mullvad VPN iOS 2026.6 default setting (ios/MullvadSettings/TunnelSettingsV8.swift)
             url: https://github.com/mullvad/mullvadvpn-app/blob/2026.6/ios/MullvadSettings/TunnelSettingsV8.swift
@@ -138,14 +139,14 @@ components:
           - title: "WireGuard whitepaper, revision e2da747"
             url: https://www.wireguard.com/papers/wireguard.pdf
   - id: api-app
-    name: App connection to the Mullvad API, desktop and Android
-    platforms: [windows, macos, linux, android]
+    name: App connection to the Mullvad API, desktop
+    platforms: [windows, macos, linux]
     description: The app logs in, fetches the server list and registers its WireGuard key through api.mullvad.net.
     aspects:
       - type: confidentiality
         status: none
         notes: |
-          The 2026.6 desktop and Android apps use rustls with the `ring` provider, which has no post-quantum key
+          The 2026.6 desktop app uses rustls with the `ring` provider, which has no post-quantum key
           exchange. The server accepts `X25519MLKEM768`. The 2026.7 beta requires it.
         sources:
           - title: Mullvad VPN app 2026.6 API TLS setup (mullvad-api/src/tls_stream.rs)
@@ -154,6 +155,48 @@ components:
             url: https://github.com/mullvad/mullvadvpn-app/blob/2026.7-beta1/CHANGELOG.md
           - title: Measured 2026-12-11
             url: https://api.mullvad.net
+      - type: authentication
+        status: none
+        notes: The server uses a classical certificate. Clients log in with an account number, a symmetric secret that an attacker who breaks a recorded session learns.
+        sources:
+          - title: Measured 2026-12-11
+            url: https://api.mullvad.net
+  - id: api-app-android
+    name: App connection to the Mullvad API, Android
+    platforms: [android]
+    description: The app logs in, fetches the server list and registers its WireGuard key through api.mullvad.net.
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        since: "2026.13"
+        since_date: "2026-12-03"
+        algorithms: [X25519MLKEM768]
+        notes: The app refuses a connection without post-quantum key exchange.
+        sources:
+          - title: Mullvad VPN Android CHANGELOG, 2026.13
+            url: https://github.com/mullvad/mullvadvpn-app/blob/android/2026.13/android/CHANGELOG.md
+      - type: authentication
+        status: none
+        notes: The server uses a classical certificate. Clients log in with an account number, a symmetric secret that an attacker who breaks a recorded session learns.
+        sources:
+          - title: Measured 2026-12-11
+            url: https://api.mullvad.net
+  - id: api-app-ios
+    name: App connection to the Mullvad API, iOS
+    platforms: [ios]
+    description: The app logs in, fetches the server list and registers its WireGuard key through api.mullvad.net.
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        since: "2026.6"
+        since_date: "2026-10-29"
+        algorithms: [X25519MLKEM768]
+        notes: The app refuses a connection without post-quantum key exchange.
+        sources:
+          - title: Mullvad VPN iOS CHANGELOG, 2026.6
+            url: https://github.com/mullvad/mullvadvpn-app/blob/21f772aa83f084a62fa69ac4a815bbdc499f33db/ios/CHANGELOG.md
       - type: authentication
         status: none
         notes: The server uses a classical certificate. Clients log in with an account number, a symmetric secret that an attacker who breaks a recorded session learns.
