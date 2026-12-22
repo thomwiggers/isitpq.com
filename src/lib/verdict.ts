@@ -149,6 +149,8 @@ export interface VersionMilestone {
   version?: string;
   /** A date such as "2025-09-17", if known. */
   date?: string;
+  /** Markdown, e.g. that both ends need this version. */
+  conditions?: string;
 }
 
 /** Every headline aspect that records when its current status started, in display order. */
@@ -165,6 +167,7 @@ export function milestones(entry: EntryData): VersionMilestone[] {
           answer: aspectAnswer(a),
           version: a.since,
           date: a.since_date,
+          conditions: a.conditions,
         })),
     ),
   );

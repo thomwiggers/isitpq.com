@@ -1,5 +1,6 @@
 ---
 import Badge from "./Badge.astro";
+import { markdownInline } from "../lib/markdown.ts";
 import type { AspectType, EntryData } from "../lib/model.ts";
 import {
   ASPECT_LABELS,
@@ -37,6 +38,12 @@ const perComponent = (type: AspectType) =>
 // Protocols are versioned by specification, not by release; no checker for them.
 const checkable = d.kind === "protocol" ? [] : steps.filter((s) => s.version);
 const examples = checkable.map((s) => s.version!);
+const checkerRows = checkable.map((s) => ({
+  label: `${s.component ? `${s.component}: ` : ""}${ASPECT_LABELS[s.aspect]}`,
+  since: s.version,
+  answer: s.answer,
+  conditions: s.conditions && markdownInline(s.conditions),
+}));
 ---
 
 <section class="versions" aria-label="Versions">
@@ -104,13 +111,7 @@ const examples = checkable.map((s) => s.version!);
     <script
       type="application/json"
       id="version-data"
-      set:html={JSON.stringify(
-        checkable.map((s) => ({
-          label: `${s.component ? `${s.component}: ` : ""}${ASPECT_LABELS[s.aspect]}`,
-          since: s.version,
-          answer: s.answer,
-        })),
-      )}
+      set:html={JSON.stringify(checkerRows).replaceAll("<", "\\u003c")}
     />
   </form>
 )}
@@ -126,6 +127,8 @@ const examples = checkable.map((s) => s.version!);
       label: string;
       since: string;
       answer: { key: string; label: string; icon: string };
+      /** HTML that markdown-it rendered at build time. */
+      conditions?: string;
     }[];
     const render = () => {
       const v = input.value.trim();
@@ -150,6 +153,12 @@ const examples = checkable.map((s) => s.version!);
           badge,
           ok ? ` (since ${r.since})` : ` (needs ${r.since} or later; see the history below)`,
         );
+        if (ok && r.conditions) {
+          const note = document.createElement("p");
+          note.className = "version-condition";
+          note.innerHTML = r.conditions;
+          li.append(note);
+        }
         out.append(li);
       }
     };
