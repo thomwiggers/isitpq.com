@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Docker Engine
+kind: tool
+vendor: Docker
+homepage: https://docs.docker.com/engine/
+depends_on: [golang]
+summary: >-
+  Docker uses hybrid post-quantum key exchange by default for TLS, if the other side supports it.
+  Certificates in a Swarm are classical.
+last_verified: "2026-12-22"
+components:
+  - id: registry
+    name: Image pulls and pushes (TLS)
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        via: { entry: golang, version: "1.27" }
+        conditions: The registry must support it too.
+        sources:
+          - title: Docker Engine 29.10.2 build file
+            url: https://github.com/moby/moby/blob/docker-v29.10.2/Dockerfile
+          - title: "Docker Engine 29.10.2 source: TLS configuration"
+            url: https://github.com/moby/moby/blob/docker-v29.10.2/vendor/github.com/docker/go-connections/tlsconfig/config.go
+          - title: Go 1.24 release notes
+            url: https://go.dev/doc/go1.24
+      - type: authentication
+        status: unknown
+  - id: cli
+    name: Docker CLI connections (TLS)
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        since: "29.10.2"
+        algorithms: [X25519MLKEM768]
+        conditions: Only for remote connections over TLS. The server must support it too.
+        sources:
+          - title: Docker Engine 29 release notes, 29.10.2
+            url: https://docs.docker.com/engine/release-notes/29/
+      - type: authentication
+        status: unknown
+  - id: swarm
+    name: Swarm node certificates
+    aspects:
+      - type: authentication
+        status: none
+        algorithms: [ECDSA]
+        sources:
+          - title: "Docker docs: Swarm PKI"
+            url: https://docs.docker.com/engine/swarm/how-swarm-mode-works/pki/
+          - title: "SwarmKit source: certificate authority"
+            url: https://github.com/moby/swarmkit/blob/master/ca/certificates.go
