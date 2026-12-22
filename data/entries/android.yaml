@@ -1,0 +1,74 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Android
+kind: operating-system
+vendor: Google
+homepage: https://www.android.com/
+summary: >-
+  Android 17 supports post-quantum signatures (ML-DSA) for verified boot, app signing and keys in
+  the Android Keystore. Apps that use the system's TLS library do not get post-quantum key exchange
+  by default. Browsers such as Chrome and Firefox bring their own TLS and do use it.
+last_verified: "2026-12-22"
+components:
+  - id: tls
+    name: TLS for apps (system Conscrypt)
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: false
+        conditions: Android 17, when the app itself selects `X25519MLKEM768`.
+        notes: |
+          By default, Android 17 QPR2 offers only X25519, P-256 and P-384. Google says it is adding
+          post-quantum TLS to Android.
+        sources:
+          - title: "Android 17 QPR2 source: default TLS groups, Conscrypt NativeSsl.java"
+            url: https://android.googlesource.com/platform/external/conscrypt/+/5cf7a620f867e90ff22a5f0c0ec93cccc655e30d/common/src/main/java/org/conscrypt/NativeSsl.java#339
+          - title: "Google Security blog: Post-quantum security on Android, from hardware to applications"
+            url: https://blog.google/security/post-quantum-security-on-android/
+      - type: authentication
+        status: unknown
+  - id: verified-boot
+    name: Android Verified Boot
+    aspects:
+      - type: authentication
+        status: partial
+        default: false
+        since: "17"
+        algorithms: [ML-DSA]
+        conditions: Depends on the device maker. Google names Pixel 11 as a device that uses it.
+        sources:
+          - title: "Google Security blog: Implementing Post-Quantum Cryptography in Android"
+            url: https://security.googleblog.com/2026/03/post-quantum-cryptography-in-android.html
+          - title: "Google Security blog: Post-quantum security on Android, from hardware to applications"
+            url: https://blog.google/security/post-quantum-security-on-android/
+  - id: app-signing
+    name: App signatures (APK)
+    aspects:
+      - type: authentication
+        status: supported
+        default: false
+        since: "17"
+        algorithms: [ML-DSA]
+        notes: |
+          The app developer chooses hybrid signing, which combines a classical signature with ML-DSA.
+          Google Play App Signing turns it on by default for new apps.
+        sources:
+          - title: "Android Developers: Android 17 features"
+            url: https://developer.android.com/about/versions/17/features
+          - title: "Google Security blog: Post-quantum security on Android, from hardware to applications"
+            url: https://blog.google/security/post-quantum-security-on-android/
+  - id: keystore
+    name: Android Keystore
+    aspects:
+      - type: authentication
+        status: supported
+        default: false
+        since: "17"
+        algorithms: [ML-DSA-65, ML-DSA-87]
+        conditions: On devices with supported hardware.
+        sources:
+          - title: "Google Security blog: Implementing Post-Quantum Cryptography in Android"
+            url: https://security.googleblog.com/2026/03/post-quantum-cryptography-in-android.html
+          - title: "Google Security blog: Post-quantum security on Android, from hardware to applications"
+            url: https://blog.google/security/post-quantum-security-on-android/
