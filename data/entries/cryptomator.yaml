@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Cryptomator
+kind: application
+vendor: Skymatic
+homepage: https://cryptomator.org/
+summary: >-
+  Vaults protected with a password only use symmetric cryptography, which is quantum-safe. Vaults
+  shared through Cryptomator Hub use classical key exchange.
+last_verified: "2026-12-22"
+components:
+  - id: vault
+    name: Vaults with a password
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [AES-256]
+        sources:
+          - title: "Cryptomator docs: Security architecture"
+            url: https://docs.cryptomator.org/security/architecture/
+      - type: authentication
+        status: supported
+        default: true
+        algorithms: [AES-GCM, HMAC-SHA-256]
+        sources:
+          - title: "Cryptomator docs: Security architecture"
+            url: https://docs.cryptomator.org/security/architecture/
+  - id: hub
+    name: Vaults managed by Cryptomator Hub
+    aspects:
+      - type: confidentiality
+        status: none
+        algorithms: [ECDH P-384]
+        notes: The vault key is encrypted to each user and device with classical elliptic-curve keys.
+        sources:
+          - title: "Cryptomator docs: Security architecture"
+            url: https://docs.cryptomator.org/security/architecture/
+          - title: "Cryptomator docs: Hub security"
+            url: https://docs.cryptomator.org/security/hub/
+      - type: authentication
+        status: unknown
