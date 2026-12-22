@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: BitLocker
+kind: tool
+vendor: Microsoft
+homepage: https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/
+summary: >-
+  BitLocker encrypts drives with symmetric cryptography, which is quantum-safe.
+last_verified: "2026-12-22"
+components:
+  - id: disk
+    name: Drive encryption
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [AES-128-XTS, AES-256-XTS]
+        notes: The default is AES-128. A policy can set it to AES-256.
+        sources:
+          - title: "Microsoft Learn: Configure BitLocker"
+            url: https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/configure
+          - title: "Microsoft Learn: BitLocker overview"
+            url: https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/
+  - id: unlock
+    name: Unlocking with a TPM, over the network or with a smart card
+    aspects:
+      - type: confidentiality
+        status: unknown
