@@ -7,7 +7,7 @@ aliases: [dropbear-ssh]
 summary: >-
   Dropbear uses hybrid post-quantum key exchange by default since 2025.87. Host keys and user keys
   are classical.
-last_verified: "2026-12-22"
+last_verified: "2026-12-24"
 components:
   - id: ssh
     name: SSH client and server
@@ -28,7 +28,11 @@ components:
             url: https://github.com/mkj/dropbear/blob/DROPBEAR_2025.87/src/common-algo.c
       - type: authentication
         status: none
-        notes: Dropbear supports Ed25519, ECDSA and RSA keys.
+        notes: >-
+          Dropbear supports Ed25519, ECDSA and RSA keys. Hybrid post-quantum keys
+          (`ssh-mldsa44-ed25519`) are in development. No release includes them yet.
         sources:
           - title: "Dropbear 2026.95 source: signature algorithms, common-algo.c"
             url: https://github.com/mkj/dropbear/blob/DROPBEAR_2026.95/src/common-algo.c
+          - title: "Dropbear issue 481: mldsa44-ed25519 keys"
+            url: https://github.com/mkj/dropbear/issues/481
