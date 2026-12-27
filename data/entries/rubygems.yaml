@@ -46,8 +46,7 @@ components:
         notes: |
           Few gems are signed. Without a trust policy, RubyGems does not require a signature.
 
-          New signing keys use ML-DSA-65 by default since RubyGems 4.1.2. Where ML-DSA is
-          unavailable, RubyGems creates an RSA key instead.
+          Where ML-DSA is unavailable, `gem cert` creates an RSA key instead.
         history:
           - version: "4.1.0"
             date: "2026-11-16"
@@ -71,8 +70,8 @@ components:
         status: none
         algorithms: [ECDSA P-256]
         sources:
-          - title: Attestation of the sigstore gem 0.2.1, measured 2026-12-27
-            url: https://rubygems.org/api/v1/attestations/sigstore-0.2.1.json
+          - title: Attestation of the bundler gem 4.1.4, measured 2026-12-27
+            url: https://rubygems.org/api/v1/attestations/bundler-4.1.4.json
   - id: trusted-publishing
     name: Trusted Publishing
     description: Lets a CI job push a gem with a signed identity token instead of a stored API key.
