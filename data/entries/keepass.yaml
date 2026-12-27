@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: KeePass
+kind: application
+homepage: https://keepass.info/
+aliases: [keepass2]
+summary: >-
+  KeePass encrypts its database with symmetric cryptography, which is quantum-safe. The signatures on
+  its downloads are classical.
+last_verified: "2026-12-27"
+components:
+  - id: database
+    name: Password database
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [AES-256, ChaCha20]
+        sources:
+          - title: "KeePass help: Security"
+            url: https://keepass.info/help/base/security.html
+          - title: "KeePass help: KDBX file format"
+            url: https://keepass.info/help/kb/kdbx.html
+      - type: authentication
+        status: supported
+        default: true
+        algorithms: [HMAC-SHA-256]
+        conditions: KeePass 2.x. KeePass 1.x uses a plain `SHA-256` hash.
+        sources:
+          - title: "KeePass help: Security"
+            url: https://keepass.info/help/base/security.html
+          - title: "KeePass help: KDBX file format"
+            url: https://keepass.info/help/kb/kdbx.html
+  - id: downloads
+    name: Signatures on downloads
+    aspects:
+      - type: authentication
+        status: none
+        algorithms: [RSA]
+        sources:
+          - title: "KeePass: Integrity and signatures"
+            url: https://keepass.info/integrity.html
+          - title: OpenPGP signature of KeePass 2.62
+            url: https://keepass.info/integrity/v2/KeePass-2.62.zip.asc
+  - id: update-check
+    name: Update check
+    description: KeePass tells you about new versions. It does not install them.
+    aspects:
+      - type: authentication
+        status: none
+        algorithms: [RSA-4096]
+        sources:
+          - title: "KeePass help: Security issues"
+            url: https://keepass.info/help/kb/sec_issues.html
