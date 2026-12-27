@@ -6,9 +6,9 @@ vendor: Private Packagist
 homepage: https://packagist.org/
 aliases: [packagist.org]
 summary: >-
-  Packagist uses hybrid post-quantum key exchange for its website and package metadata. Its
-  certificates are classical. Composer downloads the packages themselves from other hosts, such as
-  GitHub.
+  Packagist uses hybrid post-quantum key exchange for its website and package metadata. Composer
+  downloads the packages from other hosts. For packages on GitHub, that connection is not
+  post-quantum.
 last_verified: "2026-12-27"
 components:
   - id: website
@@ -41,3 +41,28 @@ components:
         sources:
           - title: Measured 2026-12-27
             url: https://repo.packagist.org
+  - id: package-downloads
+    name: Package downloads
+    description: >-
+      Packagist does not host packages itself. Its metadata tells Composer where to download each one.
+    aspects:
+      - type: confidentiality
+        status: none
+        conditions: For packages hosted on GitHub.
+        sources:
+          - title: "Measured 2026-12-27: api.github.com"
+            url: https://api.github.com
+          - title: "Measured 2026-12-27: codeload.github.com"
+            url: https://codeload.github.com
+          - title: Packagist metadata of the monolog/monolog package
+            url: https://repo.packagist.org/p2/monolog/monolog.json
+      - type: authentication
+        status: none
+        conditions: For packages hosted on GitHub.
+        sources:
+          - title: "Measured 2026-12-27: api.github.com"
+            url: https://api.github.com
+          - title: "Measured 2026-12-27: codeload.github.com"
+            url: https://codeload.github.com
+          - title: Packagist metadata of the monolog/monolog package
+            url: https://repo.packagist.org/p2/monolog/monolog.json
