@@ -1,0 +1,89 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: ExpressVPN
+kind: service
+vendor: ExpressVPN
+homepage: https://www.expressvpn.com/
+summary: >-
+  ExpressVPN uses post-quantum encryption by default with Lightway and WireGuard. OpenVPN connections,
+  including manual setups, do not have it.
+last_verified: "2026-12-27"
+components:
+  - id: lightway
+    name: Lightway
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [ML-KEM]
+        conditions: The app must use Lightway. The "Automatic" setting usually picks it, but can pick another protocol.
+        notes: To always get post-quantum encryption, select Lightway or WireGuard in the app.
+        history:
+          - date: "2023-10"
+            note: Lightway gets post-quantum protection with Kyber.
+          - date: "2025-01"
+            note: Lightway moves from Kyber to ML-KEM.
+        sources:
+          - title: "ExpressVPN: Quantum-resistant encryption"
+            url: https://www.expressvpn.com/product-features/quantum-resistant-encryption
+          - title: "ExpressVPN: History of ExpressVPN encryption"
+            url: https://www.expressvpn.com/vpn/history-of-expressvpn-encryption
+          - title: "ExpressVPN: Lightway upgrade to ML-KEM (2025-01-15)"
+            url: https://www.expressvpn.com/news-pr/ml-kem-lightway-upgrade
+      - type: authentication
+        status: unknown
+  - id: wireguard
+    name: WireGuard
+    primary: true
+    platforms: [windows, macos, linux, android, ios]
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [ML-KEM]
+        conditions: The app must use WireGuard.
+        history:
+          - date: "2025-08-06"
+            note: First available in the Android, iOS and Windows apps.
+        sources:
+          - title: "ExpressVPN: Quantum-resistant encryption"
+            url: https://www.expressvpn.com/product-features/quantum-resistant-encryption
+          - title: "ExpressVPN launches post-quantum WireGuard (2025-08-06)"
+            url: https://www.expressvpn.com/news-pr/expressvpn-launches-post-quantum-wireguard-blueprint-vpn-industry
+      - type: authentication
+        status: unknown
+  - id: openvpn
+    name: OpenVPN and manual setups
+    aspects:
+      - type: confidentiality
+        status: none
+        sources:
+          - title: "ExpressVPN: Quantum-resistant encryption"
+            url: https://www.expressvpn.com/product-features/quantum-resistant-encryption
+      - type: authentication
+        status: unknown
+  - id: ikev2
+    name: IKEv2
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
+  - id: website
+    name: Website
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768, SecP256r1MLKEM768]
+        conditions: Your browser must support it.
+        sources:
+          - title: Measured 2026-12-27
+            url: https://www.expressvpn.com
+      - type: authentication
+        status: none
+        algorithms: [RSA-2048]
+        sources:
+          - title: Measured 2026-12-27
+            url: https://www.expressvpn.com
