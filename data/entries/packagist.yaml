@@ -43,8 +43,7 @@ components:
             url: https://repo.packagist.org
   - id: package-downloads
     name: Package downloads
-    description: >-
-      Packagist does not host packages itself. Its metadata tells Composer where to download each one.
+    description: Packagist's metadata tells Composer where to download each package.
     aspects:
       - type: confidentiality
         status: none
