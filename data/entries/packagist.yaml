@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Packagist
+kind: service
+vendor: Private Packagist
+homepage: https://packagist.org/
+aliases: [packagist.org]
+summary: >-
+  Packagist uses hybrid post-quantum key exchange for its website and package metadata. Composer
+  downloads the packages from other hosts. For packages on GitHub, that connection is not
+  post-quantum.
+last_verified: "2026-12-27"
+components:
+  - id: website
+    name: Website and API (packagist.org)
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        sources:
+          - title: Measured 2026-12-27
+            url: https://packagist.org
+      - type: authentication
+        status: none
+        sources:
+          - title: Measured 2026-12-27
+            url: https://packagist.org
+  - id: metadata
+    name: Package metadata (repo.packagist.org)
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        sources:
+          - title: Measured 2026-12-27
+            url: https://repo.packagist.org
+      - type: authentication
+        status: none
+        sources:
+          - title: Measured 2026-12-27
+            url: https://repo.packagist.org
+  - id: package-downloads
+    name: Package downloads
+    description: Packagist's metadata tells Composer where to download each package.
+    aspects:
+      - type: confidentiality
+        status: none
+        conditions: For packages hosted on GitHub.
+        sources:
+          - title: "Measured 2026-12-27: api.github.com"
+            url: https://api.github.com
+          - title: "Measured 2026-12-27: codeload.github.com"
+            url: https://codeload.github.com
+          - title: Packagist metadata of the monolog/monolog package
+            url: https://repo.packagist.org/p2/monolog/monolog.json
+      - type: authentication
+        status: none
+        conditions: For packages hosted on GitHub.
+        sources:
+          - title: "Measured 2026-12-27: api.github.com"
+            url: https://api.github.com
+          - title: "Measured 2026-12-27: codeload.github.com"
+            url: https://codeload.github.com
+          - title: Packagist metadata of the monolog/monolog package
+            url: https://repo.packagist.org/p2/monolog/monolog.json
