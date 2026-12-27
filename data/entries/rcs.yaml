@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: RCS (end-to-end encryption)
+kind: protocol
+vendor: GSMA
+homepage: https://www.gsma.com/solutions-and-impact/technologies/networks/rcs/
+aliases: [rich-communication-services]
+depends_on: [mls]
+summary: >-
+  The RCS standard for end-to-end encrypted messages uses classical cryptography only. It builds on MLS and refers to the cipher suites in the first MLS standard. None of them is post-quantum.
+last_verified: "2026-12-27"
+components:
+  - id: e2ee
+    name: End-to-end encrypted messages
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: none
+        standards: [GSMA RCC.16 v4.0, RFC 9420]
+        sources:
+          - title: "GSMA RCC.16 v4.0: RCS End-to-End Encryption Specification (2026-07-21)"
+            url: https://www.gsma.com/solutions-and-impact/technologies/networks/wp-content/uploads/2012/10/RCC.16-v4.0.pdf
+          - title: "RFC 9420, section 17.1: MLS Cipher Suites"
+            url: https://www.rfc-editor.org/rfc/rfc9420.html#section-17.1
+      - type: authentication
+        status: none
+        algorithms: [ECDSA P-256, ECDSA P-384]
+        standards: [GSMA RCC.16 v4.0]
+        sources:
+          - title: "GSMA RCC.16 v4.0: RCS End-to-End Encryption Specification (2026-07-21)"
+            url: https://www.gsma.com/solutions-and-impact/technologies/networks/wp-content/uploads/2012/10/RCC.16-v4.0.pdf
