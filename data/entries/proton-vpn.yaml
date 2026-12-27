@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Proton VPN
+kind: service
+vendor: Proton
+homepage: https://protonvpn.com/
+aliases: [protonvpn]
+summary: >-
+  Proton VPN's released apps set up connections with classical cryptography only. Proton is testing
+  post-quantum encryption in beta versions for Android and iOS.
+last_verified: "2026-12-27"
+components:
+  - id: wireguard
+    name: VPN connections in the Proton VPN apps
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: none
+        algorithms: [Curve25519]
+        notes: |
+          Post-quantum encryption is in the Android beta 6.0.50.0 (2026-12-21) and the iOS beta
+          8.1.0-beta.1 (2026-12-15). Proton has not given a release date.
+        sources:
+          - title: "Proton VPN: Secure VPN"
+            url: https://protonvpn.com/secure-vpn
+          - title: Proton VPN Android release notes
+            url: https://protonvpn.com/support/release-notes-android
+          - title: Proton VPN iOS release notes
+            url: https://protonvpn.com/support/release-notes-ios
+      - type: authentication
+        status: unknown
+  - id: openvpn
+    name: OpenVPN connections
+    aspects:
+      - type: confidentiality
+        status: none
+        algorithms: [RSA-4096]
+        sources:
+          - title: "Proton VPN: Secure VPN"
+            url: https://protonvpn.com/secure-vpn
+      - type: authentication
+        status: unknown
+  - id: api-app
+    name: App connection to Proton's servers (TLS)
+    description: The app signs in and fetches the server list over this connection.
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: none
+        algorithms: [RSA-4096]
+        sources:
+          - title: Measured 2026-12-27
+            url: https://vpn-api.proton.me
