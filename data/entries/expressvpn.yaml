@@ -42,7 +42,7 @@ components:
         status: supported
         default: true
         algorithms: [ML-KEM]
-        conditions: You must select WireGuard in the app.
+        conditions: The app must use WireGuard.
         history:
           - date: "2025-08-06"
             note: First available in the Android, iOS and Windows apps.
@@ -61,6 +61,13 @@ components:
         sources:
           - title: "ExpressVPN: Quantum-resistant encryption"
             url: https://www.expressvpn.com/product-features/quantum-resistant-encryption
+      - type: authentication
+        status: unknown
+  - id: ikev2
+    name: IKEv2
+    aspects:
+      - type: confidentiality
+        status: unknown
       - type: authentication
         status: unknown
   - id: website
