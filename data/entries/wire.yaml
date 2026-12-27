@@ -1,0 +1,103 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Wire
+kind: application
+vendor: Wire
+homepage: https://wire.com/
+summary: >-
+  Wire encrypts messages and calls end to end with classical cryptography only. Wire is preparing its
+  server for post-quantum encryption, but tells administrators not to turn it on yet.
+last_verified: "2026-12-27"
+components:
+  - id: mls
+    name: Messages with MLS
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: none
+        algorithms: [DHKEM P-256, DHKEM X25519]
+        notes: |
+          Wire server 5.40.0 (2026-12-17) accepts post-quantum cipher suites through an API version
+          that is still in development. Wire tells administrators to keep them out of the
+          configuration until every client supports them.
+        sources:
+          - title: Wire Security Whitepaper
+            url: https://wire.com/hubfs/Whitepapers/-wire-security-whitepaper.pdf
+          - title: "Wire documentation: MLS configuration"
+            url: https://docs.wire.com/latest/developer/reference/config-options.html
+          - title: Wire server 5.40.0 release notes
+            url: https://github.com/wireapp/wire-server/releases/tag/v5.40.0
+      - type: authentication
+        status: none
+        algorithms: [ECDSA P-256, Ed25519]
+        sources:
+          - title: Wire Security Whitepaper
+            url: https://wire.com/hubfs/Whitepapers/-wire-security-whitepaper.pdf
+  - id: proteus
+    name: Messages with Proteus
+    primary: true
+    description: The older protocol, which Wire uses where MLS is not turned on.
+    aspects:
+      - type: confidentiality
+        status: none
+        algorithms: [X25519]
+        sources:
+          - title: Wire Security Whitepaper
+            url: https://wire.com/hubfs/Whitepapers/-wire-security-whitepaper.pdf
+          - title: "Wire documentation: MLS configuration"
+            url: https://docs.wire.com/latest/developer/reference/config-options.html
+      - type: authentication
+        status: none
+        algorithms: [Ed25519]
+        sources:
+          - title: Wire Security Whitepaper
+            url: https://wire.com/hubfs/Whitepapers/-wire-security-whitepaper.pdf
+  - id: calls
+    name: Voice and video calls
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: none
+        algorithms: [ECDHE]
+        notes: Call keys also travel inside the end-to-end encrypted messages, which are classical.
+        sources:
+          - title: Wire Security Whitepaper
+            url: https://wire.com/hubfs/Whitepapers/-wire-security-whitepaper.pdf
+      - type: authentication
+        status: none
+        sources:
+          - title: Wire Security Whitepaper
+            url: https://wire.com/hubfs/Whitepapers/-wire-security-whitepaper.pdf
+  - id: cloud
+    name: Wire cloud server (TLS)
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        conditions: Your browser or app must support it.
+        sources:
+          - title: Measured 2026-12-27
+            url: https://prod-nginz-https.wire.com
+      - type: authentication
+        status: none
+        algorithms: [RSA-2048]
+        sources:
+          - title: Measured 2026-12-27
+            url: https://prod-nginz-https.wire.com
+  - id: web-app
+    name: Web app address (app.wire.com)
+    platforms: [web]
+    aspects:
+      - type: confidentiality
+        status: none
+        algorithms: [X25519]
+        sources:
+          - title: Measured 2026-12-27
+            url: https://app.wire.com
+      - type: authentication
+        status: none
+        algorithms: [RSA-2048]
+        sources:
+          - title: Measured 2026-12-27
+            url: https://app.wire.com
