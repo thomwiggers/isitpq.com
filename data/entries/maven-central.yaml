@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Maven Central
+kind: service
+vendor: Sonatype
+homepage: https://central.sonatype.com/
+summary: >-
+  Maven Central uses hybrid post-quantum key exchange for downloads and for its publishing portal.
+  Its certificates are classical. Whether publishers can sign with post-quantum PGP keys is not
+  confirmed.
+last_verified: "2026-12-27"
+components:
+  - id: downloads
+    name: Downloads
+    description: Served by repo.maven.apache.org and repo1.maven.org.
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        sources:
+          - title: "Measured 2026-12-27: repo.maven.apache.org"
+            url: https://repo.maven.apache.org
+          - title: "Measured 2026-12-27: repo1.maven.org"
+            url: https://repo1.maven.org
+      - type: authentication
+        status: none
+        sources:
+          - title: "Measured 2026-12-27: repo.maven.apache.org"
+            url: https://repo.maven.apache.org
+          - title: "Measured 2026-12-27: repo1.maven.org"
+            url: https://repo1.maven.org
+  - id: portal
+    name: Central Portal (central.sonatype.com)
+    description: The website and API for publishers.
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        sources:
+          - title: Measured 2026-12-27
+            url: https://central.sonatype.com
+      - type: authentication
+        status: none
+        sources:
+          - title: Measured 2026-12-27
+            url: https://central.sonatype.com
+  - id: signatures
+    name: Artifact signatures (PGP)
+    description: Publishers must sign every file with PGP.
+    aspects:
+      - type: authentication
+        status: unknown
+        sources:
+          - title: "Maven Central docs: Requirements, Sign Files with GPG/PGP"
+            url: https://central.sonatype.org/publish/requirements/
+  - id: sigstore
+    name: Sigstore signatures
+    description: Optional, next to the PGP signature.
+    aspects:
+      - type: authentication
+        status: unknown
+        sources:
+          - title: "Maven Central news: Sigstore signature validation (2025-01-28)"
+            url: https://central.sonatype.org/news/20250128_sigstore_signature_validation_via_portal/
