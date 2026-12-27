@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: SourceHut
+kind: service
+vendor: SourceHut
+homepage: https://sourcehut.org/
+aliases: [sr.ht]
+summary: >-
+  SourceHut uses hybrid post-quantum key exchange for its websites and for Git over SSH.
+  Certificates, SSH keys and webhook signatures are classical.
+last_verified: "2026-12-27"
+components:
+  - id: website
+    name: Websites, API and Git over HTTPS
+    description: Covers sr.ht, git.sr.ht, meta.sr.ht and lists.sr.ht.
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        sources:
+          - title: "Measured 2026-12-27: sr.ht"
+            url: https://sr.ht
+          - title: "Measured 2026-12-27: git.sr.ht"
+            url: https://git.sr.ht
+          - title: "Measured 2026-12-27: meta.sr.ht"
+            url: https://meta.sr.ht
+          - title: "Measured 2026-12-27: lists.sr.ht"
+            url: https://lists.sr.ht
+      - type: authentication
+        status: none
+        sources:
+          - title: "Measured 2026-12-27: sr.ht"
+            url: https://sr.ht
+          - title: "Measured 2026-12-27: git.sr.ht"
+            url: https://git.sr.ht
+          - title: "Measured 2026-12-27: meta.sr.ht"
+            url: https://meta.sr.ht
+          - title: "Measured 2026-12-27: lists.sr.ht"
+            url: https://lists.sr.ht
+  - id: git-ssh
+    name: Git over SSH
+    description: Includes the server's host keys and the SSH keys users upload.
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [mlkem768x25519-sha256]
+        sources:
+          - title: "Measured 2026-12-27: SSH on git.sr.ht port 22"
+            url: https://git.sr.ht
+      - type: authentication
+        status: none
+        sources:
+          - title: "Measured 2026-12-27: SSH on git.sr.ht port 22"
+            url: https://git.sr.ht
+          - title: "SourceHut manual: git.sr.ht, SSH host keys"
+            url: https://man.sr.ht/git.sr.ht/#ssh-host-keys
+  - id: webhooks
+    name: Webhooks
+    aspects:
+      - type: authentication
+        status: none
+        algorithms: [Ed25519]
+        sources:
+          - title: "SourceHut manual: GraphQL, Webhook authenticity"
+            url: https://man.sr.ht/graphql.md#webhook-authenticity
+  - id: email
+    name: Email encryption and signatures (PGP)
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
