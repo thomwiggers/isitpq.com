@@ -12,7 +12,8 @@ last_verified: "2026-12-27"
 components:
   - id: website
     name: Websites, API and Git over HTTPS
-    description: Measured on sr.ht, git.sr.ht, meta.sr.ht and lists.sr.ht.
+    description: Covers sr.ht, git.sr.ht, meta.sr.ht and lists.sr.ht.
+    primary: true
     aspects:
       - type: confidentiality
         status: supported
@@ -41,6 +42,7 @@ components:
   - id: git-ssh
     name: Git over SSH
     description: Includes the server's host keys and the SSH keys users upload.
+    primary: true
     aspects:
       - type: confidentiality
         status: supported
