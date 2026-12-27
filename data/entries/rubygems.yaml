@@ -1,0 +1,87 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: RubyGems
+kind: service
+vendor: Ruby Central
+homepage: https://rubygems.org/
+aliases: [rubygems.org]
+summary: >-
+  RubyGems.org uses hybrid post-quantum key exchange. Authors can sign gems with ML-DSA since
+  RubyGems 4.1.0, but `gem install` checks signatures only when you ask for it. Certificates and
+  Sigstore attestations are classical.
+last_verified: "2026-12-27"
+components:
+  - id: website
+    name: Website, API and downloads
+    description: Served by rubygems.org and index.rubygems.org.
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        sources:
+          - title: "Measured 2026-12-27: rubygems.org"
+            url: https://rubygems.org
+          - title: "Measured 2026-12-27: index.rubygems.org"
+            url: https://index.rubygems.org
+      - type: authentication
+        status: none
+        sources:
+          - title: "Measured 2026-12-27: rubygems.org"
+            url: https://rubygems.org
+          - title: "Measured 2026-12-27: index.rubygems.org"
+            url: https://index.rubygems.org
+  - id: gem-signing
+    name: Gem signatures (gem cert)
+    aspects:
+      - type: authentication
+        status: supported
+        default: false
+        since: "4.1.0"
+        since_date: "2026-11-16"
+        algorithms: [ML-DSA-44, ML-DSA-65, ML-DSA-87]
+        conditions: >-
+          Only for gems signed with an ML-DSA key, when you install with `-P HighSecurity` and trust
+          only ML-DSA certificates.
+        notes: |
+          Few gems are signed. Without a trust policy, RubyGems does not require a signature.
+
+          Where ML-DSA is unavailable, `gem cert` creates an RSA key instead.
+        history:
+          - version: "4.1.0"
+            date: "2026-11-16"
+            note: Support for signing and verifying gems with ML-DSA.
+          - version: "4.1.2"
+            date: "2026-12-09"
+            note: "`gem cert` creates ML-DSA-65 keys by default."
+        sources:
+          - title: RubyGems 4.1.0 release notes
+            url: https://github.com/ruby/rubygems/releases/tag/v4.1.0
+          - title: RubyGems 4.1.2 release notes
+            url: https://github.com/ruby/rubygems/releases/tag/v4.1.2
+          - title: "Ruby docs: Gem::Security"
+            url: https://docs.ruby-lang.org/en/master/Gem/Security.html
+          - title: "RubyGems guides: Security, Gem signing"
+            url: https://guides.rubygems.org/security/
+  - id: attestations
+    name: Sigstore attestations
+    aspects:
+      - type: authentication
+        status: none
+        algorithms: [ECDSA P-256]
+        sources:
+          - title: Attestation of the bundler gem 4.1.4, measured 2026-12-27
+            url: https://rubygems.org/api/v1/attestations/bundler-4.1.4.json
+  - id: trusted-publishing
+    name: Trusted Publishing
+    description: Lets a CI job push a gem with a signed identity token instead of a stored API key.
+    aspects:
+      - type: authentication
+        status: none
+        algorithms: [RS256]
+        conditions: With GitHub Actions.
+        sources:
+          - title: "RubyGems guides: Trusted Publishing"
+            url: https://guides.rubygems.org/trusted-publishing/
+          - title: GitHub Actions OpenID Connect configuration
+            url: https://token.actions.githubusercontent.com/.well-known/openid-configuration
