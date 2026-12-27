@@ -23,6 +23,8 @@ components:
         sources:
           - title: "Proton VPN: Secure VPN"
             url: https://protonvpn.com/secure-vpn
+          - title: "WireGuard: Protocol and cryptography"
+            url: https://www.wireguard.com/protocol/
           - title: Proton VPN Android release notes
             url: https://protonvpn.com/support/release-notes-android
           - title: Proton VPN iOS release notes
