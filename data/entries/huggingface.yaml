@@ -1,0 +1,94 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Hugging Face
+kind: service
+vendor: Hugging Face
+homepage: https://huggingface.co/
+aliases: [huggingface.co, hf.co]
+summary: >-
+  Hugging Face uses hybrid post-quantum key exchange for its website, file downloads and Git over
+  SSH. SSH keys can be post-quantum too, if you create one and add the server's key. Certificates
+  and sign-in tokens are classical.
+last_verified: "2026-12-27"
+components:
+  - id: website
+    name: Website, API and Git over HTTPS
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        sources:
+          - title: Measured 2026-12-27
+            url: https://huggingface.co
+      - type: authentication
+        status: none
+        sources:
+          - title: Measured 2026-12-27
+            url: https://huggingface.co
+  - id: downloads
+    name: Model and dataset files
+    description: Large files come from hosts such as us.aws.cdn.hf.co and cas-server.xethub.hf.co.
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        sources:
+          - title: "Measured 2026-12-27: us.aws.cdn.hf.co"
+            url: https://us.aws.cdn.hf.co
+          - title: "Measured 2026-12-27: cas-server.xethub.hf.co"
+            url: https://cas-server.xethub.hf.co
+      - type: authentication
+        status: none
+        sources:
+          - title: "Measured 2026-12-27: us.aws.cdn.hf.co"
+            url: https://us.aws.cdn.hf.co
+          - title: "Measured 2026-12-27: cas-server.xethub.hf.co"
+            url: https://cas-server.xethub.hf.co
+  - id: git-ssh
+    name: Git over SSH
+    description: Includes the server's host keys and the SSH keys users upload.
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [mlkem768x25519-sha256]
+        sources:
+          - title: "Measured 2026-12-27: SSH on hf.co port 22"
+            url: https://huggingface.co
+      - type: authentication
+        status: supported
+        default: false
+        algorithms: [ssh-mldsa44-ed25519]
+        conditions: >-
+          You need OpenSSH 10.6 or later, an `ssh-mldsa44-ed25519` key as the only key on your
+          account, and a client that accepts only the post-quantum host key of hf.co.
+        notes: |
+          Hugging Face still accepts classical user keys and has classical host keys.
+        sources:
+          - title: "Hugging Face docs: Git over SSH"
+            url: https://huggingface.co/docs/hub/en/security-git-ssh
+          - title: "Measured 2026-12-27: SSH on hf.co port 22"
+            url: https://huggingface.co
+  - id: oidc
+    name: Sign in with Hugging Face (OAuth and OIDC tokens)
+    aspects:
+      - type: authentication
+        status: none
+        algorithms: [RS256]
+        sources:
+          - title: Hugging Face OpenID Connect configuration
+            url: https://huggingface.co/.well-known/openid-configuration
+          - title: Hugging Face token signing keys
+            url: https://huggingface.co/oauth/jwks
+  - id: webhooks
+    name: Webhooks
+    aspects:
+      - type: authentication
+        status: unknown
+  - id: commit-signatures
+    name: Commit signatures (GPG)
+    aspects:
+      - type: authentication
+        status: unknown
