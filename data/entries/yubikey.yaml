@@ -1,0 +1,72 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: YubiKey 5 Series
+kind: hardware
+vendor: Yubico
+homepage: https://www.yubico.com/products/yubikey-5-overview/
+aliases: [yubikey-5]
+summary: >-
+  The YubiKey 5 has no post-quantum keys for sign-in, signatures or encryption. Yubico is testing a
+  new model with `ML-DSA` and `ML-KEM` in a public beta. One-time passwords are quantum-safe.
+last_verified: "2026-12-27"
+components:
+  - id: fido2
+    name: Passkeys and security key sign-in (FIDO2, U2F)
+    primary: true
+    aspects:
+      - type: authentication
+        status: none
+        algorithms: [ECDSA P-256, ECDSA P-384, Ed25519]
+        notes: Yubico's beta with `ML-DSA` runs on new hardware. Yubico says it is not for production use.
+        sources:
+          - title: "YubiKey Technical Manual: FIDO2"
+            url: https://docs.yubico.com/hardware/yubikey/yk-tech-manual/yk5-apps-fido.html
+          - title: "Yubico: Post-quantum beta program"
+            url: https://www.yubico.com/pqc-beta-program
+  - id: piv
+    name: Smart card (PIV)
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: none
+        algorithms: [RSA, ECDH P-256, ECDH P-384, X25519]
+        sources:
+          - title: "YubiKey Technical Manual: PIV"
+            url: https://docs.yubico.com/hardware/yubikey/yk-tech-manual/yk5-apps-piv.html
+      - type: authentication
+        status: none
+        algorithms: [RSA, ECDSA P-256, ECDSA P-384, Ed25519]
+        sources:
+          - title: "YubiKey Technical Manual: PIV"
+            url: https://docs.yubico.com/hardware/yubikey/yk-tech-manual/yk5-apps-piv.html
+  - id: openpgp
+    name: OpenPGP keys
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: none
+        algorithms: [RSA, ECDH]
+        sources:
+          - title: "YubiKey Technical Manual: OpenPGP"
+            url: https://docs.yubico.com/hardware/yubikey/yk-tech-manual/yk5-apps-openpgp.html
+      - type: authentication
+        status: none
+        algorithms: [RSA, ECDSA, Ed25519]
+        sources:
+          - title: "YubiKey Technical Manual: OpenPGP"
+            url: https://docs.yubico.com/hardware/yubikey/yk-tech-manual/yk5-apps-openpgp.html
+  - id: otp
+    name: One-time passwords (OATH)
+    aspects:
+      - type: confidentiality
+        status: not-applicable
+      - type: authentication
+        status: supported
+        default: true
+        algorithms: [HOTP, TOTP]
+        notes: The YubiKey and the service share a secret key. A service that leaks it exposes your codes.
+        sources:
+          - title: "YubiKey Technical Manual: OATH"
+            url: https://docs.yubico.com/hardware/yubikey/yk-tech-manual/yk5-apps-oath.html
+          - title: "RFC 4226: HOTP"
+            url: https://www.rfc-editor.org/rfc/rfc4226
