@@ -28,7 +28,7 @@ components:
             url: https://huggingface.co
   - id: downloads
     name: Model and dataset files
-    description: Measured on us.aws.cdn.hf.co and cas-server.xethub.hf.co, which serve large files.
+    description: Large files come from hosts such as us.aws.cdn.hf.co and cas-server.xethub.hf.co.
     aspects:
       - type: confidentiality
         status: supported
