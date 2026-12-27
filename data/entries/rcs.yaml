@@ -7,8 +7,7 @@ homepage: https://www.gsma.com/solutions-and-impact/technologies/networks/rcs/
 aliases: [rich-communication-services]
 depends_on: [mls]
 summary: >-
-  The RCS standard for end-to-end encrypted messages uses classical cryptography only. It builds on
-  MLS, but allows only the cipher suites from the first MLS standard. None of them is post-quantum.
+  The RCS standard for end-to-end encrypted messages uses classical cryptography only. It builds on MLS and refers to the cipher suites in the first MLS standard. None of them is post-quantum.
 last_verified: "2026-12-27"
 components:
   - id: e2ee
