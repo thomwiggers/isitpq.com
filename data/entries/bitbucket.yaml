@@ -1,0 +1,86 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Bitbucket
+kind: service
+vendor: Atlassian
+homepage: https://bitbucket.org/
+aliases: [bitbucket.org]
+summary: >-
+  Bitbucket Cloud uses hybrid post-quantum key exchange for its website, API and Git over SSH.
+  Certificates, SSH keys and Pipelines tokens are classical. Webhook signatures use symmetric HMAC.
+last_verified: "2026-12-27"
+components:
+  - id: website
+    name: Website and Git over HTTPS (bitbucket.org)
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        sources:
+          - title: Measured 2026-12-27
+            url: https://bitbucket.org
+      - type: authentication
+        status: none
+        sources:
+          - title: Measured 2026-12-27
+            url: https://bitbucket.org
+  - id: api
+    name: API (api.bitbucket.org)
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        sources:
+          - title: Measured 2026-12-27
+            url: https://api.bitbucket.org
+      - type: authentication
+        status: none
+        sources:
+          - title: Measured 2026-12-27
+            url: https://api.bitbucket.org
+  - id: git-ssh
+    name: Git over SSH
+    description: Includes the server's host keys and the SSH keys users upload.
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [mlkem768x25519-sha256]
+        sources:
+          - title: "Measured 2026-12-27: SSH on bitbucket.org port 22"
+            url: https://bitbucket.org
+      - type: authentication
+        status: none
+        sources:
+          - title: "Atlassian Support: Supported SSH key formats"
+            url: https://support.atlassian.com/bitbucket-cloud/docs/supported-ssh-key-formats/
+          - title: "Measured 2026-12-27: SSH on bitbucket.org port 22"
+            url: https://bitbucket.org
+  - id: pipelines-oidc
+    name: Pipelines OIDC tokens
+    description: Pipelines uses these tokens to sign in to other services, such as cloud providers.
+    aspects:
+      - type: authentication
+        status: none
+        algorithms: [RS256]
+        sources:
+          - title: Bitbucket Pipelines OpenID Connect configuration of the atlassian workspace
+            url: https://api.bitbucket.org/2.0/workspaces/atlassian/pipelines-config/identity/oidc/.well-known/openid-configuration
+  - id: webhooks
+    name: Webhooks
+    aspects:
+      - type: authentication
+        status: supported
+        default: true
+        algorithms: [HMAC-SHA256]
+        conditions: Only when you set a secret for the webhook and check the signature.
+        sources:
+          - title: "Atlassian Support: Manage webhooks"
+            url: https://support.atlassian.com/bitbucket-cloud/docs/manage-webhooks/
+  - id: commit-signatures
+    name: Commit signatures
+    aspects:
+      - type: authentication
+        status: unknown
