@@ -66,8 +66,6 @@ components:
         sources:
           - title: Codeberg OpenID Connect configuration
             url: https://codeberg.org/.well-known/openid-configuration
-          - title: Codeberg token signing keys
-            url: https://codeberg.org/login/oauth/keys
   - id: webhooks
     name: Webhooks
     aspects:
