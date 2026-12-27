@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: crates.io
+kind: service
+homepage: https://crates.io/
+summary: >-
+  crates.io uses hybrid post-quantum key exchange for its website, package index and downloads.
+  Certificates and the tokens for Trusted Publishing are classical.
+last_verified: "2026-12-27"
+components:
+  - id: website
+    name: Website and API (crates.io)
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        sources:
+          - title: Measured 2026-12-27
+            url: https://crates.io
+      - type: authentication
+        status: none
+        sources:
+          - title: Measured 2026-12-27
+            url: https://crates.io
+  - id: downloads
+    name: Package index and downloads
+    description: Served by index.crates.io and static.crates.io.
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        sources:
+          - title: "Measured 2026-12-27: index.crates.io"
+            url: https://index.crates.io
+          - title: "Measured 2026-12-27: static.crates.io"
+            url: https://static.crates.io
+      - type: authentication
+        status: none
+        sources:
+          - title: "Measured 2026-12-27: index.crates.io"
+            url: https://index.crates.io
+          - title: "Measured 2026-12-27: static.crates.io"
+            url: https://static.crates.io
+  - id: trusted-publishing
+    name: Trusted Publishing
+    description: >-
+      Lets a GitHub Actions or GitLab CI/CD job publish a crate with a signed identity token instead
+      of a stored API token.
+    aspects:
+      - type: authentication
+        status: none
+        algorithms: [RS256]
+        notes: |
+          GitHub and GitLab sign these tokens. Publishing with a crates.io API token does not use
+          them.
+        sources:
+          - title: "crates.io docs: Trusted Publishing"
+            url: https://github.com/rust-lang/crates.io/blob/7ce5735772c18da43ca0c664203753f81f6049fc/svelte/src/routes/docs/trusted-publishing/+page.svelte
+          - title: GitHub Actions OpenID Connect configuration
+            url: https://token.actions.githubusercontent.com/.well-known/openid-configuration
+          - title: GitLab OpenID Connect configuration
+            url: https://gitlab.com/.well-known/openid-configuration
