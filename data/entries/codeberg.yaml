@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Codeberg
+kind: service
+vendor: Codeberg e.V.
+homepage: https://codeberg.org/
+aliases: [codeberg.org]
+summary: >-
+  Codeberg uses hybrid post-quantum key exchange for its website and for Git over SSH. It also has a
+  post-quantum SSH host key, which you must add yourself. Certificates and sign-in tokens are
+  classical.
+last_verified: "2026-12-27"
+components:
+  - id: website
+    name: Website, API and Git over HTTPS
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        sources:
+          - title: Measured 2026-12-27
+            url: https://codeberg.org
+      - type: authentication
+        status: none
+        sources:
+          - title: Measured 2026-12-27
+            url: https://codeberg.org
+  - id: git-ssh
+    name: Git over SSH
+    description: Covers the connection and the server's host keys.
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [mlkem768x25519-sha256]
+        sources:
+          - title: "Measured 2026-12-27: SSH on codeberg.org port 22"
+            url: https://codeberg.org
+      - type: authentication
+        status: supported
+        default: false
+        algorithms: [ssh-mldsa44-ed25519]
+        conditions: >-
+          Only when your SSH client supports `ssh-mldsa44-ed25519` and accepts only that host key for
+          codeberg.org.
+        notes: |
+          Codeberg also has classical RSA, ECDSA and Ed25519 host keys. A client that accepts one of
+          those is not protected.
+        sources:
+          - title: "Codeberg docs: SSH fingerprints"
+            url: https://docs.codeberg.org/security/ssh-fingerprint/
+          - title: "Measured 2026-12-27: SSH on codeberg.org port 22"
+            url: https://codeberg.org
+  - id: ssh-user-keys
+    name: SSH keys of users
+    aspects:
+      - type: authentication
+        status: unknown
+  - id: oidc
+    name: Sign in with Codeberg (OAuth2 and OIDC tokens)
+    aspects:
+      - type: authentication
+        status: none
+        algorithms: [RS256]
+        sources:
+          - title: Codeberg OpenID Connect configuration
+            url: https://codeberg.org/.well-known/openid-configuration
+          - title: Codeberg token signing keys
+            url: https://codeberg.org/login/oauth/keys
+  - id: webhooks
+    name: Webhooks
+    aspects:
+      - type: authentication
+        status: unknown
+  - id: commit-signatures
+    name: Commit signatures
+    aspects:
+      - type: authentication
+        status: unknown
