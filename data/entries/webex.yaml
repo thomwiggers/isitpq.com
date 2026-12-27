@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Webex
+kind: application
+vendor: Cisco
+homepage: https://www.webex.com/
+aliases: [cisco-webex]
+summary: >-
+  Cisco planned post-quantum encryption for end-to-end encrypted Webex meetings for the third quarter
+  of 2026. Its security paper still lists it as planned. The web app address already accepts post-quantum
+  connections. Sign-in and the API do not.
+last_verified: "2026-12-27"
+components:
+  - id: e2ee-meetings
+    name: End-to-end encrypted meetings
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: planned
+        algorithms: [SecP256r1MLKEM768]
+        conditions: Only meetings with end-to-end encryption.
+        notes: Cisco's security paper of 2026-07-14 marks this as planned for the third quarter of 2026.
+        sources:
+          - title: "Webex Suite Meetings Security technical paper (2026-07-14)"
+            url: https://help.webex.com/en-us/article/nhxkyce
+      - type: authentication
+        status: none
+        algorithms: [ECDSA P-256]
+        sources:
+          - title: "Webex Suite Meetings Security technical paper (2026-07-14)"
+            url: https://help.webex.com/en-us/article/nhxkyce
+  - id: other-meetings
+    name: Other meetings
+    primary: true
+    description: Cisco's servers can decrypt these meetings.
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
+  - id: web-app
+    name: Web app address (web.webex.com)
+    platforms: [web]
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768, SecP256r1MLKEM768]
+        conditions: Your browser must support it.
+        sources:
+          - title: Measured 2026-12-27
+            url: https://web.webex.com
+      - type: authentication
+        status: none
+        algorithms: [RSA-2048]
+        sources:
+          - title: Measured 2026-12-27
+            url: https://web.webex.com
+  - id: api
+    name: Sign-in and API
+    aspects:
+      - type: confidentiality
+        status: none
+        sources:
+          - title: "Measured 2026-12-27: webexapis.com"
+            url: https://webexapis.com
+          - title: "Measured 2026-12-27: idbroker.webex.com"
+            url: https://idbroker.webex.com
+      - type: authentication
+        status: none
+        algorithms: [RSA-2048]
+        sources:
+          - title: "Measured 2026-12-27: webexapis.com"
+            url: https://webexapis.com
+          - title: "Measured 2026-12-27: idbroker.webex.com"
+            url: https://idbroker.webex.com
