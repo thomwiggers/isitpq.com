@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Bluetooth
+kind: protocol
+vendor: Bluetooth SIG
+homepage: https://www.bluetooth.com/
+aliases: [bluetooth-le]
+summary: >-
+  Bluetooth devices agree on their keys with classical cryptography when you pair them. Someone who
+  recorded the pairing could later decrypt the traffic with a quantum computer.
+last_verified: "2026-12-27"
+components:
+  - id: pairing
+    name: Pairing and encrypted connections
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: none
+        algorithms: [ECDH P-256]
+        standards: [Bluetooth Core 6.3]
+        notes: |
+          The older LE legacy pairing has no public-key protection. With its Just Works and Passkey
+          Entry methods, someone who records the pairing can already read the traffic today.
+        sources:
+          - title: "Bluetooth Core Specification 6.3: Architecture, Security overview"
+            url: https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/Core_v6.3/out/en/architecture,-change-history,-and-conventions/architecture.html
+      - type: authentication
+        status: none
+        algorithms: [ECDH P-256]
+        standards: [Bluetooth Core 6.3]
+        notes: Paired devices recognize each other by the key from the pairing. An attacker who recovers that key can pose as either device.
+        sources:
+          - title: "Bluetooth Core Specification 6.3: Architecture, Security overview"
+            url: https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/Core_v6.3/out/en/architecture,-change-history,-and-conventions/architecture.html
