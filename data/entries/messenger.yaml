@@ -1,0 +1,96 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Facebook Messenger
+kind: application
+vendor: Meta Platforms, Inc.
+homepage: https://www.messenger.com/
+aliases: [facebook-messenger]
+summary: >-
+  Messenger's published end-to-end encryption uses classical cryptography for messages and calls. The
+  encrypted message history uses post-quantum encryption in part.
+last_verified: "2026-12-27"
+components:
+  - id: messages
+    name: End-to-end encrypted messages
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: none
+        algorithms: [Curve25519]
+        notes: Meta has announced post-quantum end-to-end encryption for WhatsApp, not for Messenger.
+        sources:
+          - title: "Messenger End-to-End Encryption Overview (2023-12-06)"
+            url: https://engineering.fb.com/wp-content/uploads/2023/12/MessengerEnd-to-EndEncryptionOverview_12-6-2023.pdf
+          - title: "Engineering at Meta: Accelerating Meta's Migration to Post-Quantum Cryptography (2026-12-21)"
+            url: https://engineering.fb.com/2026/12/21/security/accelerating-metas-migration-to-post-quantum-cryptography/
+      - type: authentication
+        status: none
+        algorithms: [Curve25519]
+        sources:
+          - title: "Messenger End-to-End Encryption Overview (2023-12-06)"
+            url: https://engineering.fb.com/wp-content/uploads/2023/12/MessengerEnd-to-EndEncryptionOverview_12-6-2023.pdf
+  - id: calls
+    name: Voice and video calls
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: none
+        algorithms: [Curve25519]
+        sources:
+          - title: "Messenger End-to-End Encryption Overview (2023-12-06)"
+            url: https://engineering.fb.com/wp-content/uploads/2023/12/MessengerEnd-to-EndEncryptionOverview_12-6-2023.pdf
+      - type: authentication
+        status: none
+        algorithms: [Curve25519]
+        sources:
+          - title: "Messenger End-to-End Encryption Overview (2023-12-06)"
+            url: https://engineering.fb.com/wp-content/uploads/2023/12/MessengerEnd-to-EndEncryptionOverview_12-6-2023.pdf
+  - id: history
+    name: Encrypted message history
+    description: Messenger stores encrypted messages on Meta's servers so you can read them on a new device.
+    aspects:
+      - type: confidentiality
+        status: partial
+        default: true
+        algorithms: [X25519 + ML-KEM-768]
+        conditions: Protects stored messages only as long as an attacker never gets an earlier storage key.
+        notes: |
+          Some ways to add a device still use classical cryptography. An attacker who records that
+          traffic may get such a key. Removing a device does not lock out an attacker with a
+          quantum computer.
+        sources:
+          - title: "The Labyrinth Encrypted Message Storage Protocol, version 1.1"
+            url: https://engineering.fb.com/wp-content/uploads/2026/05/Minos-Updates-2026-Encrypted-Backups-White-Paper.pdf
+          - title: "Engineering at Meta: Labyrinth 1.1"
+            url: https://engineering.fb.com/2026/05/11/security/labyrinth-1-1-end-to-end-encrypted-e2ee-backups-more-reliable/
+      - type: authentication
+        status: none
+        algorithms: [X25519]
+        sources:
+          - title: "The Labyrinth Encrypted Message Storage Protocol, version 1.1"
+            url: https://engineering.fb.com/wp-content/uploads/2026/05/Minos-Updates-2026-Encrypted-Backups-White-Paper.pdf
+  - id: app-connection
+    name: App connection to Messenger's servers
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
+  - id: website
+    name: Website (www.messenger.com)
+    platforms: [web]
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768]
+        conditions: Your browser must support it.
+        sources:
+          - title: Measured 2026-12-27
+            url: https://www.messenger.com
+      - type: authentication
+        status: none
+        algorithms: [ECDSA P-256]
+        sources:
+          - title: Measured 2026-12-27
+            url: https://www.messenger.com
