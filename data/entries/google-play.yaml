@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Google Play Store
+kind: service
+vendor: Google
+homepage: https://play.google.com/
+aliases: [play.google.com]
+summary: >-
+  New apps on Google Play get a hybrid post-quantum signature by default. Existing apps get one when
+  their developer upgrades the key. TLS is not confirmed.
+last_verified: "2026-12-22"
+components:
+  - id: app-signing
+    name: App signatures (Play App Signing)
+    primary: true
+    aspects:
+      - type: authentication
+        status: partial
+        default: true
+        algorithms: [ML-DSA]
+        conditions: >-
+          New apps, and existing apps whose developer upgraded the signing key. Your device needs
+          Android 17 or later to check it.
+        sources:
+          - title: "Google Security blog: Post-quantum security on Android, from hardware to applications"
+            url: https://blog.google/security/post-quantum-security-on-android/
+          - title: "Google Security blog: Implementing Post-Quantum Cryptography in Android"
+            url: https://security.googleblog.com/2026/03/post-quantum-cryptography-in-android.html
+  - id: website
+    name: Store website and downloads (TLS)
+    aspects:
+      - type: confidentiality
+        status: unknown
+      - type: authentication
+        status: unknown
