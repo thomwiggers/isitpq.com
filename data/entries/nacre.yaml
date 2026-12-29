@@ -1,0 +1,93 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Nacre
+kind: application
+vendor: ORION2809
+homepage: https://orion2809.github.io/PQC/
+summary: >-
+  An open-source chat and calling app for Matrix servers. It replaces Matrix's Olm sessions with its
+  own version that mixes X25519 and ML-KEM. New contacts also need ML-DSA signatures. Single group
+  messages are signed with Ed25519 alone.
+warning: >-
+  Early work: no outside cryptographer has reviewed the design, the exact protocol has no published
+  proof, and there are no releases. People have to build it from source.
+last_verified: "2026-12-29"
+components:
+  - id: session-setup
+    name: Starting a session
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519, ML-KEM-1024]
+        sources:
+          - title: "Nacre encryption design, section 4"
+            url: https://github.com/ORION2809/PQC/blob/514057900a54e4891ff77295f03a092697ba1963/docs/DESIGN.md#4-session-setup
+      - type: authentication
+        status: partial
+        default: true
+        algorithms: [Ed25519, ML-DSA-65]
+        conditions: New contacts need both signatures. Devices known from before the certificates count without one.
+        sources:
+          - title: "Nacre encryption design, section 1"
+            url: https://github.com/ORION2809/PQC/blob/514057900a54e4891ff77295f03a092697ba1963/docs/DESIGN.md#1-goal-and-limits
+          - title: "Nacre encryption design, section 8a"
+            url: https://github.com/ORION2809/PQC/blob/514057900a54e4891ff77295f03a092697ba1963/docs/DESIGN.md#8a-certificates
+  - id: ratchet
+    name: Ongoing sessions
+    primary: true
+    description: Each change of direction in a session mixes a new X25519 and a new ML-KEM-768 exchange.
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519, ML-KEM-768]
+        notes: This exact protocol has no published proof. One-way sessions never heal.
+        sources:
+          - title: "Nacre encryption design, section 5"
+            url: https://github.com/ORION2809/PQC/blob/514057900a54e4891ff77295f03a092697ba1963/docs/DESIGN.md#5-ratchet
+  - id: groups
+    name: Room messages (Megolm)
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        notes: Megolm is symmetric. Its keys reach each device through the sessions above.
+        sources:
+          - title: "Nacre encryption design, section 6"
+            url: https://github.com/ORION2809/PQC/blob/514057900a54e4891ff77295f03a092697ba1963/docs/DESIGN.md#6-groups
+      - type: authentication
+        status: none
+        notes: Each message in a group is signed with `Ed25519` alone.
+        sources:
+          - title: "Nacre encryption design, section 8"
+            url: https://github.com/ORION2809/PQC/blob/514057900a54e4891ff77295f03a092697ba1963/docs/DESIGN.md#8-identity-and-signatures
+  - id: calls
+    name: Voice and video calls
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [AES-256-GCM]
+        notes: |
+          Media keys travel in the sessions above. The outer link (DTLS-SRTP) is classical, so breaking
+          it reveals call metadata, not content.
+        sources:
+          - title: "Nacre encryption design, section 7"
+            url: https://github.com/ORION2809/PQC/blob/514057900a54e4891ff77295f03a092697ba1963/docs/DESIGN.md#7-calls
+      - type: authentication
+        status: unknown
+  - id: history-backup
+    name: History backup
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [XChaCha20-Poly1305]
+        notes: The backup uses a symmetric key made on the device.
+        sources:
+          - title: "Nacre encryption design, section 6a"
+            url: https://github.com/ORION2809/PQC/blob/514057900a54e4891ff77295f03a092697ba1963/docs/DESIGN.md#6a-history-backup
