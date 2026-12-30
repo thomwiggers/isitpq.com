@@ -1,0 +1,74 @@
+# yaml-language-server: $schema=../../schemas/entry.v1.schema.json
+schema_version: 1
+name: Proton Pass
+kind: application
+vendor: Proton
+homepage: https://proton.me/pass
+summary: >-
+  Proton Pass protects vaults with classical keys by default. If you turn on post-quantum protection
+  for your Proton account, new vaults you create in the web app use post-quantum keys.
+last_verified: "2026-12-27"
+components:
+  - id: vaults
+    name: Vaults
+    primary: true
+    description: >-
+      A vault key encrypts the items with symmetric cryptography. Your account key encrypts the vault
+      key.
+    aspects:
+      - type: confidentiality
+        status: partial
+        default: false
+        algorithms: [ML-KEM + Curve25519]
+        conditions: >-
+          Only vaults you create in the web app after you turn on post-quantum protection in your
+          Proton account settings.
+        notes: |
+          Without post-quantum protection, a classical `Curve25519` key encrypts the vault key.
+          Proton is still rolling out the setting, so your account may not have it yet. Proton does
+          not say whether vaults you already have get post-quantum keys too.
+        sources:
+          - title: "Proton support: How to enable post-quantum protection in Proton Mail"
+            url: https://proton.me/support/mail-post-quantum-protection
+          - title: "Proton Pass security"
+            url: https://proton.me/pass/security
+          - title: "Proton web client source: creating a vault"
+            url: https://github.com/ProtonMail/WebClients/blob/321ec53056fdbc409cdcb03358eb3f0ecf9df04e/packages/pass/lib/crypto/pass-crypto.ts#L280-L290
+          - title: "Proton web client source: generating the post-quantum account key"
+            url: https://github.com/ProtonMail/WebClients/blob/321ec53056fdbc409cdcb03358eb3f0ecf9df04e/packages/account/addressKeys/pqcActions.ts#L100-L151
+          - title: "Proton web client source: the new account key becomes the primary key"
+            url: https://github.com/ProtonMail/WebClients/blob/321ec53056fdbc409cdcb03358eb3f0ecf9df04e/packages/shared/lib/keys/add/addKeysProcess.ts#L101-L112
+          - title: "Proton web client source: key type names"
+            url: https://github.com/ProtonMail/WebClients/blob/321ec53056fdbc409cdcb03358eb3f0ecf9df04e/packages/shared/lib/keys/keyAlgorithm.ts
+      - type: authentication
+        status: unknown
+  - id: sharing
+    name: Sharing vaults and items
+    primary: true
+    aspects:
+      - type: confidentiality
+        status: unknown
+        notes: Proton Pass encrypts the vault key to the recipient's key. Proton does not say whether that can be a post-quantum key.
+        sources:
+          - title: "Proton blog: Proton Pass security model"
+            url: https://proton.me/blog/proton-pass-security-model
+      - type: authentication
+        status: unknown
+  - id: website
+    name: Web app (TLS)
+    platforms: [web]
+    aspects:
+      - type: confidentiality
+        status: supported
+        default: true
+        algorithms: [X25519MLKEM768, SecP256r1MLKEM768]
+        conditions: Your browser must support it.
+        sources:
+          - title: Measured 2026-12-27
+            url: https://pass.proton.me
+      - type: authentication
+        status: none
+        algorithms: [RSA-4096]
+        sources:
+          - title: Measured 2026-12-27
+            url: https://pass.proton.me
